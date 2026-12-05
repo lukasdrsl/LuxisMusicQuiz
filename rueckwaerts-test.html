@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hit-Duell · Rückwärts-Test</title>
+<style>
+:root{--bg:#f1eff7;--fg:#1d1b3a;--card:#fff;--mut:#6c6a86;--bd:#e3e0ef;--ac:#c91f63;--ok:#15803d;--no:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#121124;--fg:#f1eff7;--card:#1e1c36;--mut:#a3a1bd;--bd:#2f2c4f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 60px}
+h1{margin:0 0 4px;font-size:1.8rem}.mut{color:var(--mut)}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:16px;margin-top:14px}
+.card h2{margin:0 0 6px;font-size:1.15rem}
+button{font:inherit;cursor:pointer;display:block;width:100%;margin:10px 0 0;border:0;border-radius:14px;padding:14px;font-weight:700;background:var(--ac);color:#fff}
+button.gh{background:none;color:var(--fg);border:2px solid var(--bd)}
+button:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row button{flex:1}
+.log{font-size:.9rem;margin-top:10px;display:grid;gap:4px}
+.log div{padding:6px 10px;border-radius:10px;background:var(--bg)}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
+.rec{background:#d92d20}.rec.on{animation:p 1s infinite}@keyframes p{50%{opacity:.6}}
+.big{font-size:1.4rem;font-weight:800;text-align:center;margin:8px 0}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:10px;font-size:.8rem;margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>🔁 Rückwärts-Test</h1>
+<p class="mut">Diese Seite prüft auf deinem Handy, ob der Rückwärts-Modus funktionieren kann. Mach die drei Schritte nacheinander und schick mir am Ende das Ergebnis. Ton an!</p>
+
+<div class="card"><h2>1 · Hörprobe rückwärts</h2><p class="mut" style="margin:0">Lädt drei Deezer-Hörproben und versucht, sie rückwärts abzuspielen.</p>
+<button id="b1" onclick="t1()">▶ Test 1 starten</button><div class="log" id="l1"></div>
+<div class="row" id="p1" style="display:none"><button class="gh" onclick="playBuf(BUF,true)">⏪ Rückwärts</button><button class="gh" onclick="playBuf(BUF,false)">▶ Vorwärts</button></div></div>
+
+<div class="card"><h2>2 · Mikrofon rückwärts</h2><p class="mut" style="margin:0">Nimmt 5 Sekunden auf. Sag zum Beispiel „Hallo Mama“ und hör es dir rückwärts an.</p>
+<button id="b2" class="rec" onclick="t2()">🎙️ 5 Sekunden aufnehmen</button><div class="log" id="l2"></div>
+<div class="row" id="p2" style="display:none"><button class="gh" onclick="playBuf(MIC,false)">▶ Normal</button><button class="gh" onclick="playBuf(MIC,true)">⏪ Rückwärts</button></div></div>
+
+<div class="card"><h2>3 · Kompletter Ablauf</h2><p class="mut" style="margin:0">So würde eine Runde aussehen: Ausschnitt rückwärts hören, rückwärts nachsingen, deine Aufnahme richtig herum anhören.</p>
+<button id="b3" onclick="t3()" disabled>Erst Test 1 und 2 machen</button><div id="s3"></div></div>
+
+<div class="card"><h2>Ergebnis</h2><pre id="sum">Noch keine Tests gemacht.</pre><button class="gh" onclick="copy()">📋 Ergebnis kopieren</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const R={geraet:navigator.userAgent.replace(/\(([^)]*)\).*/,'($1)'),standalone:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)};
+function sum(){$('sum').textContent=Object.entries(R).map(([k,v])=>k+': '+v).join('\n')}sum();
+function log(id,txt,ok){const d=document.createElement('div');d.innerHTML=(ok===true?'<span class="ok">✅</span> ':ok===false?'<span class="no">❌</span> ':'⏳ ')+txt;$(id).appendChild(d);return d}
+let AC=null;function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();return AC}
+let SRCN=null;function stop(){try{SRCN&&SRCN.stop()}catch(e){}SRCN=null}
+function rev(buf){const out=AC.createBuffer(buf.numberOfChannels,buf.length,buf.sampleRate);for(let c=0;c<buf.numberOfChannels;c++){const a=buf.getChannelData(c),b=out.getChannelData(c);for(let i=0,n=a.length;i<n;i++)b[i]=a[n-1-i]}return out}
+function cut(buf,start,dur){const s=Math.floor(start*buf.sampleRate),n=Math.min(buf.length-s,Math.floor(dur*buf.sampleRate));const out=AC.createBuffer(buf.numberOfChannels,n,buf.sampleRate);for(let c=0;c<buf.numberOfChannels;c++)out.getChannelData(c).set(buf.getChannelData(c).subarray(s,s+n));return out}
+function playBuf(buf,reverse,onend){ac();stop();if(!buf)return;const s=AC.createBufferSource();s.buffer=reverse?rev(buf):buf;s.connect(AC.destination);s.onended=onend||null;s.start();SRCN=s}
+let jp=0;function jsonp(url){return new Promise((res,rej)=>{const cb='__rt'+(++jp),s=document.createElement('script');const t=setTimeout(()=>{c();rej(new Error('Zeitüberschreitung'))},8000);
+function c(){clearTimeout(t);delete window[cb];s.remove()}window[cb]=d=>{c();res(d)};s.onerror=()=>{c();rej(new Error('Laden fehlgeschlagen'))};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
+/* Test 1 */
+let BUF=null;const SONGS=['a-ha Take On Me','ABBA Dancing Queen','Queen Bohemian Rhapsody'];
+async function t1(){ac();$('b1').disabled=true;$('l1').innerHTML='';let okN=0,lastErr='';
+for(const q of SONGS){const l=log('l1','„'+q+'“ …');
+try{const d=await jsonp('https://api.deezer.com/search?'+new URLSearchParams({q,limit:'1',output:'jsonp'}));const tr=d&&d.data&&d.data[0];if(!tr||!tr.preview)throw new Error('keine Hörprobe gefunden');
+let ab=null,how='';try{const r=await fetch(tr.preview);if(!r.ok)throw new Error('HTTP '+r.status);ab=await r.arrayBuffer();how='fetch'}catch(e){lastErr='fetch: '+(e.message||e);
+ // zweiter Versuch: XMLHttpRequest
+ ab=await new Promise(res=>{try{const x=new XMLHttpRequest();x.open('GET',tr.preview);x.responseType='arraybuffer';x.onload=()=>res(x.status==200?x.response:null);x.onerror=()=>res(null);x.send()}catch(e){res(null)}});how=ab?'XHR':''}
+if(!ab)throw new Error('Datei darf nicht geladen werden ('+lastErr+')');
+const buf=await new Promise((res,rej)=>{const p=AC.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+BUF=cut(buf,Math.min(10,Math.max(0,buf.duration-5)),4);okN++;l.innerHTML='<span class="ok">✅</span> „'+tr.artist.name+' – '+tr.title+'“ geladen ('+how+', '+buf.duration.toFixed(0)+' s)'}
+catch(e){l.innerHTML='<span class="no">❌</span> „'+q+'“: '+(e.message||e);lastErr=e.message||String(e)}}
+R.hoerprobe_rueckwaerts=okN+' von '+SONGS.length+' geklappt'+(okN<SONGS.length&&lastErr?' · Fehler: '+lastErr:'');sum();
+if(BUF){$('p1').style.display='flex';log('l1','Tippe auf „Rückwärts“, um 4 Sekunden rückwärts zu hören.',true);playBuf(BUF,true)}
+$('b1').disabled=false;$('b1').textContent='↻ Test 1 wiederholen';ready()}
+/* Test 2: Aufnahme direkt als Rohdaten (funktioniert auch ohne MediaRecorder) */
+let MIC=null;
+function record(sec,onTick){return new Promise(async(res,rej)=>{try{ac();const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true}});
+const src=AC.createMediaStreamSource(st),proc=AC.createScriptProcessor(4096,1,1),chunks=[];let n=0;const total=Math.floor(sec*AC.sampleRate);
+proc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(d));n+=d.length;onTick&&onTick(Math.min(1,n/total));if(n>=total)done()};
+const mute=AC.createGain();mute.gain.value=0;src.connect(proc);proc.connect(mute).connect(AC.destination);let fin=false;
+function done(){if(fin)return;fin=true;proc.disconnect();src.disconnect();st.getTracks().forEach(t=>t.stop());const buf=AC.createBuffer(1,n,AC.sampleRate),ch=buf.getChannelData(0);let o=0;chunks.forEach(c=>{ch.set(c,o);o+=c.length});res(buf)}}catch(e){rej(e)}})}
+async function t2(){const b=$('b2');b.disabled=true;b.classList.add('on');$('l2').innerHTML='';const l=log('l2','Erlaubnis fürs Mikrofon …');
+try{MIC=await record(5,p=>{b.textContent='🎙️ Aufnahme läuft … '+Math.ceil(5-p*5)+' s'});const peak=MIC.getChannelData(0).reduce((m,v)=>Math.max(m,Math.abs(v)),0);
+l.innerHTML='<span class="ok">✅</span> Aufnahme geklappt ('+MIC.duration.toFixed(1)+' s, Lautstärke '+Math.round(peak*100)+' %)';R.mikrofon='geklappt, Pegel '+Math.round(peak*100)+' %';
+if(peak<.02)log('l2','Sehr leise, war das Mikrofon frei?',false);$('p2').style.display='flex';playBuf(MIC,true)}
+catch(e){l.innerHTML='<span class="no">❌</span> '+(e.name=='NotAllowedError'?'Mikrofon wurde nicht erlaubt. In den Einstellungen für Safari bzw. die App freigeben.':(e.name||'')+' '+(e.message||e));R.mikrofon='Fehler: '+(e.name||'')+' '+(e.message||e)}
+sum();b.disabled=false;b.classList.remove('on');b.textContent='🎙️ Nochmal aufnehmen';ready()}
+/* Test 3 */
+function ready(){const b=$('b3');if(BUF&&MIC){b.disabled=false;b.textContent='▶ Runde ausprobieren'}else if(MIC&&!BUF){b.disabled=false;b.textContent='▶ Runde mit eigener Aufnahme ausprobieren'}}
+async function t3(){const s=$('s3'),src=BUF||MIC;
+s.innerHTML=`<p class="big">⏪ Hör genau hin …</p><div class="row"><button class="gh" onclick="playBuf(window._T,true)">⏪ Nochmal rückwärts</button></div><button class="rec" id="b3r" onclick="t3r()">🎙️ Jetzt rückwärts nachsingen (5 s)</button><div id="s3b"></div>`;window._T=src;playBuf(src,true)}
+async function t3r(){const b=$('b3r');b.disabled=true;b.classList.add('on');stop();try{const r=await record(5,p=>{b.textContent='🎙️ Sing! '+Math.ceil(5-p*5)+' s'});window._S=r;
+$('s3b').innerHTML=`<p class="big">🔁 So klingt dein Gesang richtig herum:</p><div class="row"><button class="gh" onclick="playBuf(window._S,true)">▶ Meine Aufnahme umgedreht</button><button class="gh" onclick="playBuf(window._T,false)">▶ Original</button></div><p class="mut">In der echten Version kämen jetzt 4 Antworten zur Auswahl.</p>`;playBuf(r,true);R.ablauf='durchgespielt'}
+catch(e){$('s3b').innerHTML='<p class="no">'+(e.message||e)+'</p>';R.ablauf='Fehler: '+(e.message||e)}sum();b.disabled=false;b.classList.remove('on');b.textContent='🎙️ Nochmal singen'}
+function copy(){const t='Rückwärts-Test\n'+$('sum').textContent;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);alert('Kopiert')}catch(e){prompt('Kopieren:',t)}}}
+</script>
+</body>
+</html>
