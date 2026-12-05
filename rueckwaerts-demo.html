@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hit-Duell · Rückwärts (Demo)</title>
+<style>
+:root{--bg:#f1eff7;--fg:#1d1b3a;--card:#fff;--mut:#6c6a86;--bd:#e3e0ef;--ac:#c91f63;--ac2:#7b2ff7;--ok:#15803d;--no:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#121124;--fg:#f1eff7;--card:#1e1c36;--mut:#a3a1bd;--bd:#2f2c4f;--ok:#4ade80;--no:#ff6b6b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 60px}
+button{font:inherit;color:inherit;cursor:pointer}
+.note{background:#fff7e6;border:1px solid #ffd98a;color:#6b4a00;border-radius:14px;padding:10px 14px;font-size:.88rem;margin:0 0 14px}
+.hero{border-radius:26px;padding:22px 18px;color:#fff;background:linear-gradient(135deg,#7b2ff7,#c91f63);text-align:center;position:relative;overflow:hidden}
+.hero h1{margin:6px 0 4px;font-size:2.6rem;line-height:.95;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+.hero h1 span{display:inline-block;transform:scaleX(-1);color:#ffe66d}
+.hero p{margin:8px auto 0;max-width:360px;opacity:.95}
+.hero .ic{font-size:3rem;display:inline-block;animation:sp 3s linear infinite}@keyframes sp{to{transform:rotate(-360deg)}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
+.steps div{background:rgba(255,255,255,.16);border-radius:14px;padding:8px 4px;font-size:.74rem;line-height:1.2}.steps b{display:block;font-size:1.4rem}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:22px;padding:18px;margin-top:14px}
+.card h2{margin:0 0 6px;font-size:1.35rem}
+.lbl{font-weight:800;margin:14px 0 8px}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:10px 4px;font-weight:700;color:var(--mut)}
+.seg button.act{background:var(--card);color:var(--fg);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.go{display:block;width:100%;margin:14px 0 0;border:0;border-radius:18px;height:58px;font-size:1.1rem;font-weight:800;color:#fff;background:var(--ac)}
+.go:disabled{opacity:.45}
+.gh{display:block;width:100%;margin:10px 0 0;border:2px solid var(--bd);border-radius:16px;height:52px;background:none;font-weight:700}
+.rec{background:#d92d20}.rec.on{animation:pl 1s infinite}@keyframes pl{50%{opacity:.65}}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:.9rem;margin-bottom:10px}.top b{color:var(--fg)}
+.x{width:40px;height:40px;border-radius:50%;border:2px solid var(--bd);background:var(--card);display:grid;place-items:center;padding:0;font-size:1.1rem}
+.prog{display:flex;gap:6px;margin:4px 0 14px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--bd)}.prog i.on{background:var(--ac)}.prog i.done{background:var(--ok)}
+canvas{width:100%;height:84px;display:block;border-radius:14px;background:var(--bg);margin:10px 0}
+.who{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border-radius:99px;padding:6px 14px 6px 6px;font-weight:800}
+.who i{width:30px;height:30px;border-radius:50%;background:var(--ac2);color:#fff;display:grid;place-items:center;font-style:normal}
+.cnt{font-size:4rem;font-weight:900;text-align:center;color:var(--ac);line-height:1.1}
+.mut{color:var(--mut)}
+.ops{display:grid;gap:8px;margin-top:12px}
+.ops button{border:2px solid var(--bd);background:var(--card);border-radius:16px;padding:12px 14px;text-align:left}
+.ops b{display:block}.ops small{color:var(--mut)}
+.ops button.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}.ops button.w{border-color:var(--no);background:color-mix(in srgb,var(--no) 12%,var(--card))}
+.res{border-radius:16px;padding:12px 14px;margin-top:12px;font-weight:700}
+.res.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card));border:2px solid var(--ok)}.res.no{background:color-mix(in srgb,var(--no) 12%,var(--card));border:2px solid var(--no)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pl span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:99px;padding:6px 8px 6px 12px;font-weight:700}
+.pl span button{border:0;background:none;color:var(--mut);padding:0 4px}
+.in{display:flex;gap:8px;margin-top:8px}.in input{flex:1;min-width:0;border:2px solid var(--bd);border-radius:12px;padding:10px 12px;font:inherit;background:var(--card);color:var(--fg)}.in button{border:0;border-radius:12px;padding:0 16px;background:var(--ac2);color:#fff;font-weight:800}
+.score{display:grid;gap:6px;margin-top:10px}.score div{display:flex;justify-content:space-between;background:var(--bg);border-radius:12px;padding:10px 14px;font-weight:700}
+.err{color:var(--no);font-weight:700}
+.hint{font-size:.85rem;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="note">Demo für den Rückwärts-Modus mit echten Hörproben. Ton an und Mikrofon erlauben!</div>
+<div id="app"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* Songs mit gut erkennbarem Gesang */
+const SONGS=[["ABBA","Dancing Queen",1976],["ABBA","Mamma Mia",1975],["a-ha","Take On Me",1985],["Queen","Bohemian Rhapsody",1975],["Queen","We Will Rock You",1977],["Nena","99 Luftballons",1983],["Whitney Houston","I Wanna Dance with Somebody",1987],["Cyndi Lauper","Girls Just Want to Have Fun",1983],["Michael Jackson","Billie Jean",1982],["Madonna","Like a Prayer",1989],["Bon Jovi","Livin' on a Prayer",1986],["Europe","The Final Countdown",1986],["Toto","Africa",1982],["Rick Astley","Never Gonna Give You Up",1987],["Modern Talking","You're My Heart, You're My Soul",1984],["Falco","Rock Me Amadeus",1985],["Spice Girls","Wannabe",1996],["Backstreet Boys","I Want It That Way",1999],["Britney Spears","...Baby One More Time",1998],["Las Ketchup","Aserejé",2002],["Lou Bega","Mambo No. 5",1999],["Aqua","Barbie Girl",1997],["Oasis","Wonderwall",1995],["Celine Dion","My Heart Will Go On",1997],["Robbie Williams","Angels",1997],["Shakira","Hips Don't Lie",2006],["Lady Gaga","Poker Face",2008],["Katy Perry","Roar",2013],["Adele","Rolling in the Deep",2010],["Pharrell Williams","Happy",2013],["Ed Sheeran","Shape of You",2017],["Luis Fonsi","Despacito",2017],["Bruno Mars","Uptown Funk",2014],["Dua Lipa","Levitating",2020],["The Weeknd","Blinding Lights",2019],["Helene Fischer","Atemlos durch die Nacht",2013],["Andreas Bourani","Auf uns",2014],["Tim Bendzko","Nur noch kurz die Welt retten",2011],["Peter Fox","Haus am See",2008],["Wolfgang Petry","Wahnsinn",1983],["Udo Jürgens","Griechischer Wein",1974],["Die Ärzte","Westerland",1988],["Herbert Grönemeyer","Männer",1984],["Matthias Reim","Verdammt, ich lieb' dich",1990],["DJ Ötzi","Ein Stern (… der deinen Namen trägt)",2007],["Juli","Geile Zeit",2004],["Silbermond","Das Beste",2006],["Mark Forster","Chöre",2016],["Beatles","Yellow Submarine",1966],["Beatles","Hey Jude",1968],["Village People","Y.M.C.A.",1978],["Boney M.","Rasputin",1978],["Gloria Gaynor","I Will Survive",1978],["Scorpions","Wind of Change",1990],["Haddaway","What Is Love",1993],["Eiffel 65","Blue (Da Ba Dee)",1999],["Survivor","Eye of the Tiger",1982],["Kim Wilde","Kids in America",1981]];
+const ST={players:['Mama'],diff:'mittel',len:5,round:0,pts:{},singer:0,cur:null,clip:null,opts:[],plays:0,voc:null,res:[]};
+const DIF={leicht:{sec:3,ops:3,txt:'3 Sekunden · 3 Antworten'},mittel:{sec:4,ops:4,txt:'4 Sekunden · 4 Antworten'},schwer:{sec:5,ops:6,txt:'5 Sekunden · 6 Antworten'}};
+/* Audio */
+let AC=null,SRC=null;function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();return AC}
+function stop(){try{SRC&&SRC.stop()}catch(e){}SRC=null}
+function rev(b){const o=AC.createBuffer(b.numberOfChannels,b.length,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c),d=o.getChannelData(c);for(let i=0,n=a.length;i<n;i++)d[i]=a[n-1-i]}return o}
+function cut(b,s,d){const st=Math.floor(s*b.sampleRate),n=Math.min(b.length-st,Math.floor(d*b.sampleRate)),o=AC.createBuffer(b.numberOfChannels,n,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++)o.getChannelData(c).set(b.getChannelData(c).subarray(st,st+n));
+const f=Math.floor(.04*b.sampleRate);for(let c=0;c<o.numberOfChannels;c++){const x=o.getChannelData(c);for(let i=0;i<f;i++){x[i]*=i/f;x[n-1-i]*=i/f}}return o}
+function play(buf,cb){ac();stop();if(!buf)return;const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);s.onended=()=>{if(SRC===s){SRC=null;cb&&cb()}};s.start();SRC=s;anim(buf)}
+function wave(buf,cv,prog){if(!cv)return;const w=cv.width=cv.clientWidth*2,h=cv.height=168,x=cv.getContext('2d'),d=buf.getChannelData(0),step=Math.max(1,Math.floor(d.length/(w/6)));x.clearRect(0,0,w,h);
+const st=getComputedStyle(document.body);for(let i=0;i<w/6;i++){let m=0;for(let j=0;j<step;j++)m=Math.max(m,Math.abs(d[i*step+j]||0));const bh=Math.max(4,m*h*.9);x.fillStyle=(prog!=null&&i/(w/6)<prog)?'#c91f63':'#a3a1bd';x.globalAlpha=prog!=null&&i/(w/6)<prog?1:.55;x.fillRect(i*6,(h-bh)/2,4,bh)}}
+let RAF=null;function anim(buf){cancelAnimationFrame(RAF);const cv=$('cv');if(!cv)return;const t0=AC.currentTime,f=()=>{const p=(AC.currentTime-t0)/buf.duration;wave(buf,cv,Math.min(1,p));if(p<1&&SRC)RAF=requestAnimationFrame(f);else wave(buf,cv,null)};f()}
+let jp=0;function jsonp(u){return new Promise((res,rej)=>{const cb='__rw'+(++jp),s=document.createElement('script');const t=setTimeout(()=>{c();rej(new Error('Zeitüberschreitung'))},8000);function c(){clearTimeout(t);delete window[cb];s.remove()}window[cb]=d=>{c();res(d)};s.onerror=()=>{c();rej(new Error('Laden fehlgeschlagen'))};s.src=u+'&callback='+cb;document.head.appendChild(s)})}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+async function loadClip(song){const d=await jsonp('https://api.deezer.com/search?'+new URLSearchParams({q:song[0]+' '+song[1].replace(/\(.*?\)/g,''),limit:'8',output:'jsonp'}));
+const hits=(d&&d.data||[]).filter(t=>t.preview);const t=hits.find(t=>norm(t.artist.name).includes(norm(song[0]).slice(0,5))&&norm(t.title).includes(norm(song[1].replace(/\(.*?\)/g,'')).slice(0,6)))||hits[0];if(!t)throw new Error('Keine Hörprobe');
+const r=await fetch(t.preview);const ab=await r.arrayBuffer();const buf=await new Promise((res,rej)=>{const p=AC.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+/* lautestes Fenster suchen (dort ist meist der Gesang) */
+const sec=DIF[ST.diff].sec,sr=buf.sampleRate,d0=buf.getChannelData(0),win=Math.floor(sec*sr),hop=Math.floor(.5*sr);let best=2*sr,bv=-1;
+for(let s=Math.floor(2*sr);s+win<d0.length-sr;s+=hop){let e=0;for(let i=s;i<s+win;i+=64)e+=d0[i]*d0[i];if(e>bv*(1+Math.random()*.25)){bv=e;best=s}}
+return cut(buf,best/sr,sec)}
+function record(sec,tick){return new Promise(async(res,rej)=>{try{ac();const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true}});
+const src=AC.createMediaStreamSource(st),pr=AC.createScriptProcessor(4096,1,1),ch=[];let n=0;const tot=Math.floor(sec*AC.sampleRate),m=AC.createGain();m.gain.value=0;
+pr.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);ch.push(new Float32Array(d));n+=d.length;tick&&tick(n/tot);if(n>=tot)done()};src.connect(pr);pr.connect(m).connect(AC.destination);let f=false;
+function done(){if(f)return;f=true;pr.disconnect();src.disconnect();st.getTracks().forEach(t=>t.stop());const b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);let o=0;ch.forEach(x=>{c.set(x,o);o+=x.length});res(b)}}catch(e){rej(e)}})}
+/* Bildschirme */
+function home(){stop();const D=DIF[ST.diff];
+app.innerHTML=`<div class="hero"><div class="ic">🔁</div><h1>Rück<span>wärts</span></h1><p>Hör den Song rückwärts, sing ihn rückwärts nach, und dein Gesang wird wieder richtig herum abgespielt. Erkennst du ihn?</p>
+<div class="steps"><div><b>⏪</b>Rückwärts hören</div><div><b>🎙️</b>Nachsingen</div><div><b>🔁</b>Umdrehen</div><div><b>❓</b>Raten</div></div></div>
+<div class="card"><h2>Wer singt mit?</h2><p class="mut" style="margin:0">Das Handy wird herumgegeben. Jede Runde singt jemand anderes, alle raten gemeinsam.</p>
+<div class="pl">${ST.players.map((p,k)=>`<span>${esc(p)}${ST.players.length>1?`<button aria-label="Entfernen" onclick="ST.players.splice(${k},1);home()">✕</button>`:''}</span>`).join('')}</div>
+<div class="in"><input id="np" maxlength="16" placeholder="Name hinzufügen"><button onclick="addP()">＋</button></div>
+<div class="lbl">Schwierigkeit</div><div class="seg">${Object.keys(DIF).map(k=>`<button class="${ST.diff==k?'act':''}" onclick="ST.diff='${k}';home()">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><p class="hint">${D.txt}</p>
+<div class="lbl">Runden</div><div class="seg">${[3,5,8].map(n=>`<button class="${ST.len==n?'act':''}" onclick="ST.len=${n};home()">${n}</button>`).join('')}</div>
+<button class="go" onclick="start()">▶ Los geht's</button></div>`;const i=$('np');i.onkeydown=e=>{if(e.key=='Enter')addP()}}
+function addP(){const v=($('np').value||'').trim().slice(0,16);if(v&&!ST.players.includes(v))ST.players.push(v);home();$('np').focus()}
+let QUEUE=[];
+function start(){ac();ST.round=0;ST.pts={};ST.players.forEach(p=>ST.pts[p]=0);ST.res=[];QUEUE=sh(SONGS);ST.singer=Math.floor(Math.random()*ST.players.length);next()}
+const hdr=()=>`<div class="top"><button class="x" aria-label="Beenden" onclick="if(confirmQuit(this))home()">✕</button><span>Runde <b>${ST.round+1}</b> von ${ST.len}</span><span>${ST.players.length>1?'':'<b>'+(ST.pts[ST.players[0]]||0)+'</b> P.'}</span></div><div class="prog">${Array.from({length:ST.len},(_,k)=>`<i class="${k<ST.round?'done':k==ST.round?'on':''}"></i>`).join('')}</div>`;
+function confirmQuit(b){if(b.dataset.c)return true;b.dataset.c=1;b.textContent='?';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='✕'}},2500);return false}
+const singer=()=>ST.players[ST.singer%ST.players.length];
+async function next(){stop();if(ST.round>=ST.len)return fin();ST.plays=0;ST.voc=null;
+app.innerHTML=`${hdr()}<div class="card" style="text-align:center"><div class="who"><i>${esc(singer()[0])}</i>${esc(singer())} ist dran</div><p class="cnt" style="font-size:2.4rem">⏳</p><p class="mut">Song wird geladen …</p></div>`;
+for(let t=0;t<4;t++){const s=QUEUE.shift()||sh(SONGS)[0];try{ST.clip=await loadClip(s);ST.cur=s;break}catch(e){ST.clip=null}}
+if(!ST.clip){app.innerHTML=`${hdr()}<div class="card"><p class="err">Hörproben konnten nicht geladen werden. Bist du online?</p><button class="go" onclick="next()">Nochmal versuchen</button></div>`;return}
+const n=DIF[ST.diff].ops,pool=sh(SONGS.filter(x=>x!==ST.cur));ST.opts=sh(pool.slice(0,n-1).concat([ST.cur]));listen()}
+function listen(){const s=singer();app.innerHTML=`${hdr()}<div class="card"><div class="who"><i>${esc(s[0])}</i>${esc(s)} singt</div><h2 style="margin-top:12px">⏪ Hör genau hin</h2><p class="mut" style="margin:0">Der Ausschnitt läuft rückwärts. Präg dir die Laute ein, du darfst ihn bis zu 3-mal hören.</p>
+<canvas id="cv"></canvas><button class="gh" id="lb" onclick="lplay()">⏪ Rückwärts abspielen (${3-ST.plays} übrig)</button>
+<button class="go rec" id="rb" onclick="sing()" ${ST.plays?'':'disabled'}>🎙️ Jetzt rückwärts nachsingen</button><p class="hint">Tipp: Lieber übertrieben laut und deutlich nachsingen, auch wenn es komisch klingt. Genau das macht den Spaß aus.</p></div>`;
+wave(rev(ST.clip),$('cv'),null);if(!ST.plays)lplay()}
+function lplay(){if(ST.plays>=3)return;ST.plays++;const b=$('lb');b.textContent=ST.plays>=3?'Keine Wiederholung mehr':'⏪ Nochmal rückwärts ('+(3-ST.plays)+' übrig)';b.disabled=ST.plays>=3;$('rb').disabled=false;play(rev(ST.clip))}
+async function sing(){stop();const sec=DIF[ST.diff].sec+1;app.innerHTML=`${hdr()}<div class="card" style="text-align:center"><h2>🎙️ Gleich geht's los</h2><div class="cnt" id="cn">3</div><canvas id="cv"></canvas><p class="mut" id="ct">Mach dich bereit …</p></div>`;
+for(const k of [3,2,1]){$('cn').textContent=k;await new Promise(r=>setTimeout(r,700))}$('cn').textContent='SING!';$('ct').textContent='Sing rückwärts nach, was du gehört hast';
+try{ST.voc=await record(sec,p=>{const c=$('cn');if(c)c.textContent=Math.max(1,Math.ceil(sec-p*sec))+' s'});flip()}
+catch(e){app.innerHTML=`${hdr()}<div class="card"><p class="err">${e.name=='NotAllowedError'?'Das Mikrofon wurde nicht erlaubt. Erlaube es in den Safari-Einstellungen für diese Seite.':esc(e.message||e)}</p><button class="go" onclick="listen()">Zurück</button></div>`}}
+function flip(){const s=singer();ST.vrev=rev(ST.voc);app.innerHTML=`${hdr()}<div class="card"><h2>🔁 So klingt ${esc(s)} richtig herum</h2><p class="mut" style="margin:0">Hört gut zu und ratet gemeinsam, welcher Song das ist.</p><canvas id="cv"></canvas>
+<div class="row"><button class="gh" onclick="play(ST.vrev)">▶ Nochmal anhören</button><button class="gh" onclick="sing()">🎙️ Neu singen</button></div>
+<div class="lbl">Welcher Song war das?</div><div class="ops">${ST.opts.map((o,k)=>`<button onclick="guess(this,${k})"><b>${esc(o[1])}</b><small>${esc(o[0])} · ${o[2]}</small></button>`).join('')}</div><div id="rr"></div></div>`;
+wave(ST.vrev,$('cv'),null);play(ST.vrev)}
+function guess(b,k){if($('rr').innerHTML)return;stop();const ok=ST.opts[k]===ST.cur,p=ok?[0,3,2,1][ST.plays]||1:0,s=singer();ST.pts[s]=(ST.pts[s]||0)+p;ST.res.push([ST.cur,ok,s]);
+document.querySelectorAll('.ops button').forEach((x,j)=>{if(ST.opts[j]===ST.cur)x.classList.add('r');else if(x===b)x.classList.add('w');x.disabled=true});
+$('rr').innerHTML=`<div class="res ${ok?'ok':'no'}">${ok?`🎉 Richtig! +${p} ${p==1?'Punkt':'Punkte'} für ${esc(s)}`:'Leider nicht.'} Es war <b>${esc(ST.cur[1])}</b> von ${esc(ST.cur[0])}.</div>
+<div class="row"><button class="gh" onclick="play(ST.clip)">▶ Original</button><button class="gh" onclick="play(ST.vrev)">▶ Dein Gesang</button></div>
+<button class="go" onclick="ST.round++;ST.singer++;next()">${ST.round+1<ST.len?'Nächste Runde':'Ergebnis'}</button>`;play(ST.clip)}
+function fin(){stop();const sc=Object.entries(ST.pts).sort((a,b)=>b[1]-a[1]),hits=ST.res.filter(r=>r[1]).length;
+app.innerHTML=`<div class="hero"><div class="ic">🏆</div><h1>${ST.players.length>1?esc(sc[0][0])+' gewinnt':hits+' von '+ST.len}</h1><p>${hits} von ${ST.len} Songs wurden erkannt.</p></div>
+<div class="card">${ST.players.length>1?`<div class="score">${sc.map(([n,p],k)=>`<div><span>${['🥇','🥈','🥉'][k]||(k+1)+'.'} ${esc(n)}</span><span>${p} P.</span></div>`).join('')}</div>`:''}
+<div class="lbl">Die Songs</div><div class="score">${ST.res.map(r=>`<div><span>${r[1]?'✅':'❌'} ${esc(r[0][1])}</span><span class="mut" style="font-weight:500">${esc(r[2])}</span></div>`).join('')}</div>
+<button class="go" onclick="start()">Nochmal spielen</button><button class="gh" onclick="home()">Einstellungen</button></div>`}
+home();
+</script>
+</body>
+</html>
