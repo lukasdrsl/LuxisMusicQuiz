@@ -906,7 +906,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.21';
+const APPV='4.21.1';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -937,7 +937,7 @@ function rcResend(){if(!RC.st)return;mpSend('rc',rcPub(Math.max(0,Math.round((RC
 function rcAct(pid,a){const st=RC.st;if(!st)return;const act=rcActive();
 if(a.t=='sel'&&st.phase=='place'&&pid===act){st.sel=a.k;rcResend();rcRecv(rcPub(Math.round((RC.end-Date.now())/1000)),true)}
 else if(a.t=='lock'&&st.phase=='place'&&pid===act){st.by=(typeof a.by==='number'&&isFinite(a.by))?a.by:null;rcLock(a.k)}
-else if(a.t=='chal'&&st.phase=='chal'&&pid!==act&&st.chal[pid]===undefined&&(st.chips[pid]||0)>0&&a.k!==st.lock&&a.k>=0&&a.k<=st.tl[act].length){st.chal[pid]={k:a.k,t:Date.now()};rcChalCheck()}
+else if(a.t=='chal'&&st.phase=='chal'&&pid!==act&&st.chal[pid]===undefined&&(st.chips[pid]||0)>0&&a.k!==st.lock&&!Object.values(st.chal).some(c=>c.k===a.k)&&a.k>=0&&a.k<=st.tl[act].length){st.chal[pid]={k:a.k,t:Date.now()};rcChalCheck()}
 else if(a.t=='pass'&&st.phase=='chal'&&pid!==act){st.pass[pid]=1;rcChalCheck()}
 else if(a.t=='next'&&st.phase=='rev'&&MP.host){rcTurn()}}
 function rcLock(k){const st=RC.st;if(!st||st.phase!='place')return;clearTimeout(RC.to);st.lock=(typeof k==='number')?k:null;
@@ -968,7 +968,7 @@ function rcView(){const p=RC.view;if(!p)return;const me=MP.pid,act=p.active,mine
 app.style.setProperty('--mc','#ea580c');
 app.innerHTML=`<div class="g2-top"><button class="g2-x" data-fn="menu" data-l="✕" aria-label="Raum verlassen" onclick="gQuit(this)">✕</button><span class="g2-chip">🏁 Zeit-Rennen · Ziel ${p.target}</span><span class="g2-sp"></span><span class="g2-pts">🪙 ${p.chips[me]||0}</span></div>
 <div class="rc-sb" id="rcsb">${rcBoard()}</div>
-<div class="rc-turn ${mine?'me':''}">${p.phase=='rev'?rcResText():mine?(p.phase=='place'?'🎯 Du bist dran! Wo gehört der Song in <b>deine</b> Zeitleiste?':'⏳ Die anderen können jetzt einen 🪙 Chip setzen …'):(p.phase=='place'?`👀 <b>${an}</b> ordnet gerade ein`:(p.chips[me]||0)>0?(p.chal&&p.chal[me]!==undefined?'🪙 Dein Chip liegt. Warte auf die Auflösung …':p.pass&&p.pass[me]?'Du setzt diesmal keinen Chip.':`Liegt <b>${an}</b> falsch? Tippe die richtige Lücke an und setze einen 🪙 Chip.`):'Du hast keinen Chip. Genaues Jahr erraten bringt Chips!')}</div>
+<div class="rc-turn ${mine?'me':''}">${p.phase=='rev'?rcResText():mine?(p.phase=='place'?'🎯 Du bist dran! Wo gehört der Song in <b>deine</b> Zeitleiste?':'⏳ Die anderen können jetzt einen 🪙 Chip setzen …'):(p.phase=='place'?`👀 <b>${an}</b> ordnet gerade ein`:(p.chips[me]||0)>0?(p.chal&&p.chal[me]!==undefined?'🪙 Dein Chip liegt. Warte auf die Auflösung …':p.pass&&p.pass[me]?'Du setzt diesmal keinen Chip.':`Liegt <b>${an}</b> falsch? Tippe die richtige Lücke an und setze einen 🪙 Chip. Pro Lücke nur ein Chip.`):'Du hast keinen Chip. Genaues Jahr erraten bringt Chips!')}</div>
 <div class="np" id="np"><div class="np-r">${MP.host||p.mus=='all'?`<button class="np-b sm" aria-label="Abspielen" onclick="playCur(1)">${gPlayIc}</button>`:''}<div class="np-t"><b>${esc(p.song[0])} – ${esc(p.song[1])}</b><small id="pm" data-k="np-s" class="np-s mut" aria-live="polite">${p.phase=='rev'?'Erschienen '+p.song[2]:MP.host||p.mus=='all'?'Tippe auf ▶':'🎵 Die Musik läuft beim Gastgeber'}</small></div>${MP.host||p.mus=='all'?`<button class="np-pz" aria-label="Pause" onclick="pz()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>`:''}</div>${gEq()}<div class="tm" id="rctm"></div></div>
 ${mine&&p.phase=='place'&&(p.lives[me]||0)>0?`<label class="g2-bonus"><span>🎯 Genaues Jahr? <small>Richtig: +1 🪙 · falsch: ein ❤️ weg · ${'❤️'.repeat(p.lives[me])}${'🤍'.repeat(Math.max(0,rcLives(p.target)-p.lives[me]))}</small></span><input id="rcby" type="number" inputmode="numeric" placeholder="optional" value="${escA(RC.by)}" oninput="RC.by=this.value" aria-label="Genaues Jahr, optional"></label>`:''}
 <p class="g2-hint">${mine?'Deine Zeitleiste':'Zeitleiste von '+an} · früh oben, spät unten</p><div class="g2-tl" id="rctl"></div><div id="rcbar"></div>
@@ -979,13 +979,13 @@ function rcPaintTL(){const p=RC.view,el=document.getElementById('rctl');if(!el||
 const canSel=mine&&p.phase=='place',canChal=!mine&&p.phase=='chal'&&(p.chips[me]||0)>0&&p.chal[me]===undefined&&!p.pass[me];
 const markers=k=>{let m='';if(p.phase=='place'&&p.sel===k&&!mine)m+=`<span class="rc-m a">👆 ${esc(p.names[act]||'')}</span>`;if((p.phase=='chal'||p.phase=='rev')&&p.lock===k)m+=`<span class="rc-m a">📍 ${esc(p.names[act]||'')}</span>`;
 Object.entries(p.chal||{}).forEach(([pid,c])=>{if(c.k===k)m+=`<span class="rc-m c">🪙 ${esc(p.names[pid]||'')}</span>`});return m};
-const slot=k=>{const mineSel=(canSel&&(RC.mySel===k||(RC.mySel===null&&p.sel===k)))||(canChal&&RC.myChal===k);const dis=canChal&&k===p.lock;
+const slot=k=>{const mineSel=(canSel&&(RC.mySel===k||(RC.mySel===null&&p.sel===k)))||(canChal&&RC.myChal===k);const taken=Object.values(p.chal||{}).some(c=>c.k===k),dis=canChal&&(k===p.lock||taken);
 const lbl=k==0?'ganz früh':k==tl.length?'ganz spät':`zwischen ${tl[k-1][2]} und ${tl[k][2]}`;
 if(canSel||canChal)return `<button class="g2-slot rc-s ${mineSel?'pick':''}" ${dis?'disabled':''} onclick="rcTap(${k})">${mineSel?'✓ ':'＋ '}${lbl}${markers(k)}</button>`;
 const mk=markers(k);return mk?`<div class="rc-sl">${mk}</div>`:'<div class="rc-gap"></div>'};
 let h='';const showNew=p.phase=='rev'&&p.cardFor===act;tl.forEach((c,k)=>{h+=slot(k)+`<div class="g2-tc${showNew&&c[0]==p.song[0]&&c[1]==p.song[1]?' in okc':''}"><span class="y">${c[2]}</span><div><b>${esc(c[1])}</b><small>${esc(c[0])}</small></div></div>`});h+=slot(tl.length);el.innerHTML=h}
 function rcTap(k){const p=RC.view;if(p.active===MP.pid&&p.phase=='place'){RC.mySel=k;rcSendAct({t:'sel',k})}else{RC.myChal=k}rcPaintTL();rcPaintBar()}
-function rcPaintBar(){const p=RC.view,el=document.getElementById('rcbar');if(!el||!p)return;const me=MP.pid,mine=p.active===me;let h='';
+function rcPaintBar(){const p=RC.view,el=document.getElementById('rcbar');if(!el||!p)return;if(RC.myChal!==null&&Object.entries(p.chal||{}).some(([pid,c])=>pid!==MP.pid&&c.k===RC.myChal)){RC.myChal=null;rcPaintTL();toast('<span class="tbi">🪙</span><span><b>Zu spät</b><br>Auf dieser Lücke liegt schon ein Chip. Wähl eine andere.</span>')}const me=MP.pid,mine=p.active===me;let h='';
 if(mine&&p.phase=='place'){const k=RC.mySel!==null?RC.mySel:p.sel;h=`<button class="go g2-go" ${k===null?'disabled':''} onclick="rcLockMe()">✓ Festlegen</button>`}
 else if(!mine&&p.phase=='chal'&&(p.chips[me]||0)>0&&p.chal[me]===undefined&&!p.pass[me])h=`<div class="row" style="gap:8px"><button class="go g2-go" style="margin:0" ${RC.myChal===null?'disabled':''} onclick="rcSendAct({t:'chal',k:RC.myChal})">🪙 Chip setzen</button><button class="ghost" style="margin:0" onclick="rcSendAct({t:'pass'})">Kein Chip</button></div>`;
 else if(p.phase=='rev'&&MP.host)h=`<button class="go g2-go" onclick="rcAct(MP.pid,{t:'next'})">Weiter →</button>`;
