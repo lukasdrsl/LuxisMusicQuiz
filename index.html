@@ -784,7 +784,7 @@ if(!u){const el=document.getElementById('pm');if(el){el.className='mut';el.inner
 PV.src=u;await PV.play();setMsg('♪ Hörprobe läuft (30 Sek.)');if(!rv)startT()}
 catch(e){if(my!==PVQ)return;setMsg(e.name=='NotAllowedError'?'Tippe auf „Abspielen“, um die Hörprobe zu starten.':e.message,1);if(!rv)startT()}}
 if(PV.addEventListener){PV.addEventListener('timeupdate',()=>{const b=document.getElementById('pvb');if(!b||!PV.duration||!isFinite(PV.duration))return;b.innerHTML=`<div class="tmb"><i style="width:${(PV.currentTime/PV.duration*100).toFixed(1)}%"></i></div><span>noch ${Math.max(0,Math.ceil(PV.duration-PV.currentTime))} Sek.</span>`});
-['pause','ended'].forEach(ev=>PV.addEventListener(ev,()=>{const np=document.getElementById('np');if(np)np.classList.remove('pl')}));}
+['pause','ended'].forEach(ev=>PV.addEventListener(ev,()=>{const np=document.getElementById('np');if(np&&!np._t)np.classList.remove('pl')}));}
 /* iOS erlaubt Ton erst nach einem Tipp: beim ersten Tipp freischalten */
 const PVU=()=>{if(PV.dataset.u)return;PV.dataset.u=1;PV.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';PV.play().then(()=>PV.pause()).catch(()=>{})};
 addEventListener('touchend',PVU,{once:false,passive:true});addEventListener('click',PVU);
@@ -855,7 +855,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.19';
+const APPV='4.19.1';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1388,8 +1388,7 @@ function stReset(b){if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich alles
 const IS=[1,2,4,8];let IST=0,IOPT=[],SNQ=0,SNT=null;
 function imore(){if(IST<3){IST++;istg();snip()}}
 function stopSnip(){clearTimeout(SNT);SNQ++;wave(0)}
-function wave(sec){const w=document.getElementById('wave');if(!w)return;clearInterval(w._i);const end=Date.now()+sec*1000;
-const f=()=>{const on=Date.now()<end;[...w.children].forEach(b=>b.style.height=on?(15+Math.random()*85)+'%':'12%');if(!on)clearInterval(w._i)};f();if(sec)w._i=setInterval(f,110)}
+function wave(sec){const np=document.getElementById('np');if(!np)return;clearTimeout(np._t);np._t=null;np.classList.toggle('pl',sec>0);if(sec>0)np._t=setTimeout(()=>{np._t=null;np.classList.remove('pl')},sec*1000)}
 async function snip(){const s=cur,sec=IS[IST];stopSnip();const my=SNQ;
 const go=lag=>{if(my!==SNQ)return;setMsg('♪ '+sec+(sec==1?' Sekunde':' Sekunden'));wave(sec+lag/1000);SNT=setTimeout(()=>{if(my!==SNQ)return;pz(true);wave(0);setMsg(IST<3?'Erkannt? Sonst tippe auf „Mehr hören“.':'Jetzt musst du raten!')},sec*1000+lag)};
 setMsg('Lädt …');
@@ -1846,7 +1845,7 @@ gSheet({cls:ok?'ok':'no',title:ok?'Richtig!':TO?'⏱ Zeit abgelaufen':'Leider ni
 /* Sekunden-Raten */
 function iask(){newQ();stopSnip();cur=q[i];PL=cur;IST=0;const n={leicht:3,mittel:4,schwer:6}[cfg.diff]||4;
 let pool=sh(S.filter(x=>x!==cur&&dec(x)==dec(cur)&&x[0]!=cur[0]));if(pool.length<n)pool=sh(S.filter(x=>x!==cur&&x[0]!=cur[0]));IOPT=sh(pool.slice(0,n-1).concat([cur]));
-app.innerHTML=gHead('Song')+`<div class="g2-stg" id="stg"></div><div class="np" id="np"><div class="np-r"><button class="np-b" id="ipb" aria-label="Ausschnitt abspielen" onclick="snip()">${gPlayIc}</button><div class="np-t"><b id="ipl"></b><small id="pm" data-k="np-s" class="np-s mut" aria-live="polite">Erkennst du den Song?</small></div></div><div class="eqz" id="wave" aria-hidden="true">${'<i></i>'.repeat(28)}</div></div>
+app.innerHTML=gHead('Song')+`<div class="g2-stg" id="stg"></div><div class="np" id="np"><div class="np-r"><button class="np-b" id="ipb" aria-label="Ausschnitt abspielen" onclick="snip()">${gPlayIc}</button><div class="np-t"><b id="ipl"></b><small id="pm" data-k="np-s" class="np-s mut" aria-live="polite">Erkennst du den Song?</small></div></div>${gEq()}</div>
 <button class="ghost" id="imore" onclick="imore()">Mehr hören ›</button>`+gTiles(IOPT.map(s=>[sk(s),s[1],s[0]]),'ipk');istg()}
 function istg(){const g=document.getElementById('stg');if(g)g.innerHTML=IS.map((s,k)=>`<span class="${k==IST?'act':k<IST?'used':''}">${s} Sek.<small>${4-k} P.</small></span>`).join('');
 const l=document.getElementById('ipl');if(l)l.textContent=IS[IST]+(IS[IST]==1?' Sekunde':' Sekunden')+' anhören';const m=document.getElementById('imore');if(m)m.disabled=IST>=3}
