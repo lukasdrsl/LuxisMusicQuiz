@@ -855,7 +855,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.19.2';
+const APPV='4.19.3';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1801,7 +1801,7 @@ function gShare(){const m=LAST&&LAST.mode,t=`Hit-Duell · ${MN[m]||''}: ${pts} P
 function gTL(slots,hl){const showY=cfg.diff=='leicht';let h='';
 const sl=k=>slots?`<button class="g2-slot" onclick="gt(${k})">＋ ${k==0?(showY&&tl.length?'vor '+tl[0][2]:'ganz früh'):k==tl.length?(showY?'nach '+tl[k-1][2]:'ganz spät'):(showY?'zwischen '+tl[k-1][2]+' und '+tl[k][2]:'hier dazwischen')}</button>`:'';
 tl.forEach((c,k)=>{const me=hl&&hl[0]===c;h+=sl(k)+`<div class="g2-tc${me?' in '+hl[1]:''}"><span class="y">${showY||me?c[2]:'?'}</span><div><b>${esc(c[1])}</b><small>${esc(c[0])}</small></div></div>`});return h+sl(tl.length)}
-function ask(){newQ();cur=q[i];const y=cur[2],m=cfg.mode;let h=gHead(m=='time'?'Song':'Runde');
+function ask(){newQ();cur=q[i];PL=cur;const y=cur[2],m=cfg.mode;let h=gHead(m=='time'?'Song':'Runde');
 if(m=='time'){
 h+=`<div class="g2-new">${gCover(cur)}<div class="g2-nt"><small>Neuer Song</small><b>${esc(cur[1])}</b><small>${esc(cur[0])}</small></div><button class="np-b sm" aria-label="Abspielen" onclick="playCur(0)">${gPlayIc}</button></div><div id="pm" class="mut g2-pm" aria-live="polite"></div>${cfg.timer?'<div id="tm" class="tm g2-tmo"></div>':''}`;
 h+=LIV>0?`<label class="g2-bonus"><span>🎯 Genaues Jahr?<small>+1 Punkt, falsch kostet ein ❤️</small></span><input id="by" type="number" inputmode="numeric" placeholder="optional" aria-label="Genaues Jahr, optional"></label>`:'';
