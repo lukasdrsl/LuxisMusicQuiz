@@ -114,6 +114,21 @@ input[type=range]{width:100%;accent-color:var(--mc);margin:12px 0 0}
 .conf{position:fixed;top:-12px;width:9px;height:14px;z-index:30;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.vinyl.spin,.conf,.sheet,.a.w,.tc.in{animation:none;transition:none}}
+
+.np{position:relative;border-radius:24px;padding:18px 16px 14px;color:#fff;background:linear-gradient(135deg,var(--mc),color-mix(in srgb,var(--mc) 45%,#1d1b3a));box-shadow:0 10px 26px color-mix(in srgb,var(--mc) 35%,transparent);overflow:hidden;margin:2px 0 6px}
+.np::before{content:"♪";position:absolute;right:-8px;top:-34px;font-size:8rem;opacity:.1;pointer-events:none}
+.np-r{display:flex;align-items:center;gap:14px}
+.pbtn2{position:static;width:64px;height:64px;flex:none;border-radius:50%;border:0;background:#fff;color:#1d1b3a;display:grid;place-items:center;padding:0;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.pbtn2 svg{width:26px;height:26px}
+.np-t{flex:1;min-width:0}.np .plab{color:#fff;opacity:.9;margin:0;text-align:left;font-weight:600;min-height:0}.np-t b{display:block;font-size:1.05rem}.np-t small{opacity:.88}
+.eqz{display:flex;align-items:flex-end;gap:3px;height:40px;margin:14px 0 10px}
+.eqz i{flex:1;border-radius:3px;background:rgba(255,255,255,.85);height:14%;transition:height .15s}
+.np.on .eqz i{animation:eqa 1s ease-in-out infinite}
+@keyframes eqa{0%,100%{height:14%}50%{height:var(--h,70%)}}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}.bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+.bar.low i{background:#ffd0d0}
+.np-f{display:flex;justify-content:space-between;font-size:.8rem;opacity:.9;margin-top:6px;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.np.on .eqz i{animation:none;height:50%}}
 </style>
 </head>
 <body>
@@ -143,17 +158,17 @@ const ST={m:'time',i:0,pts:0,res:[],streak:0,best:0,tl:[],lives:3,t0:0,times:[]}
 const au=$('au');let jp=0,PURL={},TMR=null,PLY=false;
 function jsonp(u){return new Promise((res,rej)=>{const cb='__sd'+(++jp),s=document.createElement('script');const t=setTimeout(()=>{c();rej(new Error('Zeit'))},7000);function c(){clearTimeout(t);delete window[cb];s.remove()}window[cb]=d=>{c();res(d)};s.onerror=()=>{c();rej(new Error('Laden'))};s.src=u+'&callback='+cb;document.head.appendChild(s)})}
 async function purl(s){const k=s[0]+'|'+s[1];if(PURL[k]!==undefined)return PURL[k];try{const d=await jsonp('https://api.deezer.com/search?'+new URLSearchParams({q:s[0]+' '+s[1],limit:'5',output:'jsonp'}));const t=(d.data||[]).find(x=>x.preview);PURL[k]=t?t.preview:null}catch(e){PURL[k]=null}return PURL[k]}
-function stopA(){try{au.pause()}catch(e){}clearTimeout(TMR);PLY=false;const v=document.querySelector('.vinyl');if(v)v.classList.remove('spin');setPB(false)}
+function stopA(){try{au.pause()}catch(e){}clearTimeout(TMR);PLY=false;const v=$('np');if(v)v.classList.remove('on');setPB(false)}
 function setPB(on){const b=document.querySelector('.pbtn');if(b)b.innerHTML=on?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l14 8-14 8z"/></svg>'}
-async function playSong(s,sec){if(PLY&&!sec){stopA();lab('Pausiert · tippe zum Weiterhören');return}PLY=true;setPB(true);const v=document.querySelector('.vinyl');if(v)v.classList.add('spin');lab('Lädt …');
+async function playSong(s,sec){if(PLY&&!sec){stopA();lab('Pausiert · tippe zum Weiterhören');return}PLY=true;setPB(true);const v=$('np');if(v)v.classList.add('on');lab('Lädt …');
 const u=await purl(s);if(!PLY)return;if(u){try{if(au.src!==u)au.src=u;if(sec)au.currentTime=0;await au.play()}catch(e){}}
 lab(u?(sec?'♪ '+sec+(sec==1?' Sekunde':' Sekunden'):'♪ Song läuft'):'♪ (Demo ohne Ton)');ring(sec||20);
 clearTimeout(TMR);TMR=setTimeout(()=>{stopA();lab(sec?'Erkannt? Sonst mehr hören':'Zeit um, jetzt raten!')},(sec||20)*1000)}
 function lab(t){const e=document.querySelector('.plab');if(e)e.innerHTML=t}
-let RAF=null;function ring(sec){cancelAnimationFrame(RAF);const c=document.querySelector('.ring .fg');if(!c)return;const L=2*Math.PI*92,t0=performance.now();c.style.strokeDasharray=L;
-const f=()=>{const p=Math.min(1,(performance.now()-t0)/(sec*1000));c.style.strokeDashoffset=L*p;c.style.stroke=p>.75?'var(--no)':'var(--mc)';const ts=document.querySelector('.tsec');if(ts&&!/Sekunde/.test(ts.textContent))ts.textContent='';if(p<1&&PLY)RAF=requestAnimationFrame(f)};f()}
-const player=(s,txt)=>`<div class="player"><div class="disc"><svg class="ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" stroke="var(--bd)"/><circle class="fg" cx="100" cy="100" r="92" stroke="var(--mc)" style="stroke-dasharray:578;stroke-dashoffset:0"/></svg><div class="vinyl"></div>
-<button class="pbtn" aria-label="Abspielen" onclick="${txt||'playSong(CUR())'}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l14 8-14 8z"/></svg></button></div><div class="plab">Tippe auf ▶, um den Song zu hören</div></div>`;
+let RAF=null;function ring(sec){cancelAnimationFrame(RAF);const b=$('bar');if(!b)return;const i=b.firstElementChild,t0=performance.now(),fmt=x=>'0:'+String(Math.max(0,Math.ceil(x))).padStart(2,'0');
+const f=()=>{const el=(performance.now()-t0)/1000,p=Math.min(1,el/sec);i.style.width=(p*100)+'%';b.classList.toggle('low',p>.75);const a=$('tl0'),z=$('tl1');if(a)a.textContent=fmt(el);if(z)z.textContent='noch '+fmt(sec-el);if(p<1&&PLY)RAF=requestAnimationFrame(f)};f()}
+const player=(s,txt)=>`<div class="np" id="np"><div class="np-r"><button class="pbtn pbtn2" aria-label="Abspielen" onclick="${txt||'playSong(CUR())'}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l14 8-14 8z"/></svg></button><div class="np-t"><b>Song ${ST.i+1}</b><small class="plab">Tippe auf ▶, um den Song zu hören</small></div></div>
+<div class="eqz">${Array.from({length:28},(_,k)=>`<i style="--h:${30+Math.round(Math.abs(Math.sin(k*1.7))*65)}%;animation-delay:${(k%7)*-.13}s"></i>`).join('')}</div><div class="bar" id="bar"><i></i></div><div class="np-f"><span id="tl0">0:00</span><span id="tl1"></span></div></div>`;
 /* ---------- Gerüst ---------- */
 const CUR=()=>MODES[ST.m].q[ST.i];
 function tabs(){$('tabs').innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="${ST.m==k?'act':''}" onclick="go('${k}')">${m.ic} ${m.n}</button>`).join('')+`<button class="${ST.m=='end'?'act':''}" onclick="demoEnd()">🏁 Ergebnis</button>`}
