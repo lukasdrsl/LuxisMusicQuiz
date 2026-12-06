@@ -686,12 +686,16 @@ const at=ls.g('sp_at');if(at&&Date.now()<+(ls.g('sp_exp')||0))return at;
 const rt=ls.g('sp_rt');if(!rt)return null;
 try{return await tok({grant_type:'refresh_token',refresh_token:rt})}catch(e){logout(true);return null}}
 function logout(silent){['sp_at','sp_rt','sp_exp'].forEach(k=>ls.s(k,null));SP.on=false;SP.dev=null;try{SP.player&&SP.player.disconnect()}catch(e){}SP.player=null;if(!silent)menu()}
-async function api(path,opt){
+async function api(path,opt,tries){
 const t=await getTok();if(!t)throw new Error('Nicht mit Spotify verbunden. Verbinde dich im Menü neu.');
-const r=await fetch('https://api.spotify.com/v1'+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'}}));
+const meth=((opt&&opt.method)||'GET').toUpperCase(),safe=meth!='POST',n=tries||0,play=/^\/me\/player\/play/.test(path);
+const again=async ms=>{if(play)setMsg('Spotify antwortet gerade nicht, neuer Versuch …');await new Promise(r=>setTimeout(r,ms));return api(path,opt,n+1)};
+let r;try{r=await fetch('https://api.spotify.com/v1'+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'}}))}
+catch(x){if(safe&&n<2)return again(800*(n+1));throw new Error('Keine Verbindung zu Spotify. Prüfe das Internet und tippe nochmal auf ▶.')}
 if(r.status==204||r.status==202)return null;
+if(safe&&n<2&&(r.status>=500||r.status==429)){const ra=parseFloat(r.headers.get('Retry-After'));return again(r.status==429&&ra>0?Math.min(3000,ra*1000):800*(n+1))}
 let j=null;try{j=await r.json()}catch(e){}
-if(!r.ok){const e=new Error((j&&j.error&&j.error.message)||('Spotify-Fehler '+r.status));e.status=r.status;e.reason=j&&j.error&&j.error.reason;throw e}
+if(!r.ok){const e=new Error(r.status>=500?'Spotify ist gerade nicht erreichbar (Fehler '+r.status+'). Tippe gleich nochmal auf ▶.':r.status==429?'Spotify bremst gerade, zu viele Anfragen. Warte kurz und tippe nochmal auf ▶.':(j&&j.error&&j.error.message)||('Spotify-Fehler '+r.status));e.status=r.status;e.reason=j&&j.error&&j.error.reason;throw e}
 return j}
 function loadSDK(){
 if(document.getElementById('spsdk'))return;
@@ -855,7 +859,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.19.3';
+const APPV='4.19.4';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
