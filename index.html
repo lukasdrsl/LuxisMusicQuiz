@@ -697,12 +697,29 @@ if(safe&&n<2&&(r.status>=500||r.status==429)){const ra=parseFloat(r.headers.get(
 let j=null;try{j=await r.json()}catch(e){}
 if(!r.ok){const e=new Error(r.status>=500?'Spotify ist gerade nicht erreichbar (Fehler '+r.status+'). Tippe gleich nochmal auf ▶.':r.status==429?'Spotify bremst gerade, zu viele Anfragen. Warte kurz und tippe nochmal auf ▶.':(j&&j.error&&j.error.message)||('Spotify-Fehler '+r.status));e.status=r.status;e.reason=j&&j.error&&j.error.reason;throw e}
 return j}
+
+/* Spotify-Wiedergabe mit Wiederverbinden (z. B. nach Minimieren der App) */
+const spWait=ms=>new Promise(r=>setTimeout(r,ms));
+function spErr(e){return e.handled?e.message:e.status==404?'Spotify-Gerät nicht erreichbar. Öffne Spotify kurz, spiele irgendeinen Song an und tippe dann nochmal auf ▶.':e.reason=='PREMIUM_REQUIRED'?'Zum Abspielen braucht dieses Konto Spotify Premium.':e.message}
+let SPREC=null;
+async function spReconnect(){if(!SP.player)return null;if(SPREC)return SPREC;
+SPREC=(async()=>{try{SP.player.disconnect()}catch(e){}SP.dev=null;await spWait(250);let ok=false;try{ok=await SP.player.connect()}catch(e){}
+if(ok)for(let k=0;k<25&&!SP.dev;k++)await spWait(200);return SP.dev})();try{return await SPREC}finally{SPREC=null}}
+async function spPlay(body){const put=dev=>api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify(body)});
+const gone=e=>e.status==404||e.status==502||(e.status>=500&&/device/i.test(e.message||''));
+if(SP.player&&!SP.dev&&SP.wasDev){setMsg('Verbindung zu Spotify wird erneuert …');await spReconnect()}
+if(SP.dev){try{await put(SP.dev);return SP.dev}catch(e){if(!gone(e))throw e;setMsg('Verbindung zu Spotify wird erneuert …');const nd=await spReconnect();if(nd){try{await put(nd);return nd}catch(e2){if(!gone(e2))throw e2}}}}
+const d=await api('/me/player/devices'),ds=(d&&d.devices)||[];
+const a=ds.find(x=>x.is_active)||ds.find(x=>x.id===SP.lastDev)||ds.find(x=>x.name=='Hit-Duell')||ds.find(x=>/smartphone|computer/i.test(x.type||''))||ds[0];
+if(!a){const e=new Error('Kein Spotify-Gerät gefunden. Öffne Spotify kurz, spiele irgendeinen Song an und tippe dann nochmal auf ▶.');e.handled=1;throw e}
+try{await put(a.id)}catch(e){if(!gone(e))throw e;await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[a.id],play:false})});await spWait(700);await put(a.id)}
+return a.id}
 function loadSDK(){
 if(document.getElementById('spsdk'))return;
 window.onSpotifyWebPlaybackSDKReady=()=>{
 const p=new Spotify.Player({name:'Hit-Duell',getOAuthToken:cb=>{getTok().then(t=>{if(t)cb(t)})},volume:.8});
 SP.player=p;
-p.addListener('ready',({device_id})=>{SP.dev=device_id;SP.sdkErr='';upd()});
+p.addListener('ready',({device_id})=>{SP.dev=device_id;SP.wasDev=true;SP.sdkErr='';upd()});
 p.addListener('not_ready',()=>{SP.dev=null;upd()});
 p.addListener('initialization_error',()=>{SP.sdkErr='Dieser Browser kann Spotify nicht selbst abspielen. Songs laufen auf deinem geöffneten Spotify.';upd()});
 p.addListener('authentication_error',({message})=>{SP.sdkErr='Anmeldung abgelaufen: '+message;upd()});
@@ -740,15 +757,11 @@ try{SP.player&&SP.player.activateElement&&SP.player.activateElement()}catch(e){}
 const myQ=QID;setMsg('Song wird geladen …');
 try{
 const id=await tid(s);if(!id)throw new Error('Song auf Spotify nicht gefunden.');
-let dev=SP.dev;
-if(!dev){const d=await api('/me/player/devices');const ds=(d&&d.devices)||[];const a=ds.find(x=>x.is_active)||ds[0];
-if(!a)throw new Error('Kein Spotify-Gerät gefunden. Öffne Spotify auf dem Handy oder Lautsprecher und spiele kurz irgendeinen Song an.');dev=a.id}
 const body={uris:['spotify:track:'+id]};
 if(cfg.timer||cfg.mid||cfg.mode=='bingo'||MP.on)body.position_ms=snipStart(await dur(id));
 if(myQ!==QID)return;
-await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify(body)});
-SP.lastDev=dev;setMsg('♪ Song läuft');if(!rv&&myQ===QID)startT()}
-catch(e){setMsg(e.status==404?'Spotify-Gerät nicht erreichbar. Öffne Spotify und versuche es erneut.':e.reason=='PREMIUM_REQUIRED'?'Zum Abspielen braucht dieses Konto Spotify Premium.':e.message,1)}}
+const dev=await spPlay(body);SP.lastDev=dev;setMsg('♪ Song läuft');if(!rv&&myQ===QID)startT()}
+catch(e){setMsg(spErr(e),1)}}
 async function pz(silent){PVQ++;{const np=document.getElementById('np');if(np)np.classList.remove('g2play')}try{PV.pause()}catch(e){}if(!SP.on){if(!silent)setMsg('Pausiert');return}
 try{if(SP.player&&SP.dev&&SP.lastDev==SP.dev){await SP.player.pause()}else{await api('/me/player/pause'+(SP.lastDev?'?device_id='+encodeURIComponent(SP.lastDev):''),{method:'PUT'})}if(!silent)setMsg('Pausiert')}
 catch(e){if(!silent)setMsg(e.message,1)}}
@@ -859,7 +872,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.19.4';
+const APPV='4.19.5';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -916,6 +929,7 @@ else if(MP.view!='lobby'){MP.view='lobby';mpLobby()}}
 function mpResume(d){mpCountdown(d);if(MP.myAns===null)document.querySelectorAll('#ops button,#ops input,#mpby').forEach(b=>b.disabled=false)}
 /* iOS pausiert Apps im Hintergrund: Gastgeber hält die Uhr an, Spieler holen den Stand nach */
 document.addEventListener('visibilitychange',()=>{
+if(document.hidden)SP.hidAt=Date.now();else if(SP.on&&SP.player&&SP.wasDev&&(!SP.dev||Date.now()-(SP.hidAt||0)>20000))spReconnect();
 if(document.hidden){
  if(MP.on&&MP.host&&MP.open){clearTimeout(MP.to);clearInterval(MP.cd);MP.paused=true}
  if(TRUN&&!SP.on){clearInterval(TM);TM=null;TPAUSE=true}
@@ -1400,11 +1414,10 @@ if(!SP.on){try{const u=await dzFind(s);if(my!==SNQ)return;if(!u){setMsg('Keine H
 PVQ++;if(PV.src!==u)PV.src=u;try{PV.currentTime=0}catch(e){}await PV.play();go(0)}
 catch(e){if(my===SNQ)setMsg(e.name=='NotAllowedError'?'Tippe nochmal auf „Abspielen“.':e.message,1)}return}
 try{try{SP.player&&SP.player.activateElement&&SP.player.activateElement()}catch(e){}
-const id=await tid(s);if(!id)throw new Error('Song auf Spotify nicht gefunden.');let dev=SP.dev;
-if(!dev){const d=await api('/me/player/devices');const ds=(d&&d.devices)||[];const a=ds.find(x=>x.is_active)||ds[0];if(!a)throw new Error('Kein Spotify-Gerät gefunden. Öffne Spotify und spiele kurz irgendeinen Song an.');dev=a.id}
+const id=await tid(s);if(!id)throw new Error('Song auf Spotify nicht gefunden.');
 const pos=snipStart(await dur(id));if(my!==SNQ)return;
-await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id],position_ms:pos})});SP.lastDev=dev;go(SP.dev&&dev==SP.dev?350:800)}
-catch(e){if(my===SNQ)setMsg(e.status==404?'Spotify-Gerät nicht erreichbar. Öffne Spotify und versuche es erneut.':e.reason=='PREMIUM_REQUIRED'?'Zum Abspielen braucht dieses Konto Spotify Premium.':e.message,1)}}
+const dev=await spPlay({uris:['spotify:track:'+id],position_ms:pos});SP.lastDev=dev;if(my!==SNQ)return;go(SP.dev&&dev==SP.dev?350:800)}
+catch(e){if(my===SNQ)setMsg(spErr(e),1)}}
 /* ---------- Team-Buzzer ---------- */
 const BZ={names:['Team Rot','Team Blau'],sc:[0,0],st:'idle',who:-1,ct:null,tried:[]};
 function bzSetup(){newQ();try{const n=JSON.parse(ls.g('hd_bzn')||'null');if(n&&n.length==2)BZ.names=n}catch(e){}
