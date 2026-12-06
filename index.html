@@ -321,6 +321,24 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 #ops>button:not(.ins):not(.chip)::before{content:counter(op,upper-alpha);width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:900;flex:none;background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--ac)}
 #ops>button.sel::before{background:var(--ac);color:#fff}
 @media (prefers-reduced-motion:reduce){.np.g2play .eqz i,.a2.no2,.g2-tc.in,.g2-conf{animation:none}.g2-sh{transition:none}}
+.dv-h{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:16px 4px 8px}
+.dv-rf{width:auto;margin:0;padding:0;border:0;background:none;color:var(--ac);font-weight:800;text-transform:none;letter-spacing:0;font-size:.85rem;display:flex;align-items:center;gap:6px}
+.dv-rf svg{width:16px;height:16px}.dv-rf.spin svg{animation:dvsp .8s linear infinite}@keyframes dvsp{to{transform:rotate(360deg)}}
+.dv-l{background:var(--card);border:2px solid var(--bd);border-radius:18px;overflow:hidden}
+.dv-r{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:11px 14px;border:0;border-top:1px solid var(--bd);border-radius:0;background:none;text-align:left;font-weight:400;color:var(--fg)}
+.dv-l>.dv-r:first-child{border-top:0}
+.dv-i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;flex:none;background:var(--bg)}
+.dv-t{flex:1;min-width:0}.dv-t b{display:block;line-height:1.2;font-weight:700}.dv-t small{color:var(--mut)}
+.dv-c{width:24px;height:24px;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center;color:#fff;font-size:.8rem;flex:none}
+.dv-r.sel .dv-c{background:#1db954;border-color:#1db954}.dv-r.sel .dv-i{background:color-mix(in srgb,#1db954 18%,var(--card))}.dv-r.off{opacity:.6}
+.dv-b{display:inline-block;font-size:.68rem;font-weight:800;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px;background:color-mix(in srgb,#1db954 20%,var(--card));color:#16a34a}
+.dv-v{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--bd)}.dv-v input{flex:1;accent-color:#1db954;margin:0;padding:0;border:0;background:none}.dv-v b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.dv-hint{color:var(--mut);font-size:.82rem;margin:8px 4px 0}
+.np-dev{display:inline-flex;align-items:center;gap:7px;width:auto;margin:2px 0 0;border:0;border-radius:99px;padding:6px 12px 6px 10px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:.82rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-dev svg{width:13px;height:13px;opacity:.85;flex:none}
+.dv-bg{position:fixed;inset:0;background:rgba(15,14,30,.45);opacity:0;transition:opacity .25s;z-index:44}.dv-bg.up{opacity:1}
+.dv-sh{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1);z-index:45;padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 14px);max-height:85vh;overflow:auto}
+.dv-sh.up{transform:none}.dv-sh .dv-h{margin-top:4px}.dv-grab{width:44px;height:5px;border-radius:3px;background:var(--bd);margin:4px auto 6px}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -707,6 +725,9 @@ SPREC=(async()=>{try{SP.player.disconnect()}catch(e){}SP.dev=null;await spWait(2
 if(ok)for(let k=0;k<25&&!SP.dev;k++)await spWait(200);return SP.dev})();try{return await SPREC}finally{SPREC=null}}
 async function spPlay(body){const put=dev=>api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify(body)});
 const gone=e=>e.status==404||e.status==502||(e.status>=500&&/device/i.test(e.message||''));
+const want=devSel();if(want!=='hit'){try{await put(want);return want}catch(e){if(!gone(e)&&e.status!=403)throw e;
+setMsg('⏳ '+devName()+' wird geweckt …');try{await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[want],play:false})});await spWait(900);await put(want);return want}catch(e2){}
+toast('<span class="tbi">⚠️</span><span><b>'+esc(devName())+' nicht erreichbar</b><small>Spiele auf diesem Handy</small></span>')}}
 if(SP.player&&!SP.dev&&SP.wasDev){setMsg('Verbindung zu Spotify wird erneuert …');await spReconnect()}
 if(SP.dev){try{await put(SP.dev);return SP.dev}catch(e){if(!gone(e))throw e;setMsg('Verbindung zu Spotify wird erneuert …');const nd=await spReconnect();if(nd){try{await put(nd);return nd}catch(e2){if(!gone(e2))throw e2}}}}
 const d=await api('/me/player/devices'),ds=(d&&d.devices)||[];
@@ -872,7 +893,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.19.5';
+const APPV='4.20';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1696,7 +1717,7 @@ const sameSet=(a,b)=>a.size==b.length&&b.every(x=>a.has(x));
 function preOn(p){const o=p[3];return sameSet(cfg.eras,o.eras||E)&&sameSet(cfg.genres,o.genres||[])&&cfg.lang==(o.lang||'Alle')}
 const fitL=(s,eras,gen,lang)=>eras.has(dec(s))&&(!gen.size||gen.has(s[3]))&&(lang=="Alle"||(lang=="Deutsch")==isDE(s));
 let S2N=null;
-function setView(keep){const px=s2PX(keep);newQ();VIEW='set';cfgSave();const y=keep?scrollY:0;
+function setView(keep){if(!keep&&SP.on&&!DEVLOAD)setTimeout(devLoad,0);const px=s2PX(keep);newQ();VIEW='set';cfgSave();const y=keep?scrollY:0;
 const o=stGet(),me=stName(),nb=BADGES.filter(b=>o.badges[b[0]]).length,since=new Date(o.since||Date.now()).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
 const n=S.filter(s=>fitL(s,cfg.eras,cfg.genres,cfg.lang)).length;
 const seg=(k,opts)=>`<div class="s2-seg">${opts.map(([v,l])=>`<button class="${cfg[k]===v?'act':''}" onclick="s2Set('${k}',${typeof v=='string'?`'${v}'`:v})">${l}</button>`).join('')}</div>`;
@@ -1713,7 +1734,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Einstellungen</h1></div>
 ${sw('mid','🎚️','#7b2ff7','Song mittendrin starten','Springt Richtung Refrain statt zum Intro (nur mit Spotify)')}
 ${sw('sfx','🔔','#f4a300','Soundeffekte','Kurze Töne bei richtig, falsch und Buzzer')}
 ${sw('vib','📳','#2a9d8f','Vibration','Kurzes Vibrieren bei Antworten (geht nur auf Android)')}</div>
-${s2SelHTML()}<div class="s2-gt">🎮 Spielen <span>· Standard für neue Spiele</span></div><div class="s2-grp">
+<div class="dv-wrap">${devBlock()}</div>${s2SelHTML()}<div class="s2-gt">🎮 Spielen <span>· Standard für neue Spiele</span></div><div class="s2-grp">
 <div class="s2-sub" style="border-top:0"><h3>Schwierigkeit</h3>${seg('diff',[['leicht','Leicht'],['mittel','Mittel'],['schwer','Schwer']])}<p class="s2-hint">${{leicht:'Mit Auswahl-Antworten, Jahre in der Zeitleiste sichtbar.',mittel:'Jahr eintippen, mehr Antworten zur Auswahl.',schwer:'Ohne Hilfen, dafür mehr Punkte fürs genaue Jahr.'}[cfg.diff]}</p></div>
 <div class="s2-sub"><h3>Rundenlänge</h3>${seg('len',N.map(x=>[x,String(x)]))}</div>
 <div class="s2-sub"><h3>Zeitlimit pro Song</h3>${seg('timer',TL.map(t=>[t,t?t+' s':'Aus']))}</div></div>
@@ -1774,7 +1795,7 @@ return gTop()+`<div class="g2-prog">${Array.from({length:n},(_,k)=>`<i class="${
 function gQuit(b){if(!b.dataset.c){b.dataset.c=1;b.classList.add('c');b.textContent='Beenden?';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.classList.remove('c');b.textContent='✕'}},3000);return}b.dataset.nc=1;quit(b)}
 const gEq=()=>`<div class="eqz" aria-hidden="true">${Array.from({length:28},(_,k)=>`<i style="--h:${30+Math.round(Math.abs(Math.sin(k*1.7))*65)}%;animation-delay:${(k%7)*-.13}s"></i>`).join('')}</div>`;
 const gPlayIc='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg>';
-function gCard(t1,t2,onplay,tm){return `<div class="np" id="np"><div class="np-r"><button class="np-b" aria-label="Abspielen" onclick="${onplay}">${gPlayIc}</button><div class="np-t"><b>${t1}</b><small id="pm" data-k="np-s" class="np-s mut" aria-live="polite">${t2||'Tippe auf ▶, um den Song zu hören'}</small></div><button class="np-pz" aria-label="Pause" onclick="pz()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>${gEq()}${tm||'<div class="tm" id="pvb"></div>'}</div>`}
+function gCard(t1,t2,onplay,tm){return `<div class="np" id="np"><div class="np-r"><button class="np-b" aria-label="Abspielen" onclick="${onplay}">${gPlayIc}</button><div class="np-t"><b>${t1}</b><small id="pm" data-k="np-s" class="np-s mut" aria-live="polite">${t2||'Tippe auf ▶, um den Song zu hören'}</small></div><button class="np-pz" aria-label="Pause" onclick="pz()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>${gEq()}${tm||'<div class="tm" id="pvb"></div>'}${devChip()}</div>`}
 const gHue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const gCover=s=>{const h=gHue(s[0]+s[1]);return `<div class="g2-cov" style="background:linear-gradient(135deg,hsl(${h} 72% 55%),hsl(${(h+50)%360} 68% 38%))">${esc(String(s[0]).replace(/^The /,'').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase())}</div>`};
 const gAv=a=>`<span class="g2-av" style="background:hsl(${gHue(a)} 62% 46%)">${esc((String(a).replace(/^The /,'')[0]||'?').toUpperCase())}</span>`;
@@ -1885,6 +1906,31 @@ function rzEnd(won){newQ();if(won)pts+=5+RZ.lives*2;
 stOnce('rz'+QID+'|'+pts+'|'+i,()=>{if(won){const o=stGet();o.rzwin=(o.rzwin||0)+1;stPut(o)}stGame('reise',pts,won&&RZ.wrong==0&&i>=RZ.decs.length)});
 const can=sbOn();LAST={mode:'reise',diff:cfg.diff,len:10,points:pts,sent:false};const D=cfg.diff[0].toUpperCase()+cfg.diff.slice(1);
 gEnd({mode:'reise',title:won?'🏁 Angekommen!':'Reise vorbei',sub:won?'Zielbonus +'+(5+RZ.lives*2):'bis in die '+lab(RZ.decs[Math.min(RZ.max,RZ.decs.length-1)]),extra:rzTrack(),can,again:'rzStart()',lbt:'Bestenliste · Jahrzehnt-Reise · '+D,lbm:'reise',lbd:cfg.diff,lbl:10})}
+
+/* ---------- Geräteauswahl (Spotify Connect) ---------- */
+const DIC={Hit:'📱',Smartphone:'📱',Speaker:'🔊',TV:'📺',Computer:'💻',Tablet:'📲',CastVideo:'📺',CastAudio:'🔊',AVR:'🔊',STB:'📺',Automobile:'🚗',GameConsole:'🎮'};
+let DEVS=[],DEVLOAD=false;
+const devSel=()=>ls.g('hd_spdev')||'hit',devName=()=>devSel()=='hit'?'Dieses Handy':(ls.g('hd_spdevn')||'Spotify-Gerät'),devType=()=>devSel()=='hit'?'Hit':(ls.g('hd_spdevt')||'Speaker');
+const airOK=()=>!!(window.WebKitPlaybackTargetAvailabilityEvent&&PV.webkitShowPlaybackTargetPicker);
+function airPick(){try{PV.webkitShowPlaybackTargetPicker()}catch(e){toast('<span class="tbi">ℹ️</span><span><b>AirPlay geht hier nicht</b><small>Öffne das Kontrollzentrum und wähle dort den Lautsprecher</small></span>')}}
+async function devLoad(){if(!SP.on)return;DEVLOAD=true;devPaint();try{const d=await api('/me/player/devices');DEVS=((d&&d.devices)||[]).filter(x=>x.id&&x.id!==SP.dev&&!x.is_restricted)}catch(e){DEVS=DEVS||[]}DEVLOAD=false;devPaint()}
+function devRows(){const s=devSel(),rows=[{id:'hit',name:'Dieses Handy',sub:SP.on?(SP.dev?'Spielt direkt in Hit-Duell':'Über dein geöffnetes Spotify'):'Hörproben direkt in Hit-Duell',type:'Hit'}].concat(SP.on?DEVS.map(x=>({id:x.id,name:x.name,sub:(x.is_active?'gerade aktiv · ':'')+(x.type||''),type:x.type,act:x.is_active,vol:x.volume_percent})):[]);
+if(s!=='hit'&&!rows.find(r=>r.id===s))rows.push({id:s,name:devName(),sub:'gerade nicht gefunden, schläft vielleicht',type:devType(),off:1});
+return rows.map(r=>`<button class="dv-r ${r.id===s?'sel':''} ${r.off?'off':''}" aria-pressed="${r.id===s}" data-id="${escA(r.id)}" data-n="${escA(r.name)}" data-t="${escA(r.type||'')}" onclick="devPick(this.dataset.id,this.dataset.n,this.dataset.t)"><span class="dv-i">${DIC[r.type]||'🎵'}</span><span class="dv-t"><b>${esc(r.name)}${r.id===s?'<span class="dv-b">aktiv</span>':''}</b><small>${esc(r.sub)}</small></span><span class="dv-c">${r.id===s?'✓':''}</span></button>`).join('')}
+function devVol(){const s=devSel();if(!SP.on||s=='hit')return '';const d=DEVS.find(x=>x.id===s);if(d&&d.supports_volume===false)return '';const v=d&&d.volume_percent!=null?d.volume_percent:50;
+return `<div class="dv-v"><span aria-hidden="true">🔈</span><input type="range" min="0" max="100" value="${v}" aria-label="Lautstärke ${escA(devName())}" oninput="document.getElementById('dvv').textContent=this.value+' %'" onchange="devSetVol(+this.value)"><b id="dvv">${v} %</b></div>`}
+function devBlock(){return SP.on?`<div class="dv-h"><span>🔊 Wiedergabe auf</span><button class="dv-rf ${DEVLOAD?'spin':''}" onclick="devLoad()" aria-label="Geräte aktualisieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Aktualisieren</button></div><div class="dv-l" id="dvl">${devRows()}${devVol()}</div><p class="dv-hint">Gerät fehlt? Kurz in der Spotify-App darauf etwas abspielen, dann aktualisieren.</p>`
+:`<div class="dv-h"><span>🔊 Wiedergabe auf</span></div><div class="dv-l">${devRows()}${airOK()?`<button class="dv-r" onclick="airPick()"><span class="dv-i">📡</span><span class="dv-t"><b>AirPlay-Lautsprecher wählen</b><small>z. B. HomePod oder Apple TV</small></span><span class="s2-chev">›</span></button>`:''}</div><p class="dv-hint">Für eine Box: das Handy per Bluetooth koppeln${airOK()?' oder AirPlay nutzen':''}, dann kommt der Ton automatisch dort raus. Eine Auswahl von Spotify-Lautsprechern gibt es nur mit verbundenem Spotify.</p>`}
+function devPaint(){document.querySelectorAll('.dv-wrap').forEach(w=>w.innerHTML=devBlock());const c=document.getElementById('npd');if(c)c.innerHTML=devChipIn()}
+async function devPick(id,name,type){const old=devSel();ls.s('hd_spdev',id);ls.s('hd_spdevn',id=='hit'?null:name);ls.s('hd_spdevt',id=='hit'?null:type);devPaint();
+toast(`<span class="tbi">${DIC[type]||'📱'}</span><span><small>Musik läuft jetzt auf</small><b>${esc(id=='hit'?'Dieses Handy':name)}</b></span>`);
+if(SP.on&&id!==old&&SP.lastDev){try{await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[id=='hit'?(SP.dev||SP.lastDev):id],play:false})})}catch(e){}}}
+async function devSetVol(v){const s=devSel();try{await api('/me/player/volume?volume_percent='+v+'&device_id='+encodeURIComponent(s),{method:'PUT'});const d=DEVS.find(x=>x.id===s);if(d)d.volume_percent=v}catch(e){toast('<span class="tbi">🔈</span><span><b>Lautstärke ließ sich nicht ändern</b></span>')}}
+const devChipIn=()=>`${DIC[devType()]||'📱'} ${esc(devName())}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+const devChip=()=>`<button class="np-dev" id="npd" onclick="devSheet()" aria-label="Wiedergabegerät wählen">${devChipIn()}</button>`;
+function devSheet(){devClose();const bg=document.createElement('div');bg.className='dv-bg';bg.onclick=devClose;const sh=document.createElement('div');sh.className='dv-sh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
+sh.innerHTML=`<div class="dv-grab"></div><div class="dv-wrap">${devBlock()}</div><button class="ghost" onclick="devClose()">Fertig</button>`;document.body.appendChild(bg);document.body.appendChild(sh);requestAnimationFrame(()=>{bg.classList.add('up');sh.classList.add('up')});if(SP.on)devLoad()}
+function devClose(){document.querySelectorAll('.dv-bg,.dv-sh').forEach(e=>e.remove())}
 
 boot();
 </script></body></html>
