@@ -412,7 +412,8 @@ S.forEach(s=>{const k=s[0]+'|'+s[1];s[3]=GS[k]||GA[s[0]]||s[3]});
 const FSET=()=>{const k=fsKey(),v=ls.g(k)||'[]';if(FSET.v!==v){FSET.v=v;try{FSET.s=new Set(JSON.parse(v))}catch(e){FSET.s=new Set()}}return FSET.s};
 const SK={};S.forEach(s=>{SK[s[0]+'|'+s[1]]=s});
 const dec=s=>Math.floor(s[2]/10)*10;
-const fit=s=>(!cfg.favOnly||FSET().has(s[0]+"|"+s[1]))&&(cfg.favOnly||cfg.eras.has(dec(s)))&&(!cfg.genres.size||cfg.genres.has(s[3]))&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s));
+const GOK=(s,gen)=>gen.size?gen.has(s[3]):s[3]!=="Techno",TX=s=>s[3]!=="Techno"||cfg.genres.has("Techno");
+const fit=s=>(!cfg.favOnly||FSET().has(s[0]+"|"+s[1]))&&(cfg.favOnly||cfg.eras.has(dec(s)))&&GOK(s,cfg.genres)&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s));
 /* Zufall mit Gedächtnis: Gespieltes kommt erst wieder, wenn alles Passende durch ist */
 function seenGet(m){try{return new Set(JSON.parse(ls.g('hd_seen_'+m)||'[]'))}catch(e){return new Set()}}
 function seenPut(m,s){ls.s('hd_seen_'+m,JSON.stringify([...s]))}
@@ -910,7 +911,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.24.1';
+const APPV='4.25';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -925,7 +926,7 @@ const RC={st:null,deck:[],end:0,to:null,cd:null,mySel:null,myChal:null,by:''};
 const RCT={place:40,chal:12,rev:7};
 const rcLives=t=>t<=5?2:t<=10?3:4;
 const rcOK=(tl,k,y)=>(k==0||tl[k-1][2]<=y)&&(k==tl.length||y<=tl[k][2]);
-function rcDeal(){if(!RC.deck.length){let g=S.filter(fit);if(g.length<40)g=S.filter(s=>cfg.eras.has(dec(s)));if(g.length<40)g=S;RC.deck=pick(g,s=>s[0]+'|'+s[1],120,'mp_race')}return RC.deck.shift()}
+function rcDeal(){if(!RC.deck.length){let g=S.filter(fit);if(g.length<40)g=S.filter(s=>cfg.eras.has(dec(s))&&TX(s));if(g.length<40)g=S.filter(TX);RC.deck=pick(g,s=>s[0]+'|'+s[1],120,'mp_race')}return RC.deck.shift()}
 function rcStart(){const ids=Object.keys(MP.players);if(!ids.length)return;const t=MP.rtarget||10,st={id:Date.now(),target:t,order:sh(ids),turn:0,tl:{},chips:{},lives:{},names:{},phase:'place',sel:null,lock:null,by:null,chal:{},pass:{},res:null,round:1};
 RC.deck=[];ids.forEach(p=>{st.tl[p]=[rcDeal()];st.chips[p]=1;st.lives[p]=rcLives(t);st.names[p]=MP.names[p]||'?'});RC.st=st;rcTurn(true)}
 function rcActive(){const st=RC.st;return st.order[st.turn%st.order.length]}
@@ -1116,7 +1117,7 @@ function mpBuild1(m,n){
 if(m=='quiz'){const ok=f=>QZ2.filter(z=>{const s=SK[z[0]+'|'+z[1]];return s&&f(s)});
 let qs=ok(fit);if(qs.length<5)qs=ok(s=>cfg.eras.has(dec(s)));if(qs.length<5)qs=QZ2.filter(z=>SK[z[0]+'|'+z[1]]);
 return pick(qs,z=>z[0]+'|'+z[1]+'|'+z[2],n,'mp_quiz',z=>z[0]+'|'+z[1]).map(z=>({song:SK[z[0]+'|'+z[1]],head:'Quizfrage',prompt:z[2],opts:sh([z[3]].concat(z[4])),correct:z[3]}))}
-let g=S.filter(fit);if(g.length<n+1)g=S.filter(s=>cfg.eras.has(dec(s)));
+let g=S.filter(fit);if(g.length<n+1)g=S.filter(s=>cfg.eras.has(dec(s))&&TX(s));
 if(m=='time'){const L=pick(g,s=>s[0]+'|'+s[1],n+1,'mp_time');MP.TL=[L.shift()];
 return L.map(s=>({kind:'time',song:s,head:'Wo gehört dieser Song in die Zeitleiste?',prompt:s[0]+' – '+s[1],correct:'Erschienen '+s[2]}))}
 return pick(g,s=>s[0]+'|'+s[1],n,'mp_'+m).map(s=>{
@@ -1199,7 +1200,7 @@ function mpBackLobby(){MP.view='lobby';MP.lastEndB=null;mpSend('lobby',{});mpLob
 function bmLvl(o){if(o&&o.lvl){cfg.blvl=o.lvl;cfg.banim=o.anim}}
 function bmTop(r){return `${bk('bgStart','← Zurück zum Bingo-Menü')}<div class="top"><span>Bingo · Runde ${r}</span><span>Raum ${esc(MP.code)}</span></div>`}
 function bmMine(cards,nw){const cd=cards&&cards[MP.pid];return cd?`<h2>Deine Karte</h2>${bgLegend()}<div class="bgcards" style="margin-top:10px">${bgCardH(MP.name,cd,nw)}</div>`:''}
-function bmStart(){let g=S.filter(fit);if(g.length<30)g=S.filter(s=>cfg.eras.has(dec(s)));if(g.length<30)g=S;
+function bmStart(){let g=S.filter(fit);if(g.length<30)g=S.filter(s=>cfg.eras.has(dec(s))&&TX(s));if(g.length<30)g=S.filter(TX);
 MP.bsongs=pick(g,s=>s[0]+'|'+s[1],Math.min(100,g.length),'mp_bingo');MP.bround=0;MP.bcards={};MP.bwon=[];for(const k in MP.players)MP.bcards[k]=bgCard();MP.lastEndB=null;bmSpinScreen()}
 function bmSpinScreen(){if(MP.bpendB&&MP.view!=='end')return;MP.bpendB=false;clearTimeout(MP.to);newQ();MP.bround++;const song=MP.bsongs[(MP.bround-1)%MP.bsongs.length];MP.Q={song,cat:-1};PL=song;cur=song;MP.band=null;
 for(const k in MP.players)if(!MP.bcards[k])MP.bcards[k]=bgCard();
@@ -1213,7 +1214,7 @@ function bmClientSpin(p){if(MP.view!='bwait'||!MP.lastS||p.round!==MP.lastS.roun
 bgAnim(p.i,()=>{if(MP.pendQ){const q=MP.pendQ;MP.pendQ=null;MP.view='q';mpQView(q,false)}})}
 function bmType(k){return k=='Band oder Solo?'?'band':k=='Vor 2000?'?'yn':k=='Jahrzehnt'?'dec':(k=='Songtitel'||k=='Künstler')?'opt':'year'}
 function bmOpen(i){const song=MP.Q.song,k=BC[MP.blvl][i][0],t=bmType(k);let opts=null,correct=null;
-if(t=='opt'){const f=k=='Künstler'?0:1;correct=song[f];opts=sh([...new Set(S.map(x=>x[f]).filter(v=>v!=correct))]).slice(0,3).concat(correct);opts=sh(opts)}
+if(t=='opt'){const f=k=='Künstler'?0:1;correct=song[f];opts=sh([...new Set(S.filter(x=>TX(x)||song[3]=="Techno").map(x=>x[f]).filter(v=>v!=correct))]).slice(0,3).concat(correct);opts=sh(opts)}
 MP.Q={song,cat:i,opts,correct,type:t,catName:k};Object.assign(MP,{ans:{},gain:{},open:true,qStart:Date.now(),myAns:null,qi:MP.bround});
 const p={kind:'bingo',qi:MP.bround,cat:i,lvl:MP.blvl,anim:MP.banim,dur:MP.dur,opts,mus:MP.music,song:MP.music=='all'?[song[0],song[1],song[2]]:null};MP.lastQ=p;mpSend('q',p);MP.view='q';mpQView(p,true);
 playCur(1);MP.to=setTimeout(mpReveal,MP.dur*1000+800)}
@@ -1320,7 +1321,7 @@ function bgAdd(){const i=document.getElementById('bgn'),n=((i&&i.value)||'').tri
 function bgDel(j){BG.players.splice(j,1);bgPR()}
 function bgGo(){ls.s('hd_bgp',JSON.stringify(BG.players));bgInit(false)}
 function bgCard(){return sh([0,1,2,3,4,0,1,2,3,4,0,1,2,3,4,Math.floor(Math.random()*5)]).map(c=>({c,x:false}))}
-function bgInit(paper){BG.paper=paper;let g=S.filter(fit);if(g.length<30)g=S.filter(s=>cfg.eras.has(dec(s)));if(g.length<30)g=S;
+function bgInit(paper){BG.paper=paper;let g=S.filter(fit);if(g.length<30)g=S.filter(s=>cfg.eras.has(dec(s))&&TX(s));if(g.length<30)g=S.filter(TX);
 BG.won=[];BG.songs=pick(g,s=>s[0]+'|'+s[1],Math.min(100,g.length),'bingo');BG.round=0;BG.turn=0;BG.cards=paper?[]:BG.players.map(bgCard);bgSpinScreen()}
 function bgSvg(c){const P=(a,r)=>{a=(a-90)*Math.PI/180;return[(r*Math.cos(a)).toFixed(2),(r*Math.sin(a)).toFixed(2)]},st=360/c.length;let s='<circle r="99" fill="#1d1b3a"/>';
 c.forEach((k,i)=>{const a0=i*st,[x0,y0]=P(a0,95),[x1,y1]=P(a0+st,95),m=a0+st/2,[tx,ty]=P(m,64);
@@ -1465,7 +1466,7 @@ if(qs.length<5){qs=ok(s=>cfg.eras.has(dec(s)));note='Für diese Auswahl gibt es 
 if(qs.length<5){qs=QZ2;note='Für diese Jahrzehnte gibt es noch wenige Fragen, deshalb sind alle Jahrzehnte dabei.'}
 q=pick(qs,z=>z[0]+'|'+z[1]+'|'+z[2],n,'quiz',z=>z[0]+'|'+z[1]);i=0;pts=0;return qask()}
 let g=S.filter(fit);
-if(g.length<n+1){g=S.filter(s=>cfg.eras.has(dec(s)));note="Für diese Auswahl gibt es zu wenige Songs, deshalb sind alle Stile und Sprachen gemischt."}
+if(g.length<n+1){g=S.filter(s=>cfg.eras.has(dec(s))&&TX(s));note="Für diese Auswahl gibt es zu wenige Songs, deshalb sind alle Stile und Sprachen gemischt."}
 q=pick(g,s=>s[0]+'|'+s[1],m=="time"?n+1:n,m);i=0;pts=0;tl=[];LIV=LIVMAX=Math.round(n*0.3);
 if(m=="intro")return iask();
 if(m=="time")tl=[q.shift()];
@@ -1557,7 +1558,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>🔔 Team-Buzzer</h1></div><p class="
 <p class="mut">${cfg.len} Songs · Auswahl aus dem Menü (Jahrzehnte, Stil, Sprache)</p>
 <button class="go" onclick="bzGo()">Los geht's</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`}
 function bzGo(){BZ.names=[0,1].map(k=>((document.getElementById('bz'+k)||{}).value||'').trim()||['Team Rot','Team Blau'][k]);ls.s('hd_bzn',JSON.stringify(BZ.names));
-let g=S.filter(fit);note='';if(g.length<cfg.len)g=S.filter(s=>cfg.eras.has(dec(s)));q=pick(g,s=>s[0]+'|'+s[1],cfg.len,'buzz');i=0;BZ.sc=[0,0];bzSong()}
+let g=S.filter(fit);note='';if(g.length<cfg.len)g=S.filter(s=>cfg.eras.has(dec(s))&&TX(s));q=pick(g,s=>s[0]+'|'+s[1],cfg.len,'buzz');i=0;BZ.sc=[0,0];bzSong()}
 function bzSong(){newQ();clearTimeout(BZ.ct);cur=q[i];PL=cur;BZ.st='idle';BZ.who=-1;BZ.tried=[];
 app.innerHTML=`<div class="bzw"><button class="bzb bzt0" onpointerdown="bzHit(0,event)">🔴 ${esc(BZ.names[0])}<small id="bzs0">${BZ.sc[0]} Punkte</small></button>
 <div class="bzm"><div id="bzm"></div><div class="bzf"><span>Song ${i+1} von ${q.length}</span>${bk('menu','✕ Beenden')}</div><div id="pm" class="mut" aria-live="polite"></div></div>
@@ -1740,8 +1741,8 @@ finally{b.disabled=false}}
 const RZ={decs:[],pos:0,lives:3,max:0,wrong:0,used:new Set(),opts:[]};
 function rzStart(){let d=[...cfg.eras].sort((a,b)=>a-b);note='';if(d.length<3){d=E.slice();note='Für die Reise brauchst du mindestens 3 Jahrzehnte, deshalb geht es durch alle.'}
 Object.assign(RZ,{decs:d,pos:0,lives:3,max:0,wrong:0,used:new Set()});pts=0;gReset();OKC=0;i=0;rzAsk()}
-function rzPool(d){const base=s=>dec(s)==d&&!RZ.used.has(sk(s));let p=S.filter(s=>base(s)&&fit2(s));if(p.length<4)p=S.filter(base);return p}
-function fit2(s){return (!cfg.genres.size||cfg.genres.has(s[3]))&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch"?isDE(s):!isDE(s)))}
+function rzPool(d){const base=s=>dec(s)==d&&!RZ.used.has(sk(s));let p=S.filter(s=>base(s)&&fit2(s));if(p.length<4)p=S.filter(s=>base(s)&&TX(s));return p}
+function fit2(s){return GOK(s,cfg.genres)&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch"?isDE(s):!isDE(s)))}
 function rzTrack(){return `<div class="rzt">${RZ.decs.map((d,k)=>`<span class="${k<RZ.pos?'done':k==RZ.pos?'now':''}">${k==RZ.pos?'<i>🚂</i>':''}${lab(d)}</span>`).join('')}<span class="${RZ.pos>=RZ.decs.length?'now':''}">🏁</span></div>`}
 /* ---------- Fernseh-Modus (Zuschauer-Bildschirm) ---------- */
 const TV={on:false,ch:null,code:'',pid:'',players:{},ans:0,tot:0,qi:-1,cd:null,view:''};
@@ -1804,9 +1805,9 @@ const MXN={year:'Jahr raten',artist:'Künstler raten',quiz:'Quiz',intro:'Sekunde
 const MIX={on:false,ms:[]};
 function mixStart(){const n=cfg.len;note='';OKC=0;gReset();const subs=['year','artist','quiz','intro'];let seq=[];while(seq.length<n)seq=seq.concat(sh(subs.slice()));seq=seq.slice(0,n);
 const nq=seq.filter(x=>x=='quiz').length,ns=n-nq;
-const okq=f=>QZ2.filter(z=>{const s=SK[z[0]+'|'+z[1]];return s&&f(s)});let qs=okq(fit);if(qs.length<nq)qs=okq(s=>cfg.eras.has(dec(s)));if(qs.length<nq)qs=QZ2.filter(z=>SK[z[0]+'|'+z[1]]);
+const okq=f=>QZ2.filter(z=>{const s=SK[z[0]+'|'+z[1]];return s&&f(s)});let qs=okq(fit);if(qs.length<nq)qs=okq(s=>cfg.eras.has(dec(s))&&TX(s));if(qs.length<nq)qs=okq(TX);
 const QQ=pick(qs,z=>z[0]+'|'+z[1]+'|'+z[2],nq,'quiz',z=>z[0]+'|'+z[1]);
-let g=S.filter(fit);if(g.length<ns+1){g=S.filter(s=>cfg.eras.has(dec(s)));note='Für diese Auswahl gibt es zu wenige Songs, deshalb sind alle Stile und Sprachen gemischt.'}
+let g=S.filter(fit);if(g.length<ns+1){g=S.filter(s=>cfg.eras.has(dec(s))&&TX(s));note='Für diese Auswahl gibt es zu wenige Songs, deshalb sind alle Stile und Sprachen gemischt.'}
 const SS=pick(g,s=>s[0]+'|'+s[1],ns,'mix');
 const pr=seq.map(m=>[m,m=='quiz'?QQ.shift():SS.shift()]).filter(x=>x[1]);
 q=pr.map(x=>x[1]);MIX.ms=pr.map(x=>x[0]);MIX.on=true;i=0;pts=0;tl=[];LIV=LIVMAX=0;mixAsk()}
@@ -1829,7 +1830,7 @@ const GI={'Pop':'🎤','Rock':'🎸','R&B/Soul':'🎷','Hip-Hop':'🎧','Dance':
 const PRE=[['all','🌍 Alles','Alle Songs',{}],['mama','💖 Mamas Mix','80er & 90er, Pop & Schlager',{eras:[1980,1990],genres:['Pop','Schlager']}],['papa','🤘 Papas Mix','80er & 90er, Rock & Metal',{eras:[1980,1990],genres:['Rock','Metal']}],['old','📻 Oldies','60er bis 80er',{eras:[1960,1970,1980]}],['party','🎉 Party','Dance, Disco & Pop',{genres:['Dance','Disco/Funk','Pop']}],['new','🔥 Aktuell','2010er & 2020er',{eras:[2010,2020]}],['de','🇩🇪 Deutsch','Nur deutsche Songs',{lang:'Deutsch'}]];
 const sameSet=(a,b)=>a.size==b.length&&b.every(x=>a.has(x));
 function preOn(p){const o=p[3];return sameSet(cfg.eras,o.eras||E)&&sameSet(cfg.genres,o.genres||[])&&cfg.lang==(o.lang||'Alle')}
-const fitL=(s,eras,gen,lang)=>eras.has(dec(s))&&(!gen.size||gen.has(s[3]))&&(lang=="Alle"||(lang=="Deutsch")==isDE(s));
+const fitL=(s,eras,gen,lang)=>eras.has(dec(s))&&GOK(s,gen)&&(lang=="Alle"||(lang=="Deutsch")==isDE(s));
 let S2N=null;
 function setView(keep){if(!keep&&SP.on&&!DEVLOAD)setTimeout(devLoad,0);const px=s2PX(keep);newQ();VIEW='set';cfgSave();const y=keep?scrollY:0;
 const o=stGet(),me=stName(),nb=BADGES.filter(b=>o.badges[b[0]]).length,since=new Date(o.since||Date.now()).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
@@ -1863,7 +1864,7 @@ ${row('📖','#2747c9','Anleitung','Alle Spiele erklärt','tut()')}${row('🏆',
 if(keep)scrollTo(0,y);s2PR(px);if(S2N!==null&&S2N!==n)s2Anim(S2N,n);S2N=n}
 function s2SelHTML(){const n=S.filter(s=>fitL(s,cfg.eras,cfg.genres,cfg.lang)).length;
 const all=E.map(e=>S.filter(s=>dec(s)==e).length),mx=Math.max(...all);
-const sel=e=>S.filter(s=>dec(s)==e&&(!cfg.genres.size||cfg.genres.has(s[3]))&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s))).length;
+const sel=e=>S.filter(s=>dec(s)==e&&GOK(s,cfg.genres)&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s))).length;
 const gn=g=>S.filter(s=>s[3]==g&&cfg.eras.has(dec(s))&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s))).length;
 const seg=(k,opts)=>`<div class="s2-seg">${opts.map(([v,l])=>`<button class="${cfg[k]===v?'act':''}" onclick="s2Set('${k}',${typeof v=='string'?`'${v}'`:v})">${l}</button>`).join('')}</div>`;
 const sw=(k,ic,bg,t,d,inv)=>`<div class="s2-row"><div class="s2-ri" style="background:${bg}">${ic}</div><div class="s2-rt"><b>${t}</b><small>${d}</small></div><button class="s2-sw" role="switch" aria-checked="${!!cfg[k]}" aria-label="${t}" onclick="s2Set('${k}',${!cfg[k]})"></button></div>`;
@@ -1996,7 +1997,7 @@ function qa(a){endQ();const z=cur,r=z[4]?z[3]:z[1],ok=a==r,s=SK[z[0]+'|'+z[1]]||
 gSheet({cls:ok?'ok':'no',title:ok?'Richtig!':TO?'⏱ Zeit abgelaufen':'Leider nicht',sub:ok?'':'Richtig: '+esc(r),p:ok?1:0,song:s,next:'qn()',last:i+1>=q.length})}
 /* Sekunden-Raten */
 function iask(){newQ();stopSnip();cur=q[i];PL=cur;IST=0;const n={leicht:3,mittel:4,schwer:6}[cfg.diff]||4;
-let pool=sh(S.filter(x=>x!==cur&&dec(x)==dec(cur)&&x[0]!=cur[0]));if(pool.length<n)pool=sh(S.filter(x=>x!==cur&&x[0]!=cur[0]));IOPT=sh(pool.slice(0,n-1).concat([cur]));
+let pool=sh(S.filter(x=>x!==cur&&dec(x)==dec(cur)&&x[0]!=cur[0]&&TX(x)));if(pool.length<n)pool=sh(S.filter(x=>x!==cur&&x[0]!=cur[0]&&TX(x)));IOPT=sh(pool.slice(0,n-1).concat([cur]));
 app.innerHTML=gHead('Song')+`<div class="g2-stg" id="stg"></div><div class="np" id="np"><div class="np-r"><button class="np-b" id="ipb" aria-label="Ausschnitt abspielen" onclick="snip()">${gPlayIc}</button><div class="np-t"><b id="ipl"></b><small id="pm" data-k="np-s" class="np-s mut" aria-live="polite">Erkennst du den Song?</small></div></div>${gEq()}</div>
 <button class="ghost" id="imore" onclick="imore()">Mehr hören ›</button>`+gTiles(IOPT.map(s=>[sk(s),s[1],s[0]]),'ipk');istg()}
 function istg(){const g=document.getElementById('stg');if(g)g.innerHTML=IS.map((s,k)=>`<span class="${k==IST?'act':k<IST?'used':''}">${s} Sek.<small>${4-k} P.</small></span>`).join('');
@@ -2007,7 +2008,7 @@ gSheet({cls:ok?'ok':'no',title:ok?'Erkannt nach '+IS[IST]+(IST?' Sekunden':' Sek
 /* Jahrzehnt-Reise */
 function rzTop(){gCol('reise');const m=cfg.mode;cfg.mode='reise';const t=gTop();cfg.mode=m;GT0=Date.now();return t+rzTrack()+`<div class="g2-meta"><span>Station ${Math.min(RZ.pos+1,RZ.decs.length)} von ${RZ.decs.length}</span><span>${'❤️'.repeat(RZ.lives)}${'🤍'.repeat(3-RZ.lives)}</span></div>`}
 function rzAsk(){newQ();const d=RZ.decs[RZ.pos],p=sh(rzPool(d));cur=p[0];if(!cur){return rzEnd(true)}RZ.used.add(sk(cur));PL=cur;i++;
-const n={leicht:3,mittel:4,schwer:6}[cfg.diff]||4;let o=p.slice(1).filter(x=>x[0]!=cur[0]);if(o.length<n-1)o=sh(S.filter(x=>dec(x)==d&&x!==cur));RZ.opts=sh(o.slice(0,n-1).concat([cur]));
+const n={leicht:3,mittel:4,schwer:6}[cfg.diff]||4;let o=p.slice(1).filter(x=>x[0]!=cur[0]);if(o.length<n-1)o=sh(S.filter(x=>dec(x)==d&&x!==cur&&TX(x)));RZ.opts=sh(o.slice(0,n-1).concat([cur]));
 app.innerHTML=rzTop()+(note&&i==1?`<p class="mut">${note}</p>`:'')+gCard('Halt in den '+lab(d)+'n','Welcher Song läuft gerade?','playCur(1)')+`<p class="g2-q">Welcher Song läuft?</p>`+gTiles(RZ.opts.map(s=>[sk(s),s[1],s[0]]),'rzPk')}
 function rzPk(v){const k=RZ.opts.findIndex(s=>sk(s)===v);if(k>=0)rzPick(k)}
 function rzPick(k){endQ();pz(true);const s=RZ.opts[k],ok=s===cur;stSong(cur,ok);let msg;
