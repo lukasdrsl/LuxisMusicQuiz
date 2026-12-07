@@ -198,6 +198,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .s2-prow{display:flex;align-items:center;gap:14px}.s2-av{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:1.7rem;font-weight:800;border:2px solid rgba(255,255,255,.6);flex:none}
 .s2-pn{font-size:1.4rem;font-weight:800;line-height:1.1;min-width:0;overflow-wrap:anywhere}.s2-pn small{display:block;font-size:.82rem;font-weight:500;opacity:.88;margin-top:3px}
 .s2-pst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;cursor:pointer}.s2-pst div{background:rgba(255,255,255,.16);border-radius:14px;padding:8px;text-align:center}.s2-pst b{display:block;font-size:1.2rem}.s2-pst small{font-size:.75rem;opacity:.9}
+.s2-prof small,.s2-prof b,.s2-prof .s2-pn{color:#fff!important}.s2-prof small{opacity:.9}.s2-av{color:#fff}
 .s2-pedit{width:auto;margin:14px 0 0;border:0;border-radius:99px;padding:8px 16px;background:rgba(255,255,255,.2);color:#fff;font-weight:600}
 .s2-nmf{display:flex;gap:8px;margin-top:14px}.s2-nmf input{flex:1;margin:0;border:0;border-radius:12px;padding:10px 12px;min-width:0}.s2-nmf button{width:auto;margin:0;border:0;border-radius:12px;padding:0 16px;background:#fff;color:#7b2ff7;font-weight:800}
 .s2-gt{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:26px 6px 8px}.s2-gt span{text-transform:none;letter-spacing:0;font-weight:500}
@@ -938,7 +939,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.30.1';
+const APPV='4.30.2';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1909,7 +1910,7 @@ return `<div class="s2-grp">
 <div class="s2-cnt"><div class="s2-num" id="s2n">${n.toLocaleString('de-DE')}</div><div class="s2-lab">Songs passen zu deiner Auswahl</div><div class="s2-warn">${n<20?'⚠️ Sehr wenige Songs, Runden wiederholen sich schnell':''}</div></div>
 <div class="s2-pre" id="s2pre">${PRE.map((p,k)=>`<button class="${preOn(p)?'act':''}" onclick="s2Pre(${k})"><b>${p[1]}</b><small>${p[2]}</small></button>`).join('')}</div>
 <div class="s2-sub"><h3>Jahrzehnte <small>Tippe auf die Säulen</small></h3><div class="s2-dec">${E.map((e,k)=>`<button class="${cfg.eras.has(e)?'act':''}" aria-pressed="${cfg.eras.has(e)}" onclick="s2Era(${e})"><i style="height:${Math.max(10,all[k]/mx*100)}%"><em>${sel(e)}</em></i><span>${lab(e)}</span></button>`).join('')}</div></div>
-<div class="s2-sub"><h3>Stil <small>${cfg.genres.size?cfg.genres.size+' ausgewählt':'Alle Stile · tippe zum Eingrenzen'}</small></h3><div class="s2-gen">${G.slice(1).map(g=>`<button class="${cfg.genres.has(g)?'act':''}" aria-pressed="${cfg.genres.has(g)}" onclick="s2Gen('${g}')"><span class="e">${GI[g]||'🎵'}</span><span class="t"><b>${esc(g)}</b><small>${gn(g)} Songs</small></span><span class="ck">${cfg.genres.has(g)?'✓':''}</span></button>`).join('')}</div>${cfg.genres.size?`<button class="s2-link" onclick="cfg.genres.clear();s2R()">Alle Stile wieder auswählen</button>`:''}</div>
+<div class="s2-sub"><h3>Stil <small>${cfg.genres.size?cfg.genres.size+' ausgewählt':'Alle Stile · Techno zuschaltbar'}</small></h3><div class="s2-gen">${G.slice(1).map(g=>`<button class="${GSEL(g)?'act':''}" aria-pressed="${GSEL(g)}" onclick="s2Gen('${g}')"><span class="e">${GI[g]||'🎵'}</span><span class="t"><b>${esc(g)}</b><small>${gn(g)} Songs</small></span><span class="ck">${GSEL(g)?'✓':''}</span></button>`).join('')}</div>${cfg.genres.size?`<button class="s2-link" onclick="cfg.genres.clear();s2R()">Alle Stile wieder auswählen</button>`:''}</div>
 <div class="s2-sub"><h3>Sprache</h3>${seg('lang',[['Alle','Alle'],['Deutsch','Deutsch'],['International','International']])}</div>
 ${sw('favOnly','❤️','#e63946','Nur Lieblingssongs','Spielt nur Songs, die du gemerkt hast ('+fsGet().length+')')}</div>
 `}
@@ -1925,7 +1926,9 @@ function s2R(){VIEW=='sel'?selView(null,1):setView(1)}
 function s2Anim(a,b){const el=document.getElementById('s2n');if(!el||cfg.rm)return;const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/450),v=Math.round(a+(b-a)*(1-Math.pow(1-p,3)));if(el.isConnected){el.textContent=v.toLocaleString('de-DE');if(p<1)requestAnimationFrame(f)}};requestAnimationFrame(f)}
 function s2Set(k,v){cfg[k]=v;if(k=='theme'||k=='rm')look();s2R()}
 function s2Era(e){if(cfg.eras.has(e)){if(cfg.eras.size==1)return toast('<span class="tbi">ℹ️</span><span><b>Mindestens ein Jahrzehnt muss bleiben</b></span>');cfg.eras.delete(e)}else cfg.eras.add(e);s2R()}
-function s2Gen(g){cfg.genres.has(g)?cfg.genres.delete(g):cfg.genres.add(g);s2R()}
+const GALL=()=>G.slice(1).filter(g=>g!=='Techno'),GSEL=g=>cfg.genres.size?cfg.genres.has(g):g!=='Techno';
+function s2Gen(g){if(!cfg.genres.size)GALL().forEach(x=>cfg.genres.add(x));cfg.genres.has(g)?cfg.genres.delete(g):cfg.genres.add(g);
+if(!cfg.genres.size){cfg.genres.add(g);toast('<span class="tbi">🎵</span><span><b>Mindestens ein Stil</b><small>Ein Stil muss ausgewählt bleiben</small></span>')}const a=GALL();if(cfg.genres.size==a.length&&a.every(x=>cfg.genres.has(x)))cfg.genres.clear();s2R()}
 function s2Pre(k){const p=PRE[k],o=p[3];cfg.eras=new Set(o.eras||E);cfg.genres=new Set(o.genres||[]);cfg.lang=o.lang||'Alle';s2R();toast(`<span class="tbi">${p[1].split(' ')[0]}</span><span><small>Auswahl geladen</small><b>${p[1].split(' ').slice(1).join(' ')}</b></span>`)}
 function s2Reset(b){if(!b.dataset.c){b.dataset.c=1;b.querySelector('b').textContent='Wirklich zurücksetzen? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.querySelector('b').textContent='Verlauf zurücksetzen'}},3000);return}
 ['time','year','artist','quiz','bingo','intro','buzz','reise','mix','film','mp_quiz','mp_year','mp_artist','mp_time'].forEach(m=>ls.s('hd_seen_'+m,null));delete b.dataset.c;b.querySelector('b').textContent='Verlauf zurücksetzen';toast('<span class="tbi">✓</span><span><b>Verlauf zurückgesetzt</b></span>')}
