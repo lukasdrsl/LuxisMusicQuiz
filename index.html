@@ -10,8 +10,9 @@
 <meta name="apple-mobile-web-app-title" content="Hit-Duell">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1d1b3a">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
+<link rel="preload" href="bricolage.woff" as="font" type="font/woff" crossorigin>
+<style>@font-face{font-family:"Bricolage Grotesque";src:url(bricolage.woff) format("woff");font-weight:400 800;font-display:swap}
+
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f1eff7;--fg:#1d1b3a;--card:#fff;--mut:#6c6a86;--ac:#c91f63;--on:#fff;--ok:#15803d;--no:#b42318;--bd:#d9d5ea;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15132a;--fg:#efedfa;--card:#211f3d;--mut:#a9a6c9;--ac:#ff5c97;--on:#1a0a12;--ok:#4ade80;--no:#ff8a7a;--bd:#3a3763;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#15132a;--fg:#efedfa;--card:#211f3d;--mut:#a9a6c9;--ac:#ff5c97;--on:#1a0a12;--ok:#4ade80;--no:#ff8a7a;--bd:#3a3763;color-scheme:dark}
@@ -907,7 +908,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.22.1';
+const APPV='4.23';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1670,7 +1671,7 @@ clearInterval(HXT);app.innerHTML=`<div class="hm"><div class="hx"><div class="hx
 <div class="hx-sect">🎮 Alle Spiele</div><label class="hm-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="hmq" type="search" placeholder="Spiel suchen" oninput="hmGrid()" autocomplete="off"></label>
 <div class="hm-f" id="hmf"></div><div class="hm-g" id="hmg"></div>
 <div class="hm-links"><button onclick="board()">🏆 Bestenliste</button><button onclick="tut()">📖 Anleitung</button></div>
-<p class="mut" style="text-align:center;font-size:.8rem;margin:16px 0 0">Version ${APPV}</p><div style="height:120px"></div></div>
+<p class="mut" style="text-align:center;font-size:.8rem;margin:16px 0 0">Version ${APPV} · <a href="datenschutz.html" style="color:inherit">Datenschutz</a></p><div style="height:120px"></div></div>
 <div class="hm-dock"><button class="hm-pill" onclick="mpHome(1)"><svg viewBox="0 0 24 24" fill="none" stroke="#c91f63" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.2c2.3.3 3.8 2 4.2 4.8"/></svg>Raum beitreten</button><button class="hm-pill hm-r" aria-label="App teilen" onclick="hmShare()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button></div>
 <div class="hm-sbg" id="hmsbg" onclick="hmClose()"></div><div class="hm-sheet" id="hmsh" role="dialog" aria-modal="true"></div>`;hmGrid();hxInit()}
 function hmGrid(){const f=document.getElementById('hmf'),g=document.getElementById('hmg');if(!f||!g)return;
@@ -1856,7 +1857,7 @@ ${sw('rm','✨','#3d5af1','Weniger Animationen','Kein Konfetti, keine wackelnden
 <div class="s2-gt">📚 Mehr</div><div class="s2-grp">
 ${row('📖','#2747c9','Anleitung','Alle Spiele erklärt','tut()')}${row('🏆','#f4a300','Bestenliste','Online-Rekorde aller Spieler','board()')}${row('📨','#2a9d8f','App teilen','Link an Familie und Freunde schicken','hmShare()')}${row('🔄','#6c6a86','App neu laden','Holt die neueste Version','hardReload()')}
 <button class="s2-row s2-danger" id="rs" onclick="s2Reset(this)"><div class="s2-ri" style="background:#d92d20">🗑️</div><div class="s2-rt"><b>Verlauf zurücksetzen</b><small>Schon gespielte Songs kommen wieder dran</small></div><span class="s2-chev">›</span></button></div>
-<p class="mut" style="text-align:center;font-size:.8rem;margin:18px 0 0">Hit-Duell · Version ${APPV}</p>`;
+<p class="mut" style="text-align:center;font-size:.8rem;margin:18px 0 0">Hit-Duell · Version ${APPV} · <a href="datenschutz.html" style="color:inherit">Datenschutz</a></p>`;
 if(keep)scrollTo(0,y);s2PR(px);if(S2N!==null&&S2N!==n)s2Anim(S2N,n);S2N=n}
 function s2SelHTML(){const n=S.filter(s=>fitL(s,cfg.eras,cfg.genres,cfg.lang)).length;
 const all=E.map(e=>S.filter(s=>dec(s)==e).length),mx=Math.max(...all);
