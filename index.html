@@ -354,6 +354,14 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .rc-sl{margin:5px 0;text-align:center}.rc-gap{height:8px}
 .rc-own{margin-top:14px;background:var(--card);border:2px solid var(--bd);border-radius:16px;padding:10px 12px}.rc-own summary{font-weight:800;cursor:pointer}.rc-own .g2-tl{margin-top:10px}
 .vin{display:inline-block;width:1.1em;height:1.1em;border-radius:50%;vertical-align:-.2em;margin:0 .05em;background:radial-gradient(circle,#fff 0 7%,#ea580c 8% 26%,#121212 27% 31%,#2a2a2a 32% 38%,#121212 39% 47%,#2a2a2a 48% 55%,#121212 56% 64%,#262626 65% 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.35);position:relative;overflow:hidden}.vin::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 12%,rgba(255,255,255,.28) 16%,transparent 22% 62%,rgba(255,255,255,.2) 66%,transparent 72%)}
+.sl-an{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:12px 14px}
+.sl-an .g2-cov{width:52px;height:52px;flex:none}.sl-t{flex:1;min-width:0;display:flex;flex-direction:column}.sl-t small{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mc)}
+.sl-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sl-t span{color:var(--mut);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl-y{font-weight:900;font-size:1.6rem;background:var(--mc);color:#fff;border-radius:14px;padding:4px 12px;font-variant-numeric:tabular-nums}
+.sl-vs{width:40px;height:40px;margin:-8px auto -8px;position:relative;z-index:1;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:.8rem;border:3px solid var(--bg)}
+.sl-bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sl-b{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px 8px!important;text-align:center;min-height:104px}
+.sl-b span{font-size:1.6rem;line-height:1}.sl-b b{font-size:1.2rem}.sl-b small{color:var(--mut)}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -872,7 +880,7 @@ menu()}
 /* ---------- Online-Bestenliste (Supabase) ---------- */
 const SB_URL='https://btfxtxdjwnhfwaljaluq.supabase.co';
 const SB_KEY='sb_publishable_ITnXK2aiX1-HaoB8OLhgfA_EgUCEFrJ';
-const MN={time:'Zeitleiste',year:'Jahr raten',artist:'Künstler raten',quiz:'Quiz',intro:'Sekunden-Raten',reise:'Jahrzehnt-Reise',mix:'Zufalls-Mix',race:'Zeit-Rennen'};
+const MN={time:'Zeitleiste',year:'Jahr raten',artist:'Künstler raten',quiz:'Quiz',intro:'Sekunden-Raten',reise:'Jahrzehnt-Reise',mix:'Zufalls-Mix',race:'Zeit-Rennen',fos:'Früher oder Später'};
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 const escA=s=>esc(s).replace(/"/g,'&quot;');
 function sbH(){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(!SB_KEY.startsWith('sb_'))h.Authorization='Bearer '+SB_KEY;return h}
@@ -911,7 +919,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.25';
+const APPV='4.26';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1458,6 +1466,7 @@ if(cfg.mode=='mix')return mixStart();
 if(cfg.mode=='bingo')return bgStart();
 if(cfg.mode=='buzz')return bzSetup();
 if(cfg.mode=='reise')return rzStart();
+if(cfg.mode=='fos')return fosStart();
 const n=cfg.len,m=cfg.mode;note="";OKC=0;
 if(m=="quiz"){
 const ok=f=>QZ2.filter(z=>{const s=SK[z[0]+'|'+z[1]];return s&&f(s)});
@@ -1606,6 +1615,10 @@ ${[[45,'60er','#ffd23f'],[150,'80er','#ff5d73'],[255,'00er','#a463f2']].map(([x,
 <circle cx="136" cy="186" r="9" fill="#fff" opacity=".8"/><circle cx="150" cy="168" r="12" fill="#fff" opacity=".6"/><circle cx="170" cy="148" r="15" fill="#fff" opacity=".4"/></g></g>
 ${hm_note(240,40,1.1,'#fff')}</svg>`,
 
+fos:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#60a5fa','#1d4ed8',id)}${hm_dots('#fff',.16)}
+<g class="hm-bob"><rect x="40" y="96" width="104" height="132" rx="16" fill="#fff" transform="rotate(-7 92 162)"/>${hm_vinyl(92,148,30,'#ff4d8d')}<text x="92" y="210" text-anchor="middle" font-weight="900" font-size="24" fill="#17162b" font-family="system-ui" transform="rotate(-7 92 162)">1987</text></g>
+<g class="hm-bob" style="animation-delay:.6s"><rect x="158" y="120" width="104" height="132" rx="16" fill="#fff" transform="rotate(6 210 186)"/>${hm_vinyl(210,172,30,'#ffd23f')}<text x="210" y="234" text-anchor="middle" font-weight="900" font-size="24" fill="#1d4ed8" font-family="system-ui" transform="rotate(6 210 186)">????</text></g>
+<g font-family="system-ui" font-weight="900"><circle cx="150" cy="300" r="30" fill="#ffd23f"/><text x="150" y="312" text-anchor="middle" font-size="32" fill="#17162b">⇅</text></g></svg>`,
 race:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#ffb347','#ea580c',id)}${hm_dots('#fff',.18)}
 ${[0,1,2,3,4,5,6].map(k=>`<rect x="${k*44}" y="262" width="22" height="22" fill="#17162b" opacity=".85"/><rect x="${k*44+22}" y="284" width="22" height="22" fill="#17162b" opacity=".85"/>`).join('')}
 ${[[70,150,'#3ec1d3','1983',-8],[150,128,'#ffd23f','1999',2],[232,150,'#a463f2','2012',8]].map(([x,y,c,t,r],k)=>`<g class="hm-bob" style="animation-delay:${k*.4}s"><rect x="${x-36}" y="${y-60}" width="72" height="92" rx="12" fill="#fff" transform="rotate(${r} ${x} ${y})"/><text x="${x}" y="${y+12}" text-anchor="middle" font-weight="900" font-size="18" fill="#17162b" font-family="system-ui">${t}</text>${hm_vinyl(x,y-22,20,c)}</g>`).join('')}
@@ -1653,6 +1666,7 @@ bingo:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_
 /* ---------- Startseite im Kachel-Layout ---------- */
 const HG=[
 {id:'time',l1:'Zeitleiste',l2:'Ordnen',hl:'#17162b',badge:['🔥','#ffe1d6','BELIEBT'],pl:['1','mp'],c:'#e8432e',txt:'Ordne jeden Song an der richtigen Stelle in deiner Zeitleiste ein. Wer zusätzlich das genaue Jahr kennt, holt Bonuspunkte.',t:'5–10 Min.'},
+{id:'fos',l1:'Früher',l2:'oder Später',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#2563eb',txt:'Du siehst einen Song mit Jahr. Dann läuft ein neuer Song: Kam er früher oder später raus? Danach ist der neue Song der Vergleich. Wie lange hältst du mit 3 Herzen durch?',t:'5–10 Min.'},
 {id:'race',l1:'Zeit',l2:'Rennen',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['mp'],c:'#ea580c',txt:'Reihum ordnet jeder einen Song in seine eigene Zeitleiste ein, die anderen sehen live zu. Liegt jemand falsch? Leg eine <i class="vin"></i> Schallplatte auf die richtige Lücke und klau dir die Karte! Platten gibt es für das genaue Jahr. Wer zuerst 5, 10 oder 15 Karten hat, gewinnt.',t:'15–30 Min.'},
 {id:'intro',l1:'Sekunden',l2:'Raten',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#b5179e',txt:'Der Song läuft nur 1 Sekunde. Erkannt? 4 Punkte! Sonst mehr hören: 2, 4 oder 8 Sekunden, mit jeweils weniger Punkten.',t:'3–5 Min.'},
 {id:'buzz',l1:'Team',l2:'Buzzer',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['team'],c:'#2747c9',txt:'Zwei Teams, ein Handy in der Mitte. Wer den Song zuerst erkennt, haut auf seinen Buzzer. Zu früh gedrückt? Minuspunkt!',t:'10 Min.'},
@@ -1692,8 +1706,8 @@ const pl=x.pl.map(p=>p=='1'?'Allein':p=='mp'?'Mehrere Handys':'An einem Handy').
 const ch=(k,arr,f)=>`<div class="chips">${arr.map(v=>`<button class="chip ${cfg[k]==v?'on':''}" onclick="hmSet('${k}',${typeof v=='string'?`'${v}'`:v})">${f(v)}</button>`).join('')}</div>`;
 let set='';if(id=='race'){set+=`<div class="hm-sl">Ziel: Karten richtig einordnen</div>${ch('rtarget',[5,10,15],n=>n+' Karten')}<div class="hm-sl">Wo läuft die Musik?</div>${ch('mpmus',['host','all'],v=>v=='host'?'📢 Beim Gastgeber':'🌍 Jeder selbst')}`}else if(id!='bingo'){
 if(id!='buzz')set+=`<div class="hm-sl">Schwierigkeit</div>${ch('diff',D,d=>d[0].toUpperCase()+d.slice(1))}`;
-if(id!='reise')set+=`<div class="hm-sl">Länge</div>${ch('len',N,n=>n+(id=='quiz'?' Fragen':' Songs'))}`;
-if(id!='intro'&&id!='buzz'&&id!='reise')set+=`<div class="hm-sl">Zeitlimit</div>${ch('timer',TL,t=>t?t+' Sek.':'Aus')}`}
+if(id!='reise'&&id!='fos')set+=`<div class="hm-sl">Länge</div>${ch('len',N,n=>n+(id=='quiz'?' Fragen':' Songs'))}`;
+if(id!='intro'&&id!='buzz'&&id!='reise'&&id!='fos')set+=`<div class="hm-sl">Zeitlimit</div>${ch('timer',TL,t=>t?t+' Sek.':'Aus')}`}
 const mp=['time','quiz','year','artist','mix'].includes(id),only=id=='race';
 sh.innerHTML=`<div class="hm-hero">${HART[id]('s'+id)}<div class="hm-grab"></div></div><div class="hm-in"><h2>${x.l1} ${x.l2}</h2>
 <div class="hm-meta"><span>👥 ${pl}</span><span>⏱ ${x.t}</span></div><p>${x.txt}</p>${set}
@@ -1898,8 +1912,8 @@ if(v.toLowerCase()!==old.toLowerCase()){const oS=ls.g(stKey(old)),oF=ls.g('hd_fs
 setView(1);toast('<span class="tbi">✏️</span><span><b>Name gespeichert</b><small>Gilt auch für Bestenliste und Multiplayer</small></span>')}
 
 /* ---------- Spieldesign: Kopfzeile, Abspielkarte, Kacheln, Auflösung, Ergebnis ---------- */
-const MCOL={time:'#e8432e',year:'#0b7a75',artist:'#6d28d9',quiz:'#3d5af1',intro:'#b5179e',reise:'#0f8b8d',mix:'#9b1fe8',race:'#ea580c'};
-const MICO={time:'📅',year:'📆',artist:'🎤',quiz:'🤯',intro:'⏱️',reise:'🚂',mix:'🎲',race:'🏁'};
+const MCOL={time:'#e8432e',year:'#0b7a75',artist:'#6d28d9',quiz:'#3d5af1',intro:'#b5179e',reise:'#0f8b8d',mix:'#9b1fe8',race:'#ea580c',fos:'#2563eb'};
+const MICO={time:'📅',year:'📆',artist:'🎤',quiz:'🤯',intro:'⏱️',reise:'🚂',mix:'🎲',race:'🏁',fos:'⏳'};
 let RES=[],GSTR=0,GBEST=0,GT0=0,GTIMES=[],G2YV=1990;
 function gReset(){RES=[];GSTR=0;GBEST=0;GTIMES=[]}
 function gCol(m){if(app.style&&app.style.setProperty)app.style.setProperty('--mc',MCOL[m]||'#c91f63')}
@@ -2021,6 +2035,26 @@ function rzEnd(won){newQ();if(won)pts+=5+RZ.lives*2;
 stOnce('rz'+QID+'|'+pts+'|'+i,()=>{if(won){const o=stGet();o.rzwin=(o.rzwin||0)+1;stPut(o)}stGame('reise',pts,won&&RZ.wrong==0&&i>=RZ.decs.length)});
 const can=sbOn();LAST={mode:'reise',diff:cfg.diff,len:10,points:pts,sent:false};const D=cfg.diff[0].toUpperCase()+cfg.diff.slice(1);
 gEnd({mode:'reise',title:won?'🏁 Angekommen!':'Reise vorbei',sub:won?'Zielbonus +'+(5+RZ.lives*2):'bis in die '+lab(RZ.decs[Math.min(RZ.max,RZ.decs.length-1)]),extra:rzTrack(),can,again:'rzStart()',lbt:'Bestenliste · Jahrzehnt-Reise · '+D,lbm:'reise',lbd:cfg.diff,lbl:10})}
+
+/* ---------- Früher oder Später ---------- */
+const FS2={a:null,lives:3,used:new Set(),pool:[],wrong:0};
+const fosGap=()=>({leicht:8,mittel:3,schwer:1}[cfg.diff]||3);
+function fosStart(){note='';let g=S.filter(fit);if(g.length<20){g=S.filter(s=>cfg.eras.has(dec(s))&&TX(s));note='Für diese Auswahl gibt es zu wenige Songs, deshalb sind alle Stile und Sprachen gemischt.'}
+if(g.length<20)g=S.filter(TX);const a=sh(g)[0];Object.assign(FS2,{a,lives:3,used:new Set([sk(a)]),pool:g,wrong:0});pts=0;gReset();OKC=0;i=0;fosAsk()}
+function fosPick(){const a=FS2.a,free=FS2.pool.filter(s=>!FS2.used.has(sk(s))&&s[0]!=a[0]);for(const gap of [fosGap(),2,1]){const c=free.filter(s=>Math.abs(s[2]-a[2])>=gap);if(c.length)return sh(c)[0]}return null}
+function fosTop(){const m=cfg.mode;cfg.mode='fos';const t=gTop();cfg.mode=m;GT0=Date.now();return t+`<div class="g2-meta"><span>Runde ${i}</span><span>${GSTR>=2?`<span class="g2-str">🔥 ${GSTR}</span> `:''}${'❤️'.repeat(FS2.lives)}${'🤍'.repeat(3-FS2.lives)}</span></div>`}
+function fosAnc(a,lbl){return `<div class="sl-an">${gCover(a)}<div class="sl-t"><small>${lbl}</small><b>${esc(a[1])}</b><span>${esc(a[0])}</span></div><div class="sl-y">${a[2]}</div></div>`}
+function fosAsk(){newQ();const c=fosPick();if(!c)return fosEnd(true);cur=c;FS2.used.add(sk(c));PL=cur;i++;const a=FS2.a;
+app.innerHTML=fosTop()+(note&&i==1?`<p class="mut">${note}</p>`:'')+fosAnc(a,'Bekannt')+`<div class="sl-vs">VS</div>`+gCard('Neuer Song','Tippe auf ▶ und hör rein','playCur(1)')+
+`<p class="g2-q">Kam der neue Song <b>früher</b> oder <b>später</b> raus als ${a[2]}?</p><div class="sl-bt"><button class="a2 sl-b" data-v="f" onclick="fosGo('f')"><span>⬆</span><b>Früher</b><small>vor ${a[2]}</small></button><button class="a2 sl-b" data-v="s" onclick="fosGo('s')"><span>⬇</span><b>Später</b><small>nach ${a[2]}</small></button></div>`}
+function fosGo(v){endQ();pz(true);const a=FS2.a,y=cur[2],ok=y==a[2]||(v=='f'?y<a[2]:y>a[2]);stSong(cur,ok);const d=Math.abs(y-a[2]);
+let p=0;if(ok){p=1+(GSTR>=4?1:0);pts+=p}else{FS2.lives--;FS2.wrong++}gRes(cur,ok?'ok':'no');
+document.querySelectorAll('.sl-b').forEach(b=>{b.disabled=true;const r=y==a[2]||b.dataset.v==(y<a[2]?'f':'s');b.classList.add(r?'r':b.dataset.v==v?'no2':'dim')});
+const sub=y==a[2]?`Beide sind von ${y}, das zählt als richtig!`:`${y}, also ${d} ${d==1?'Jahr':'Jahre'} ${y<a[2]?'früher':'später'} als ${a[2]}.`+(ok?'':` ${FS2.lives?'Noch '+FS2.lives+' '+(FS2.lives==1?'Herz':'Herzen')+'.':'Keine Herzen mehr.'}`);
+FS2.a=cur;const over=FS2.lives<=0;gSheet({cls:ok?'ok':'no',title:ok?'Richtig!':'Leider falsch',sub:sub+(over?'':' Jetzt ist dieser Song der neue Vergleich.'),p,song:cur,next:over?'fosEnd()':'fosAsk()',last:over})}
+function fosEnd(all){newQ();const ok=RES.filter(r=>r[1]=='ok').length;stOnce('fos'+QID+'|'+pts+'|'+i,()=>stGame('fos',pts,all&&FS2.wrong==0));
+const can=sbOn();LAST={mode:'fos',diff:cfg.diff,len:10,points:pts,sent:false};const D=cfg.diff[0].toUpperCase()+cfg.diff.slice(1);
+gEnd({mode:'fos',title:all?'Alle Songs geschafft!':ok>=15?'Wahnsinns-Serie!':ok>=8?'Starke Runde!':'Vorbei!',sub:`${ok} richtig, beste Serie ${GBEST}`,can,again:'fosStart()',lbt:'Bestenliste · Früher oder Später · '+D,lbm:'fos',lbd:cfg.diff,lbl:10})}
 
 /* ---------- Geräteauswahl (Spotify Connect) ---------- */
 const DIC={Hit:'📱',Smartphone:'📱',Speaker:'🔊',TV:'📺',Computer:'💻',Tablet:'📲',CastVideo:'📺',CastAudio:'🔊',AVR:'🔊',STB:'📺',Automobile:'🚗',GameConsole:'🎮'};
