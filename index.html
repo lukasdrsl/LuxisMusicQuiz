@@ -938,7 +938,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.30';
+const APPV='4.30.1';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1471,7 +1471,7 @@ function tut(){app.innerHTML=`<div class="hdr">${bi()}<h1>Anleitung</h1></div>
 <li><b>Jahrzehnt-Reise:</b> Eine Zugfahrt von den 60ern bis heute. Pro Station läuft ein Song aus diesem Jahrzehnt und du wählst, welcher es ist. Richtig: ein Jahrzehnt weiter. Falsch: ein Jahrzehnt zurück und ein Herz weg. Mit 3 Herzen ins Ziel, übrige Herzen geben Bonuspunkte.</li>
 <li><b>Lieblingssongs:</b> Nach jedem Song kannst du auf „♡ Song merken“ tippen. Über das Herz oben auf der Startseite siehst du alle, spielst sie ab, speicherst sie als Spotify-Playlist oder spielst nur mit deinen Lieblingssongs.</li>
 <li><b>Fernseh-Modus:</b> Im Multiplayer kann ein Fernseher, Laptop oder Tablet die große Anzeige sein. Dort „Raum beitreten“ öffnen, Code eingeben und auf „📺 Als Fernseher zuschauen“ tippen, oder den Link aus der Lobby öffnen. Alle sehen Frage, Countdown, Auflösung und Punktestand groß, geantwortet wird auf den Handys.</li>
-<li><b>Team-Buzzer:</b> Zwei Teams an einem Handy, das in der Mitte liegt. Nach dem Countdown läuft der Song, wer ihn erkennt, drückt seinen Buzzer und sagt Titel oder Künstler. Richtig gibt 1 Punkt, bei falscher Antwort darf das andere Team raten. Wer während des Countdowns drückt, verliert 1 Punkt.</li>
+<li><b>Team-Buzzer:</b> Zwei Teams an einem Handy, das in der Mitte liegt. Nach dem Countdown läuft der Song, wer ihn erkennt, drückt seinen Buzzer und sagt Titel oder Künstler. Dann wird die Lösung gezeigt: Richtig gibt 1 Punkt, falsch gibt keinen. Wer während des Countdowns drückt, verliert 1 Punkt.</li>
 <li><b>Statistik &amp; Abzeichen:</b> Die App zählt mit, wie viele Songs du richtig hast, nach Jahrzehnt und Stil, deine beste Serie und deine Rekorde. Für besondere Leistungen gibt es Abzeichen. Alles wird nur auf diesem Handy gespeichert, getrennt für jeden Spielernamen. Den Spieler wechselst du auf der Statistik-Seite.</li>
 <li><b>Bingo:</b> Wer dran ist, dreht das Rad (oder die Jukebox-Walze). Es zeigt eine Kategorie, z. B. „Jahrzehnt“. Dann läuft der Song 25 Sekunden, jeder notiert seine Antwort. Wer richtig lag, tippt innerhalb von 30 Sekunden selbst ein freies Feld in der Farbe der Kategorie an, sonst setzt die App das Kreuz. Wer zuerst eine volle Reihe hat, waagerecht, senkrecht oder diagonal, hat BINGO! Stufe und Animation wählt ihr nach dem Start. Spielt im Multiplayer (jeder mit eigenem Handy und eigener Karte, die App wertet aus), gemeinsam an einem Handy oder mit ausgedruckten Papier-Karten.</li>
 <li><b>Multiplayer:</b> Einer tippt auf „Multiplayer → Raum erstellen“ und bekommt einen Code. Alle anderen geben den Code auf ihrem Handy ein. Die Musik läuft beim Gastgeber, alle antworten gleichzeitig. Richtige Antworten geben bis zu 1000 Punkte, je schneller, desto mehr. In der Zeitleiste gibt das genaue Jahr +250 Bonus, mit eigenen Leben für jeden Spieler. Bis die Zeit um ist oder der Gastgeber auf „Jetzt auflösen“ tippt, kann jeder seine Antwort noch ändern. Gewertet wird die letzte Antwort, die Geschwindigkeit zählt ab der letzten Änderung.</li>
@@ -1583,7 +1583,7 @@ const BZ={names:['Team Rot','Team Blau'],sc:[0,0],st:'idle',who:-1,ct:null,tried
 function bzSetup(){newQ();try{const n=JSON.parse(ls.g('hd_bzn')||'null');if(n&&n.length==2)BZ.names=n}catch(e){}
 app.innerHTML=`<div class="hdr">${bi()}<h1>🔔 Team-Buzzer</h1></div><p class="mut">Zwei Teams, ein Handy. Legt das Handy in die Mitte: Team Rot sitzt oben, Team Blau unten.</p>
 <div class="card"><b>🔴 Team oben</b><input id="bz0" maxlength="16" value="${escA(BZ.names[0])}"><b>🔵 Team unten</b><input id="bz1" maxlength="16" value="${escA(BZ.names[1])}"></div>
-<div class="card"><b>So geht's</b><ol style="margin:6px 0 0;padding-left:20px"><li>Tippt auf „Song starten“. Nach 3‑2‑1 läuft die Musik.</li><li>Wer den Song erkennt, haut auf seinen Buzzer. Die Musik stoppt.</li><li>Das Team sagt Titel <i>oder</i> Künstler laut. Stimmt's, gibt es 1 Punkt.</li><li>Falsch? Dann darf das andere Team raten.</li><li>Wer beim Countdown zu früh drückt, verliert 1 Punkt.</li></ol></div>
+<div class="card"><b>So geht's</b><ol style="margin:6px 0 0;padding-left:20px"><li>Tippt auf „Song starten“. Nach 3‑2‑1 läuft die Musik.</li><li>Wer den Song erkennt, haut auf seinen Buzzer. Die Musik stoppt.</li><li>Das Team sagt Titel <i>oder</i> Künstler laut.</li><li>Dann tippt ihr auf „Lösung zeigen“ und entscheidet: Richtig gibt 1 Punkt, falsch gibt keinen.</li><li>Wer beim Countdown zu früh drückt, verliert 1 Punkt.</li></ol></div>
 <p class="mut">${cfg.len} Songs · Auswahl aus dem Menü (Jahrzehnte, Stil, Sprache)</p>
 <button class="go" onclick="bzGo()">Los geht's</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`}
 function bzGo(){BZ.names=[0,1].map(k=>((document.getElementById('bz'+k)||{}).value||'').trim()||['Team Rot','Team Blau'][k]);ls.s('hd_bzn',JSON.stringify(BZ.names));
@@ -1598,8 +1598,8 @@ const N=k=>`<b>${k?'🔵':'🔴'} ${esc(BZ.names[k])}</b>`;
 if(BZ.st=='idle')m.innerHTML=`<button class="go" style="margin:0" onclick="bzCount()">▶ Song starten</button>`;
 else if(BZ.st=='count')m.innerHTML=`<div class="bzc" id="bzc">3</div>`;
 else if(BZ.st=='live')m.innerHTML=`<div class="bzl">🎵 Wer weiß es?</div><button class="ghost" style="margin:6px 0 0" onclick="bzReveal()">Keiner weiß es – auflösen</button>`;
-else if(BZ.st=='buzz')m.innerHTML=`<div class="bzl">${N(BZ.who)} war schneller!</div><p style="margin:4px 0 8px">Stimmt die Antwort?</p><div class="row" style="gap:8px"><button class="go" style="margin:0" onclick="bzJudge(1)">✓ Richtig</button><button class="ghost" style="margin:0" onclick="bzJudge(0)">✗ Falsch</button></div>`;
-else if(BZ.st=='second')m.innerHTML=`<div class="bzl">Falsch! Jetzt darf ${N(1-BZ.who)} raten.</div><div class="row" style="gap:8px;margin-top:8px"><button class="go" style="margin:0" onclick="bzJudge(1)">✓ Richtig</button><button class="ghost" style="margin:0" onclick="bzJudge(0)">✗ Auch falsch</button></div><button class="ghost" style="margin:8px 0 0" onclick="playCur(1)">▶ Weiterhören</button>`;
+else if(BZ.st=='buzz')m.innerHTML=`<div class="bzl">${N(BZ.who)} war schneller!</div><p style="margin:4px 0 8px">Sagt eure Antwort laut. Danach:</p><button class="go" style="margin:0" onclick="BZ.st='judge';bzMid()">👀 Lösung zeigen</button>`;
+else if(BZ.st=='judge')m.innerHTML=`<div class="bzl">${esc(cur[1])}</div><p style="margin:2px 0 8px">${esc(cur[0])} · ${cur[2]}</p><p style="margin:0 0 8px">Hatte ${N(BZ.who)} recht?</p><div class="row" style="gap:8px"><button class="go" style="margin:0" onclick="bzJudge(1)">✓ Richtig</button><button class="ghost" style="margin:0" onclick="bzJudge(0)">✗ Falsch</button></div>`;
 else if(BZ.st=='rev')m.innerHTML=`<div class="bzl">${esc(cur[1])}</div><p style="margin:2px 0 8px">${esc(cur[0])} · ${cur[2]}</p>${BZ.msg?`<p class="mut" style="margin:0 0 8px">${BZ.msg}</p>`:''}${fsBtn(cur)}<div class="row" style="gap:8px"><button class="go" style="margin:0" onclick="bzNext()">${i+1<q.length?'Nächster Song':'Ergebnis'}</button><button class="ghost" style="margin:0;width:auto" onclick="playCur(1)">▶</button></div>`;
 else if(BZ.st=='foul')m.innerHTML=`<div class="bzl">⚠️ ${N(BZ.who)} zu früh! −1 Punkt</div><button class="go" style="margin:8px 0 0" onclick="bzCount()">Nochmal starten</button>`}
 function bzCount(){BZ.st='count';BZ.who=-1;bzMid();let n=3;const f=()=>{const c=document.getElementById('bzc');if(BZ.st!='count'||!document.querySelector('.bzw'))return;if(--n>0){if(c)c.textContent=n;BZ.ct=setTimeout(f,700)}else{BZ.st='live';bzMid();playCur(1)}};BZ.ct=setTimeout(f,700)}
@@ -1607,9 +1607,8 @@ function bzSnd(hi){if(cfg.sfx===false)return;try{const A=bzSnd.a=bzSnd.a||new (w
 function bzHit(k,e){if(e&&e.preventDefault)e.preventDefault();
 if(BZ.st=='count'){clearTimeout(BZ.ct);BZ.sc[k]=Math.max(0,BZ.sc[k]-1);BZ.who=k;BZ.st='foul';bzSnd(0);try{navigator.vibrate&&navigator.vibrate(200)}catch(x){}bzMid();return}
 if(BZ.st!='live')return;pz(true);BZ.who=k;BZ.tried=[k];BZ.st='buzz';bzSnd(1);try{navigator.vibrate&&navigator.vibrate(80)}catch(x){}bzMid()}
-function bzJudge(ok){const k=BZ.st=='second'?1-BZ.who:BZ.who;
-if(ok){BZ.sc[k]++;BZ.msg='+1 Punkt für '+esc(BZ.names[k]);return bzReveal(1)}
-if(BZ.st=='buzz'){BZ.st='second';bzMid();return}BZ.msg='Beide Teams lagen daneben.';bzReveal(1)}
+function bzJudge(ok){if(BZ.st!='judge')return;const k=BZ.who;
+if(ok){BZ.sc[k]++;BZ.msg='+1 Punkt für '+esc(BZ.names[k])}else BZ.msg=esc(BZ.names[k])+' lag daneben, kein Punkt.';bzReveal(1)}
 function bzReveal(keep){clearTimeout(BZ.ct);if(!keep)BZ.msg='';pz(true);BZ.st='rev';bzMid()}
 function bzNext(){pz(true);i++;if(i<q.length)return bzSong();bzEnd()}
 function bzEnd(){newQ();const [a,b]=BZ.sc,w=a==b?-1:a>b?0:1;
