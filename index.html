@@ -357,8 +357,8 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .fh{position:fixed;inset:0;z-index:40;background:#0b0a14;color:#fff;overflow:hidden}.fh button{width:auto;margin:0;flex:none;box-shadow:none}.fh .fh-p{width:100%}.fh-hud span,.fh-hud b{white-space:nowrap}
 .fh-rail{position:absolute;left:0;right:0;top:0}.fh-rail.go{transition:transform .65s cubic-bezier(.7,0,.25,1);transform:translateY(-50dvh)}
 .fh-h{position:relative;height:50dvh;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center}
-.fh-bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(9px) saturate(1.2);transform:scale(1.08);transition:background-image .4s}
-.fh-h::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,7,18,.5),rgba(8,7,18,.72))}
+.fh-bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(3px) saturate(1.15);transform:scale(1.04);transition:background-image .4s}
+.fh-h::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,7,18,.55),rgba(8,7,18,.75))}
 .fh-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 40px) 22px 14px;width:100%}
 .fh-h[data-r="q"] .fh-in{padding-top:40px}
 .fh-ti{font-size:clamp(1.4rem,6.4vw,2.3rem);font-weight:800;line-height:1.05;letter-spacing:-.02em;max-width:14em;text-shadow:0 2px 12px rgba(0,0,0,.45)}
@@ -936,7 +936,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.27';
+const APPV='4.28';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1683,7 +1683,7 @@ bingo:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_
 /* ---------- Startseite im Kachel-Layout ---------- */
 const HG=[
 {id:'time',l1:'Zeitleiste',l2:'Ordnen',hl:'#17162b',badge:['🔥','#ffe1d6','BELIEBT'],pl:['1','mp'],c:'#e8432e',txt:'Ordne jeden Song an der richtigen Stelle in deiner Zeitleiste ein. Wer zusätzlich das genaue Jahr kennt, holt Bonuspunkte.',t:'5–10 Min.'},
-{id:'fos',l1:'Früher',l2:'oder Später',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#2563eb',txt:'Oben ein Song mit Jahr, unten läuft ein neuer Song: Kam er früher oder später raus? Danach rutscht der neue Song nach oben und wird zum Vergleich. Wie lange hältst du mit 3 Herzen durch? Bei „Nur hören“ siehst du den Titel erst nach deinem Tipp.',t:'5–10 Min.'},
+{id:'fos',l1:'Früher',l2:'oder Später',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#2563eb',txt:'Oben ein Song mit Jahr, unten läuft ein neuer Song: Kam er früher oder später raus? Danach rutscht der neue Song nach oben und wird zum Vergleich. Ein Fehler und es ist vorbei. Wie lange ist deine Serie? Bei „Nur hören“ siehst du den Titel erst nach deinem Tipp.',t:'5–10 Min.'},
 {id:'race',l1:'Zeit',l2:'Rennen',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['mp'],c:'#ea580c',txt:'Reihum ordnet jeder einen Song in seine eigene Zeitleiste ein, die anderen sehen live zu. Liegt jemand falsch? Leg eine <i class="vin"></i> Schallplatte auf die richtige Lücke und klau dir die Karte! Platten gibt es für das genaue Jahr. Wer zuerst 5, 10 oder 15 Karten hat, gewinnt.',t:'15–30 Min.'},
 {id:'intro',l1:'Sekunden',l2:'Raten',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#b5179e',txt:'Der Song läuft nur 1 Sekunde. Erkannt? 4 Punkte! Sonst mehr hören: 2, 4 oder 8 Sekunden, mit jeweils weniger Punkten.',t:'3–5 Min.'},
 {id:'buzz',l1:'Team',l2:'Buzzer',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['team'],c:'#2747c9',txt:'Zwei Teams, ein Handy in der Mitte. Wer den Song zuerst erkennt, haut auf seinen Buzzer. Zu früh gedrückt? Minuspunkt!',t:'10 Min.'},
@@ -2061,10 +2061,10 @@ if(g.length<20)g=S.filter(TX);const a=sh(g)[0];Object.assign(FS2,{a,lives:3,used
 function fosPick(){const a=FS2.a,free=FS2.pool.filter(s=>!FS2.used.has(sk(s))&&s[0]!=a[0]);for(const gap of [fosGap(),2,1]){const c=free.filter(s=>Math.abs(s[2]-a[2])>=gap);if(c.length)return sh(c)[0]}return null}
 function fosAsk(){newQ();const c=fosPick();if(!c)return fosEnd(true);cur=c;FS2.used.add(sk(c));PL=cur;i++;FS2.busy=false;GT0=Date.now();
 app.innerHTML=`<div class="fh" id="fh"><div class="fh-rail" id="fhr">${fosHalf(FS2.a,'a')}${fosHalf(cur,'q')}</div><div class="fh-vs" id="fhv">VS</div>
-<div class="fh-hud"><button class="fh-x" data-fn="menu" data-l="✕" aria-label="Spiel beenden" onclick="gQuit(this)">✕</button><span>${'❤️'.repeat(FS2.lives)}${'🤍'.repeat(3-FS2.lives)}</span><b id="g2p">${pts} P.</b></div>
+<div class="fh-hud"><button class="fh-x" data-fn="menu" data-l="✕" aria-label="Spiel beenden" onclick="gQuit(this)">✕</button><span>🏆 Rekord ${fosBest()}</span><b id="g2p">${pts} P.</b></div>
 ${note&&i==1?`<p class="fh-note">${note}</p>`:''}<div id="pm" class="fh-pm" aria-live="polite"></div></div>`;
 fosCov(FS2.a,0);if(!fosBlind())fosCov(cur,1);playCur(1);const nx=fosPeek();if(nx)dzCover(nx)}
-const fosBlind=()=>cfg.fview=='blind';
+const fosBlind=()=>cfg.fview=='blind',fosBest=()=>{try{const m=stGet().modes.fos;return m?m.best:0}catch(e){return 0}};
 const fosPeek=()=>{const a=cur,free=FS2.pool.filter(s=>!FS2.used.has(sk(s))&&s[0]!=a[0]);return free.length?free[Math.random()*free.length|0]:null};
 const fosUp='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l9 13H3z"/></svg>',fosDn='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19L3 6h18z"/></svg>';
 function fosHalf(s,role){const hide=role=='q'&&fosBlind(),h=gHue(s[0]+s[1]);
@@ -2074,24 +2074,24 @@ return `<div class="fh-h" data-r="${role}"><div class="fh-bg" style="background-
 <div class="fh-sm">als „${esc(FS2.a[1])}“</div><button class="fh-pl" onclick="playCur(1)">${gPlayIc} Nochmal hören</button>`}</div></div>`}
 async function fosCov(s,k){const u=await dzCover(s);const h=document.querySelectorAll('#fhr .fh-h')[k];if(u&&h&&h.isConnected)h.querySelector('.fh-bg').style.backgroundImage=`url("${u}")`}
 function fosGo(v){if(FS2.busy)return;FS2.busy=true;endQ();const a=FS2.a,y=cur[2],ok=y==a[2]||(v=='f'?y<a[2]:y>a[2]);stSong(cur,ok);
-let p=0;if(ok){p=1+(GSTR>=4?1:0);pts+=p}else{FS2.lives--;FS2.wrong++}gRes(cur,ok?'ok':'no');
+let p=0;if(ok){p=1;pts+=p}else{FS2.lives=0;FS2.wrong++}gRes(cur,ok?'ok':'no');
 const q=document.querySelectorAll('#fhr .fh-h')[1],inn=q.querySelector('.fh-in');
 if(fosBlind()){const v2=inn.querySelector('.fh-vin');if(v2)v2.remove();inn.querySelector('.fh-ti').outerHTML=`<div class="fh-ti">„${esc(cur[1])}“</div><div class="fh-ar">${esc(cur[0])}</div>`;fosCov(cur,1)}
 const yr=document.createElement('div');yr.className='fh-yr';const bt=inn.querySelector('.fh-bt');bt.replaceWith(yr);inn.querySelectorAll('.fh-sm')[1].textContent=ok?(y==a[2]?'gleiches Jahr, zählt als richtig!':'richtig!'):`${Math.abs(y-a[2])} ${Math.abs(y-a[2])==1?'Jahr':'Jahre'} ${y<a[2]?'früher':'später'}`;
 const pl=inn.querySelector('.fh-pl');if(pl)pl.style.visibility='hidden';
 const from=a[2],t0=performance.now(),D=cfg.rm?1:900;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);yr.textContent=Math.round(from+(y-from)*e);if(k<1)requestAnimationFrame(step);else fin()};requestAnimationFrame(step);
 function fin(){const vs=document.getElementById('fhv');if(vs){vs.className='fh-vs '+(ok?'ok':'no');vs.textContent=ok?'✓':'✗'}gPts(p);
-const hp=document.querySelector('.fh-hud span');if(hp)hp.textContent='❤️'.repeat(FS2.lives)+'🤍'.repeat(3-FS2.lives);if(ok&&GSTR>=3&&!cfg.rm)gConf(10);
-FS2.to=setTimeout(fosSlide,1300)}}
+const hp=document.querySelector('.fh-hud span');if(hp)hp.textContent='🏆 Rekord '+Math.max(fosBest(),pts);if(ok&&GSTR>=3&&!cfg.rm)gConf(10);
+FS2.to=setTimeout(fosSlide,ok?1300:1500)}}
 function fosSlide(){if(!document.getElementById('fhr'))return;pz(true);if(FS2.lives<=0)return fosEnd();FS2.a=cur;const c=fosPick();if(!c)return fosEnd(true);
 cur=c;FS2.used.add(sk(c));PL=cur;i++;const r=document.getElementById('fhr'),old=r.children[1].querySelector('.fh-in');
 old.querySelectorAll('.fh-sm')[1].remove();const pl=old.querySelector('.fh-pl');if(pl)pl.remove();
 r.insertAdjacentHTML('beforeend',fosHalf(cur,'q'));if(!fosBlind())fosCov(cur,2);const vs=document.getElementById('fhv');vs.className='fh-vs';vs.textContent='VS';
 r.classList.add('go');setTimeout(()=>{if(!r.isConnected)return;r.children[0].remove();r.classList.remove('go');FS2.busy=false;GT0=Date.now();playCur(1);const nx=fosPeek();if(nx)dzCover(nx)},cfg.rm?10:680)}
 
-function fosEnd(all){newQ();clearTimeout(FS2.to);const ok=RES.filter(r=>r[1]=='ok').length;stOnce('fos'+QID+'|'+pts+'|'+i,()=>stGame('fos',pts,all&&FS2.wrong==0));
+function fosEnd(all){newQ();clearTimeout(FS2.to);const ok=RES.filter(r=>r[1]=='ok').length,old=fosBest(),rec=pts>old&&old>0;stOnce('fos'+QID+'|'+pts+'|'+i,()=>stGame('fos',pts,all&&FS2.wrong==0));
 const can=sbOn();LAST={mode:'fos',diff:cfg.diff,len:10,points:pts,sent:false};const D=cfg.diff[0].toUpperCase()+cfg.diff.slice(1);
-gEnd({mode:'fos',title:all?'Alle Songs geschafft!':ok>=15?'Wahnsinns-Serie!':ok>=8?'Starke Runde!':'Vorbei!',sub:`${ok} richtig, beste Serie ${GBEST}`,can,again:'fosStart()',lbt:'Bestenliste · Früher oder Später · '+D,lbm:'fos',lbd:cfg.diff,lbl:10})}
+gEnd({mode:'fos',title:all?'Alle Songs geschafft!':rec?'🏆 Neuer Rekord!':pts>=10?'Starke Serie!':'Vorbei!',sub:rec?`Serie von ${pts}, alter Rekord ${old}`:`Serie von ${pts} · Rekord ${Math.max(old,pts)}`,can,again:'fosStart()',lbt:'Bestenliste · Früher oder Später · '+D,lbm:'fos',lbd:cfg.diff,lbl:10})}
 
 /* ---------- Geräteauswahl (Spotify Connect) ---------- */
 const DIC={Hit:'📱',Smartphone:'📱',Speaker:'🔊',TV:'📺',Computer:'💻',Tablet:'📲',CastVideo:'📺',CastAudio:'🔊',AVR:'🔊',STB:'📺',Automobile:'🚗',GameConsole:'🎮'};
