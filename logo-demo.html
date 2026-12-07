@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hit-Duell · Logo-Ideen</title>
+<style>
+:root{--bg:#f3f1fa;--fg:#17162b;--card:#fff;--mut:#6b6880;--bd:#e4e0f2}
+@media(prefers-color-scheme:dark){:root{--bg:#12111f;--fg:#f1effa;--card:#1d1b33;--mut:#a29fbb;--bd:#2e2b4a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:560px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:1.7rem;margin:0 0 4px;letter-spacing:-.02em}p.l{color:var(--mut);margin:0 0 18px;line-height:1.45}
+.c{background:var(--card);border:2px solid var(--bd);border-radius:24px;overflow:hidden;margin:0 0 22px}
+.hd{display:flex;align-items:center;gap:10px;padding:14px 16px 0}.n{width:30px;height:30px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-weight:900}
+.hd b{font-size:1.15rem}.ds{color:var(--mut);padding:6px 16px 12px;margin:0;line-height:1.4;font-size:.95rem}
+.row{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:0 16px 16px;align-items:stretch}
+.big{border-radius:34px;overflow:hidden;aspect-ratio:1;box-shadow:0 8px 24px rgba(0,0,0,.25)}.big svg{display:block;width:100%;height:100%}
+.home{min-width:0;border-radius:18px;background:linear-gradient(160deg,#4b3f9c,#c2417b 60%,#f29b52);padding:12px 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px;align-content:center}
+.ap{display:flex;flex-direction:column;align-items:center;gap:4px}.ap i{width:min(44px,100%);aspect-ratio:1;height:auto;border-radius:11px;display:block;overflow:hidden;background:rgba(255,255,255,.28)}.ap i svg{width:100%;height:100%;display:block}
+.ap span{font-size:9.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap}
+.hero{margin:0 16px 16px;border-radius:20px;padding:18px 16px;background:radial-gradient(120% 140% at 80% 0%,#3a2a7a,#17162b 60%);display:flex;align-items:center;gap:12px;color:#fff}
+.hero svg.m{width:46px;height:46px;flex:none;border-radius:12px}
+.wm{font-weight:900;font-size:1.75rem;letter-spacing:-.03em;line-height:1}
+.lt{margin:-6px 16px 16px;border-radius:20px;padding:14px 16px;background:#fff;border:2px solid #ece9f6;display:flex;align-items:center;gap:12px;color:#17162b}
+.lt svg.m{width:36px;height:36px;border-radius:9px;flex:none}.lt .wm{font-size:1.35rem}
+.now{margin:0 0 22px;padding:14px 16px;border-radius:18px;background:var(--card);border:2px dashed var(--bd);display:flex;gap:12px;align-items:center;color:var(--mut)}
+.now img{width:54px;height:54px;border-radius:13px}
+.spin{transform-origin:50% 50%;animation:sp 6s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.bob{animation:bb 2.4s ease-in-out infinite}@keyframes bb{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.spin,.bob{animation:none}}
+</style></head><body><div class="w">
+<h1>Logo-Ideen</h1>
+<p class="l">Sechs Vorschläge. Bei jedem siehst du das App-Symbol groß, auf dem Home-Bildschirm und als Schriftzug oben im Menü. Sag mir einfach die Nummer (oder eine Mischung).</p>
+<div class="now"><img src="icon-192.png" alt=""><div><b style="color:var(--fg)">Aktuell</b><br>Lila Schallplatte, Schriftzug „Hit-Duell.“ ohne eigenes Zeichen.</div></div>
+<div id="L"></div>
+</div>
+<script>
+const V=(cx,cy,r,lab,rings=4,base='#141225')=>{let g=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${base}"/>`;for(let k=1;k<=rings;k++)g+=`<circle cx="${cx}" cy="${cy}" r="${r*(0.42+k*0.13)}" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="${r*.02}"/>`;return g+`<circle cx="${cx}" cy="${cy}" r="${r*.34}" fill="${lab}"/><circle cx="${cx}" cy="${cy}" r="${r*.05}" fill="${base}"/>`};
+const shine=(cx,cy,r)=>`<path d="M${cx-r*.7} ${cy-r*.45} A${r*.85} ${r*.85} 0 0 1 ${cx+r*.2} ${cy-r*.82}" stroke="#fff" stroke-opacity=".22" stroke-width="${r*.07}" fill="none" stroke-linecap="round"/>`;
+const L=[
+{t:'Platten-Duell',d:'Zwei Schallplatten prallen aufeinander, dazwischen ein Blitz. Sagt sofort: Musik und Gegeneinander-Spielen.',
+ svg:a=>`<svg viewBox="0 0 200 200"><defs><linearGradient id="g1${a}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1f5c"/><stop offset="1" stop-color="#17162b"/></linearGradient></defs><rect width="200" height="200" fill="url(#g1${a})"/>
+ <g transform="translate(-6 0)">${V(62,104,52,'#ff4d8d')}${shine(62,104,52)}</g><g>${V(140,96,52,'#3ec1d3')}${shine(140,96,52)}</g>
+ <path d="M108 40 L88 104 L104 104 L92 164 L124 88 L106 88 L118 40Z" fill="#ffd23f" stroke="#17162b" stroke-width="5" stroke-linejoin="round"/></svg>`,
+ wm:`Hit<span style="color:#ffd23f">⚡</span>Duell`},
+{t:'Play gegen Play',d:'Zwei Play-Dreiecke zeigen aufeinander, wie zwei Spieler. In der Mitte prallen sie zusammen. Schlicht und modern.',
+ svg:a=>`<svg viewBox="0 0 200 200"><defs><linearGradient id="g2${a}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d8d"/><stop offset="1" stop-color="#7b2ff7"/></linearGradient></defs><rect width="200" height="200" fill="url(#g2${a})"/>
+ <path d="M30 52 Q30 42 39 47 L94 94 Q100 100 94 106 L39 153 Q30 158 30 148Z" fill="#fff"/><path d="M170 52 Q170 42 161 47 L106 94 Q100 100 106 106 L161 153 Q170 158 170 148Z" fill="#17162b"/>
+ <circle cx="100" cy="100" r="9" fill="#ffd23f"/><g fill="#ffd23f"><rect x="97" y="62" width="6" height="16" rx="3"/><rect x="97" y="122" width="6" height="16" rx="3"/></g></svg>`,
+ wm:`Hit<span style="color:#ff4d8d">·vs·</span>Duell`},
+{t:'Die Jahres-Karte',d:'Eine Spielkarte mit Platte und „19??“, wie im Kartenspiel. Erklärt das Spielprinzip: Song hören, Jahr erraten.',
+ svg:a=>`<svg viewBox="0 0 200 200"><defs><linearGradient id="g3${a}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#e8432e"/></linearGradient></defs><rect width="200" height="200" fill="url(#g3${a})"/>
+ <rect x="62" y="30" width="96" height="134" rx="14" fill="#17162b" opacity=".35" transform="rotate(12 110 97)"/>
+ <g transform="rotate(-8 100 100)"><rect x="46" y="28" width="108" height="146" rx="16" fill="#fff"/>${V(100,82,38,'#e8432e',3,'#17162b')}<text x="100" y="156" text-anchor="middle" font-family="system-ui" font-weight="900" font-size="34" fill="#17162b">19<tspan fill="#e8432e">??</tspan></text></g></svg>`,
+ wm:`Hit-Duell<span style="color:#ff9a3c">.</span>`},
+{t:'Das Equalizer-H',d:'Das „H“ von Hit ist aus Equalizer-Balken gebaut, der Querstrich ist eine kleine Platte. Wirkt wie eine echte Marke.',
+ svg:a=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#17162b"/><defs><linearGradient id="g4${a}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7b2ff7"/><stop offset="1" stop-color="#ff4d8d"/></linearGradient></defs>
+ <g fill="url(#g4${a})"><rect x="38" y="40" width="22" height="120" rx="11"/><rect x="66" y="78" width="14" height="44" rx="7" opacity=".55"/><rect x="120" y="70" width="14" height="60" rx="7" opacity=".55"/><rect x="140" y="40" width="22" height="120" rx="11"/></g>
+ ${V(100,100,24,'#ffd23f',2,'#fff')}<circle cx="100" cy="100" r="24" fill="none" stroke="#17162b" stroke-width="0"/><circle cx="100" cy="100" r="8" fill="#ffd23f"/><circle cx="100" cy="100" r="2.5" fill="#17162b"/></svg>`,
+ wm:`<span style="background:linear-gradient(90deg,#ff4d8d,#a463f2);-webkit-background-clip:text;background-clip:text;color:transparent">Hit</span>-Duell`},
+{t:'Plattenspieler-Nadel',d:'Platte mit Tonarm, die Nadel wird zum Ausrufezeichen. Klassisch, ein bisschen Retro, passt zu Mamas Lieblingssongs.',
+ svg:a=>`<svg viewBox="0 0 200 200"><defs><radialGradient id="g5${a}" cx=".3" cy=".2" r="1"><stop offset="0" stop-color="#2ec4b6"/><stop offset="1" stop-color="#0b4f6c"/></radialGradient></defs><rect width="200" height="200" fill="url(#g5${a})"/>
+ ${V(88,112,66,'#ffd23f')}${shine(88,112,66)}
+ <circle cx="160" cy="36" r="13" fill="#fff"/><circle cx="160" cy="36" r="5" fill="#17162b"/><path d="M160 36 L150 108 L120 128" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="108" y="120" width="22" height="16" rx="4" fill="#ff4d8d" transform="rotate(-34 119 128)"/></svg>`,
+ wm:`Hit-Duell<span style="color:#2ec4b6">!</span>`},
+{t:'Herz-Platte',d:'Die Platte hat ein Herz als Etikett. Bleibt ein Musikspiel, zeigt aber, dass es ein Geschenk mit Liebe ist.',
+ svg:a=>`<svg viewBox="0 0 200 200"><defs><linearGradient id="g6${a}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3c7"/><stop offset="1" stop-color="#c91f63"/></linearGradient></defs><rect width="200" height="200" fill="url(#g6${a})"/>
+ <g class="${a=='b'?'spin':''}">${V(100,100,74,'#141225',5)}</g>${shine(100,100,74)}
+ <path d="M100 128 C72 110 66 96 70 86 C74 74 92 72 100 86 C108 72 126 74 130 86 C134 96 128 110 100 128Z" fill="#ff4d8d" stroke="#fff" stroke-width="4"/><circle cx="100" cy="98" r="3.5" fill="#141225"/></svg>`,
+ wm:`Hit-Duell<span style="color:#ff4d8d">♥</span>`}];
+const apps=['Musik','Fotos','Wetter','Kamera'];
+document.getElementById('L').innerHTML=L.map((x,k)=>`<div class="c"><div class="hd"><span class="n">${k+1}</span><b>${x.t}</b></div><p class="ds">${x.d}</p>
+<div class="row"><div class="big">${x.svg('b'+k)}</div><div class="home">${apps.slice(0,3).map(n=>`<div class="ap"><i></i><span>${n}</span></div>`).join('')}<div class="ap"><i>${x.svg('h'+k)}</i><span>Hit-Duell</span></div>${['Uhr','Notizen'].map(n=>`<div class="ap"><i></i><span>${n}</span></div>`).join('')}</div></div>
+<div class="hero">${x.svg('s'+k).replace('<svg','<svg class="m"')}<span class="wm">${x.wm}</span></div>
+<div class="lt">${x.svg('t'+k).replace('<svg','<svg class="m"')}<span class="wm">${x.wm}</span></div></div>`).join('');
+</script></body></html>
