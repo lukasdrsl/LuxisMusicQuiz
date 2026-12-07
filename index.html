@@ -380,6 +380,45 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .fh-note{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:6;font-size:.8rem;opacity:.75;text-align:center}
 .fh-pm{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 6px);z-index:6;text-align:center;font-size:.8rem;color:#fff;opacity:.8}
 @media (prefers-reduced-motion:reduce){.fh-rail.go{transition:none}.fh-vin{animation:none}}
+.st3-hero{display:flex;align-items:center;gap:16px;border-radius:24px;padding:18px;color:#fff;background:linear-gradient(135deg,#c91f63,#7b2ff7);box-shadow:0 10px 30px rgba(123,47,247,.25);position:relative;overflow:hidden}
+.st3-hero::after{content:"♪";position:absolute;right:-4px;top:-38px;font-size:9rem;opacity:.12;pointer-events:none}
+.st3-hero small,.st3-hero b,.st3-hero span{color:#fff}
+.st3-ring{position:relative;width:118px;height:118px;flex:none}.st3-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.st3-ring circle{fill:none;stroke-width:12}.st3-ring .bg{stroke:rgba(255,255,255,.22)}.st3-ring .fg{stroke:#ffe66d;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.st3-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.st3-ring b{font-size:2rem;font-weight:800;line-height:1}.st3-ring b small{font-size:1rem}.st3-ring span{font-size:.8rem;opacity:.9}
+.st3-who{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;position:relative;z-index:1}.st3-who>small{opacity:.85;font-size:.78rem}.st3-who>b{font-size:1.45rem;line-height:1.1;overflow-wrap:anywhere}
+.st3-lv{align-self:flex-start;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 10px;font-weight:700;font-size:.9rem;margin:4px 0 6px}
+.st3-lb{height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}.st3-lb i{display:block;height:100%;background:#ffe66d;border-radius:4px}
+.st3-lb.big{background:var(--bd);margin:0 0 12px}.st3-lb.big i{background:linear-gradient(90deg,#c91f63,#7b2ff7)}
+.st3-note{color:var(--mut);font-size:.85rem;margin:10px 2px 14px}
+.st3-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.st3-kpi div{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:12px 8px;text-align:center;position:relative;overflow:hidden}
+.st3-kpi div::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--k)}
+.st3-kpi span{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:color-mix(in srgb,var(--k) 16%,transparent);font-size:1.05rem}
+.st3-kpi b{display:block;font-size:1.45rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.st3-kpi small{color:var(--mut);font-size:.75rem}
+.st3-fav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.st3-fav>div{border-radius:18px;padding:14px;background:linear-gradient(135deg,#16a34a,#0d9488);color:#fff;display:flex;flex-direction:column}
+.st3-fav>div.wk{background:linear-gradient(135deg,#f59e0b,#ea580c)}.st3-fav small,.st3-fav span{color:#fff;opacity:.9;font-size:.8rem}.st3-fav b{font-size:1.7rem;font-weight:800;line-height:1.15;color:#fff}
+.st3-fav>div:only-child{grid-column:1/-1}
+.st3-sec{background:var(--card);border:2px solid var(--bd);border-radius:22px;padding:14px 16px 16px;margin-bottom:14px}
+.st3-sec h2{margin:0 0 12px;font-size:1.1rem;display:flex;justify-content:space-between;align-items:baseline}.st3-sec h2 small{color:var(--mut);font-size:.85rem;font-weight:600}
+.st3-cols{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:170px;align-items:end}
+.st3-cols>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.st3-cols i{display:block;width:100%;max-width:34px;border-radius:8px 8px 4px 4px;transition:height .8s ease}
+.st3-cols em{font-style:normal;font-size:.7rem;font-weight:700;color:var(--mut);margin-bottom:3px}.st3-cols b{font-size:.75rem;margin-top:5px}.st3-cols small{font-size:.68rem;color:var(--mut)}
+.st3-leg{font-size:.75rem;color:var(--mut);margin:10px 0 0}.st3-leg span{margin-right:8px;white-space:nowrap}.st3-leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:4px;vertical-align:0}
+.st3-g{display:flex;align-items:center;gap:10px;margin:0 0 10px}.st3-g:last-child{margin:0}
+.st3-g .e{width:36px;height:36px;flex:none;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:1.15rem}
+.st3-g .t{flex:1;min-width:0}.st3-g .t>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;margin-bottom:4px}.st3-g .t span{color:var(--mut);font-size:.8rem;white-space:nowrap}
+.st3-g .b{height:9px;border-radius:5px;background:var(--bd);overflow:hidden}.st3-g .b i{display:block;height:100%;border-radius:5px}
+.st3-rec{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st3-rec div{border-radius:16px;padding:12px;background:color-mix(in srgb,var(--c) 12%,var(--card));border:2px solid color-mix(in srgb,var(--c) 35%,transparent);display:flex;flex-direction:column;min-width:0}
+.st3-rec span{font-size:1.3rem}.st3-rec small{font-weight:700;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st3-rec b{font-size:1.6rem;font-weight:800;line-height:1.1;color:var(--c)}.st3-rec em{font-style:normal;color:var(--mut);font-size:.75rem}
+.st3-bdg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.st3-bdg button{width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit;font-weight:400}
+.st3-bdg button>span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;background:var(--bd);filter:grayscale(1);opacity:.55}
+.st3-bdg button.got>span{background:radial-gradient(circle at 35% 30%,#fff7c2,#fbbf24 60%,#d97706);filter:none;opacity:1;box-shadow:0 4px 12px rgba(217,119,6,.35)}
+.st3-bdg small{font-size:.68rem;line-height:1.2;text-align:center;color:var(--mut)}.st3-bdg .got small{color:var(--fg);font-weight:700}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -939,7 +978,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.30.2';
+const APPV='4.31';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1547,19 +1586,28 @@ function toastX(h){let t=document.getElementById('toast');if(!t){t=document.crea
 t.innerHTML=h;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)}
 const pc=(a)=>a&&a[0]?Math.round(a[1]/a[0]*100):0;
 function stBars(m,keys){return keys.filter(k=>m[k]&&m[k][0]).map(k=>`<div class="sbar"><em>${esc(isNaN(k)?k:lab(+k))}</em><div><i style="width:${pc(m[k])}%"></i></div><span>${pc(m[k])} %<small> · ${m[k][0]}</small></span></div>`).join('')||'<p class="mut" style="margin:0">Noch keine Daten.</p>'}
-function stView(){newQ();const o=stGet(),me=stName(),ps=stProfiles();
-const gk=Object.keys(o.gen).sort((a,b)=>o.gen[b][0]-o.gen[a][0]).slice(0,8);
+const STLV=[[0,'Neuling','🌱'],[25,'Hörer','🎧'],[100,'Musikfan','🎵'],[250,'Hit-Kenner','🎶'],[500,'Plattenprofi','💿'],[1000,'Musik-Legende','👑']];
+function stView(){newQ();const o=stGet(),me=stName(),rate=o.n?Math.round(o.ok/o.n*100):0;
+const lv=STLV.filter(l=>o.n>=l[0]).pop(),nx=STLV.find(l=>l[0]>o.n),lp=nx?Math.round((o.n-lv[0])/(nx[0]-lv[0])*100):100;
+const has=BADGES.filter(b=>o.badges[b[0]]).length,since=new Date(o.since||Date.now()).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
 const decs=E.filter(e=>o.dec[e]&&o.dec[e][0]>=5).sort((a,b)=>pc(o.dec[b])-pc(o.dec[a]));
-const has=BADGES.filter(b=>o.badges[b[0]]).length;
-app.innerHTML=`<div class="hdr">${bi()}<h1>📊 Statistik</h1></div>
-<p class="mut" style="margin:0 0 6px">Statistik von <b>${esc(me)}</b> · nur auf diesem Handy gespeichert. Deinen Namen änderst du in den <a href="#" onclick="setView();return false">Einstellungen</a>.</p>
-<div class="kpi"><div><b>${o.n}</b><small>Songs</small></div><div><b>${o.n?Math.round(o.ok/o.n*100):0} %</b><small>richtig</small></div><div><b>${o.best}</b><small>beste Serie</small></div><div><b>${o.games}</b><small>Runden</small></div><div><b>${o.exact}</b><small>Jahr genau</small></div><div><b>${o.mpwin}</b><small>Siege</small></div></div>
-${decs.length?`<p style="margin:4px 0 0">Lieblingsjahrzehnt: <b>${lab(decs[0])}</b>${decs.length>1?` · schwächstes: ${lab(decs[decs.length-1])}`:''}</p>`:''}
-<h2>Nach Jahrzehnt</h2><div class="card">${stBars(o.dec,E.map(String))}</div>
-<h2>Nach Stil</h2><div class="card">${stBars(o.gen,gk)}</div>
-<h2>Rekorde (Solo)</h2><div class="card">${Object.keys(MN).filter(m=>o.modes[m]).map(m=>`<div class="sbar"><em style="width:auto;flex:1">${MN[m]}</em><span><b>${o.modes[m].best}</b> Punkte · ${o.modes[m].g}× gespielt</span></div>`).join('')||'<p class="mut" style="margin:0">Noch keine Runde zu Ende gespielt.</p>'}</div>
-<h2>Abzeichen · ${has} von ${BADGES.length}</h2><div class="bdg">${BADGES.map(b=>`<div class="${o.badges[b[0]]?'got':''}" onclick="toast('<span class=&quot;tbi&quot;>${b[1]}</span><span><b>${escA(b[2])}</b><small>${escA(b[3])}${o.badges[b[0]]?' · erreicht am '+new Date(o.badges[b[0]]).toLocaleDateString('de-DE'):''}</small></span>')"><b>${b[1]}</b>${esc(b[2])}</div>`).join('')}</div>
-<button class="ghost" style="margin-top:18px" onclick="stReset(this)">Statistik von ${esc(me)} zurücksetzen</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`}
+const gk=Object.keys(o.gen).filter(g=>o.gen[g][0]).sort((a,b)=>o.gen[b][0]-o.gen[a][0]).slice(0,8),gmax=Math.max(1,...gk.map(g=>o.gen[g][0]));
+const hue=p=>p>=75?'#16a34a':p>=50?'#f59e0b':'#e11d48';
+const R=54,C=2*Math.PI*R;
+const kpi=[['🎵',o.n,'Songs gehört','#7c3aed'],['🔥',o.best,'beste Serie','#ea580c'],['🎮',o.games,'Runden','#2563eb'],['🎯',o.exact,'Jahr genau','#db2777'],['🏆',o.mpwin,'Siege','#ca8a04'],['🏅',has,'Abzeichen','#0d9488']];
+app.innerHTML=`<div class="hdr">${bi()}<h1>Statistik</h1></div>
+<div class="st3-hero"><div class="st3-ring"><svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="${R}" class="bg"/><circle cx="64" cy="64" r="${R}" class="fg" style="stroke-dasharray:${C};stroke-dashoffset:${C}" data-to="${C*(1-rate/100)}"/></svg><div><b>${rate}<small>%</small></b><span>richtig</span></div></div>
+<div class="st3-who"><small>Statistik von</small><b>${esc(me)}</b><span class="st3-lv">${lv[2]} ${lv[1]}</span>${nx?`<div class="st3-lb"><i style="width:${lp}%"></i></div><small>Noch ${nx[0]-o.n} Songs bis ${nx[2]} ${nx[1]}</small>`:'<small>Höchste Stufe erreicht!</small>'}</div></div>
+<p class="st3-note">Dabei seit ${since} · nur auf diesem Handy gespeichert · <a href="#" onclick="setView();return false">Name ändern</a></p>
+<div class="st3-kpi">${kpi.map(k=>`<div style="--k:${k[3]}"><span>${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join('')}</div>
+${decs.length?`<div class="st3-fav"><div><small>Dein Jahrzehnt</small><b>${lab(decs[0])}</b><span>${pc(o.dec[decs[0]])} % richtig</span></div>${decs.length>1?`<div class="wk"><small>Ausbaufähig</small><b>${lab(decs[decs.length-1])}</b><span>${pc(o.dec[decs[decs.length-1]])} % richtig</span></div>`:''}</div>`:''}
+<div class="st3-sec"><h2>Nach Jahrzehnt</h2>${E.some(e=>o.dec[e]&&o.dec[e][0])?`<div class="st3-cols">${E.map(e=>{const a=o.dec[e],p=pc(a);return `<div><em>${a&&a[0]?p+'%':''}</em><i style="height:${a&&a[0]?Math.max(6,p):0}%;background:${hue(p)}"></i><b>${lab(e)}</b><small>${a?a[0]:0}</small></div>`}).join('')}</div><p class="st3-leg"><span style="--c:#16a34a">ab 75 %</span><span style="--c:#f59e0b">ab 50 %</span><span style="--c:#e11d48">darunter</span> · Zahl unten: gespielte Songs</p>`:'<p class="mut">Noch keine Daten. Spiel eine Runde!</p>'}</div>
+<div class="st3-sec"><h2>Nach Stil</h2>${gk.length?gk.map(g=>{const a=o.gen[g],p=pc(a);return `<div class="st3-g"><span class="e">${GI[g]||'🎵'}</span><div class="t"><div><b>${esc(g)}</b><span>${p} % · ${a[0]} Songs</span></div><div class="b"><i style="width:${a[0]/gmax*100}%;background:${hue(p)}"></i></div></div></div>`}).join(''):'<p class="mut">Noch keine Daten.</p>'}</div>
+<div class="st3-sec"><h2>Rekorde</h2>${Object.keys(MN).filter(m=>o.modes[m]).length?`<div class="st3-rec">${Object.keys(MN).filter(m=>o.modes[m]).map(m=>`<div style="--c:${MCOL[m]||'#7c3aed'}"><span>${MICO[m]||'🎵'}</span><small>${esc(MN[m])}</small><b>${o.modes[m].best}</b><em>${o.modes[m].g}× gespielt</em></div>`).join('')}</div>`:'<p class="mut">Noch keine Runde zu Ende gespielt.</p>'}</div>
+<div class="st3-sec"><h2>Abzeichen <small>${has} von ${BADGES.length}</small></h2><div class="st3-lb big"><i style="width:${has/BADGES.length*100}%"></i></div>
+<div class="st3-bdg">${BADGES.map(b=>{const g=o.badges[b[0]];return `<button class="${g?'got':''}" onclick="toast('<span class=&quot;tbi&quot;>${b[1]}</span><span><b>${escA(b[2])}</b><small>${escA(b[3])}${g?' · erreicht am '+new Date(g).toLocaleDateString('de-DE'):''}</small></span>')"><span>${g?b[1]:'🔒'}</span><small>${esc(b[2])}</small></button>`}).join('')}</div></div>
+<button class="ghost" style="margin-top:18px" onclick="stReset(this)">Statistik von ${esc(me)} zurücksetzen</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`;
+const fg=app.querySelector('.st3-ring .fg');if(fg)requestAnimationFrame(()=>requestAnimationFrame(()=>fg.style.strokeDashoffset=fg.dataset.to))}
 function stSwitch(n){n=String(n||'').trim().slice(0,20);if(!n)return;ls.s('hd_name',n);const p=stProfiles();ls.s('hd_profiles',JSON.stringify(p));stView()}
 function stReset(b){if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich alles löschen? Nochmal tippen';b.classList.add('c');return}ls.s(stKey(),null);stView()}
 
