@@ -984,7 +984,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.33';
+const APPV='4.33.1';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1622,16 +1622,30 @@ const ISETS={leicht:[1,2,4,8],mittel:[0.1,0.5,1,2,4,8],schwer:[0.1,0.2,0.5,1,1.5
 function imore(){if(IST<IS.length-1){IST++;istg();snip()}}
 function stopSnip(){clearTimeout(SNT);SNQ++;wave(0)}
 function wave(sec){const np=document.getElementById('np');if(!np)return;clearTimeout(np._t);np._t=null;np.classList.toggle('g2play',sec>0);if(sec>0)np._t=setTimeout(()=>{np._t=null;np.classList.remove('g2play')},sec*1000)}
-async function snip(){const s=cur,sec=IS[IST];stopSnip();const my=SNQ;
-const go=lag=>{if(my!==SNQ)return;setMsg('♪ '+isl(sec));wave(sec+lag/1000);SNT=setTimeout(()=>{if(my!==SNQ)return;pz(true);wave(0);setMsg(IST<IS.length-1?'Erkannt? Sonst tippe auf „Mehr hören“.':'Jetzt musst du raten!')},sec*1000+lag)};
+async function snip(){const s=cur,sec=IS[IST];stopSnip();const my=SNQ,ms=sec*1000,wt=t=>new Promise(r=>setTimeout(r,t));
+const done=()=>{if(my!==SNQ)return;wave(0);setMsg(IST<IS.length-1?'Erkannt? Sonst tippe auf „Mehr hören“.':'Jetzt musst du raten!')};
+const start=()=>{setMsg('♪ '+isl(sec));wave(sec)};
 setMsg('Lädt …');
 if(!SP.on){try{const u=await dzFind(s);if(my!==SNQ)return;if(!u){setMsg('Keine Hörprobe gefunden.',1);return}
-PVQ++;if(PV.src!==u)PV.src=u;try{PV.currentTime=0}catch(e){}await PV.play();go(0)}
+PVQ++;if(PV.src!==u)PV.src=u;try{PV.currentTime=0}catch(e){}await PV.play();if(my!==SNQ){PV.pause();return}start();
+/* an der echten Abspielposition stoppen, nicht an der Uhr: so klappen auch 0,1 s */
+const t0=performance.now(),c0=PV.currentTime||0;const tick=()=>{if(my!==SNQ)return;const pos=(PV.currentTime||0)-c0;
+if(pos>=sec||performance.now()-t0>ms+2500){PV.pause();pz(true);done()}else requestAnimationFrame(tick)};requestAnimationFrame(tick);SNT=setTimeout(()=>{if(my===SNQ){PV.pause();pz(true);done()}},ms+3000)}
 catch(e){if(my===SNQ)setMsg(e.name=='NotAllowedError'?'Tippe nochmal auf „Abspielen“.':e.message,1)}return}
 try{try{SP.player&&SP.player.activateElement&&SP.player.activateElement()}catch(e){}
 const id=await tid(s);if(!id)throw new Error('Song auf Spotify nicht gefunden.');
 const pos=snipStart(await dur(id));if(my!==SNQ)return;
-const dev=await spPlay({uris:['spotify:track:'+id],position_ms:pos});SP.lastDev=dev;if(my!==SNQ)return;go(SP.dev&&dev==SP.dev?350:800)}
+const dev=await spPlay({uris:['spotify:track:'+id],position_ms:pos});SP.lastDev=dev;if(my!==SNQ)return;
+const web=SP.player&&SP.dev&&dev==SP.dev;
+/* warten, bis Spotify wirklich spielt, sonst kommt die Pause vor dem Start an und der Song läuft durch */
+const st=async()=>{try{if(web){const x=await SP.player.getCurrentState();return x?{on:!x.paused,p:x.position,id:x.track_window&&x.track_window.current_track&&x.track_window.current_track.id}:null}
+const r=await api('/me/player');return r&&r.item?{on:r.is_playing,p:r.progress_ms,id:r.item.id}:null}catch(e){return null}};
+let x=null,t0=Date.now();while(Date.now()-t0<5000){if(my!==SNQ)return;x=await st();if(x&&x.on&&(!x.id||x.id===id))break;await wt(web?60:250)}
+if(my!==SNQ)return;const played=x&&x.on?Math.max(0,(x.p||pos)-pos):0;start();
+await wt(Math.max(0,ms-played));if(my!==SNQ)return;
+/* pausieren und prüfen, ob es wirklich still ist */
+for(let k=0;k<4;k++){await pz(true);await wt(web?120:600);if(my!==SNQ)return;const y=await st();if(!y||!y.on)break}
+done()}
 catch(e){if(my===SNQ)setMsg(spErr(e),1)}}
 /* ---------- Team-Buzzer ---------- */
 const BZ={names:['Team Rot','Team Blau'],sc:[0,0],st:'idle',who:-1,ct:null,tried:[]};
