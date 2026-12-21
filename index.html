@@ -999,7 +999,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.35';
+const APPV='4.35.1';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -2242,15 +2242,16 @@ const web=!!(SP.player&&SP.dev);CU.web=web;if(web){try{await SP.player.setVolume
 const dev=await spPlay({uris:['spotify:track:'+p.id],position_ms:Math.round(from*1000)});SP.lastDev=dev;CU.web=web&&dev==SP.dev;
 const ok=await cuWaitStart(from,my);if(my!==CU.tok)return;
 if(!ok){const h=document.getElementById('cuh');if(h)h.innerHTML='Spotify hat den Song nicht gestartet. <a href="#" onclick="CU.r--;cuRound();return false">Nochmal versuchen</a>';return}
-/* Uhr startet erst jetzt, wenn der Song wirklich läuft */
-CU.base=ok.p;CU.tb=ok.tn;CU.st='play';const h=document.getElementById('cuh');if(h)h.textContent='Hör gut zu … gleich wird die Musik ausgeblendet.';
+/* Uhr startet erst jetzt, wenn der Song wirklich läuft. Spotify meldet die Position oft schon, bevor man etwas hört:
+   diesen Versatz misst die App bei jeder Pause nach und zieht ihn hier ab */
+CU.lk='cu_lat_'+(CU.web?'w':'r');CU.lat=Math.min(3,Math.max(0,+ls.g(CU.lk)||0));CU.base=ok.p-CU.lat;CU.tb=ok.tn;CU.st='play';const h=document.getElementById('cuh');if(h)h.textContent='Hör gut zu … gleich wird die Musik ausgeblendet.';
 const clk=()=>{const el=document.getElementById('cuc');if(!el||CU.st=='done')return clearInterval(CU.clk);const now=CU.base+(performance.now()-CU.tb)/1000;el.textContent=Math.max(0,now-from).toFixed(2).replace('.',',')};clk();CU.clk=setInterval(clk,40);
 const muteAt=Math.max(0,(T-cuGap()-CU.base)*1000-(performance.now()-CU.tb));CU.to=setTimeout(cuMute,muteAt)}catch(e){setMsg(spErr(e),1)}}
 async function cuPos(){try{if(CU.web){const s=await SP.player.getCurrentState();return s?{on:!s.paused,p:s.position}:null}const r=await api('/me/player');return r?{on:r.is_playing,p:r.progress_ms}:null}catch(e){return null}}
 async function cuMute(){if(CU.st!=='play')return;CU.st='silent';const h=document.getElementById('cuh'),b=document.getElementById('cus');
 /* Pause statt leiser drehen: iPhones erlauben Web-Apps keine Lautstärke-Steuerung */
 for(let k=0;k<3;k++){try{if(CU.web)await SP.player.pause();else await api('/me/player/pause'+(SP.lastDev?'?device_id='+encodeURIComponent(SP.lastDev):''),{method:'PUT'})}catch(e){}const tp=performance.now();await new Promise(r=>setTimeout(r,CU.web?120:400));const x=await cuPos();
-if(x&&!x.on){if(x.p)CU.base=x.p/1000;CU.tb=tp;break}}
+if(x&&!x.on){if(x.p){const est=CU.base+(tp-CU.tb)/1000,P=x.p/1000,err=est-P;if(Math.abs(err)<4){CU.lat=Math.min(3,Math.max(0,CU.lat+err*.8));try{ls.s(CU.lk,String(CU.lat.toFixed(3)))}catch(e){}}CU.base=P}CU.tb=tp;break}}
 if(h)h.textContent='Sing im Kopf weiter … und drück STOP beim Einsatz!';if(b)b.disabled=false;GT0=Date.now();
 CU.to=setTimeout(()=>{if(CU.st==='silent')cuStop(true)},(cuGap()+4)*1000)}
 async function cuStop(auto){if(CU.st!=='silent')return;CU.st='done';clearTimeout(CU.to);const tPress=performance.now();endQ();
@@ -2269,7 +2270,7 @@ const row=(lab,at,cls)=>`<div class="cu-row"><span>${lab}</span><div class="cu-w
 const v=document.getElementById('cuv');if(!v)return;
 v.innerHTML=`<div class="cu-cmp">${row('Du',pos,'me')}${row('Original',T,'og')}<div class="cu-phw"><div class="cu-ph" id="cuph"></div></div></div><p class="cu-leg"><span class="me">■ dein STOP</span><span class="og">■ Gesangseinsatz</span></p>`;
 try{const my=CU.tok;await spPlay({uris:['spotify:track:'+CU.tgt.id],position_ms:Math.round(W0*1000)});const ok=await cuWaitStart(W0,my);if(!ok||my!==CU.tok)return;
-const ph=document.getElementById('cuph');const step=()=>{if(my!==CU.tok||!ph.isConnected)return;const t=ok.p+(performance.now()-ok.tn)/1000;ph.style.left=X(t)+'%';if(t<W1)CU.raf=requestAnimationFrame(step);else pz(true)};CU.raf=requestAnimationFrame(step)}catch(e){}}
+const ph=document.getElementById('cuph');const step=()=>{if(my!==CU.tok||!ph.isConnected)return;const t=ok.p-(CU.lat||0)+(performance.now()-ok.tn)/1000;ph.style.left=X(t)+'%';if(t<W1+.3)CU.raf=requestAnimationFrame(step);else pz(true)};CU.raf=requestAnimationFrame(step)}catch(e){}}
 function cuEnd(){newQ();CU.tok=(CU.tok||0)+1;cancelAnimationFrame(CU.raf);clearInterval(CU.clk);clearTimeout(CU.to);pz(true);
 const avg=CU.r?CU.sum/CU.r:0;stOnce('cue'+QID+'|'+pts+'|'+CU.r,()=>stGame('cue',pts,false));
 gEnd({mode:'cue',title:pts>=Math.max(1,CU.r)*80?'Rhythmus im Blut! 🎤':pts>=Math.max(1,CU.r)*50?'Gutes Timing!':'Weiter üben!',sub:`Bestes Timing ${CU.best<9?CU.best.toFixed(2).replace('.',',')+' s':'–'}`,can:false,again:'cuStart()'})}
