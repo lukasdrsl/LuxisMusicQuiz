@@ -992,7 +992,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.34';
+const APPV='4.34.1';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -2227,32 +2227,32 @@ app.innerHTML=cuTop()+`<div class="cu-card">${gCover(cur)}<div><small>Song ${CU.
 <div class="cu-clk" id="cuc">0,00</div><p class="cu-hint" id="cuh">Hör gut zu … gleich wird die Musik ausgeblendet.</p>
 <button class="cu-stop" id="cus" disabled onclick="cuStop()">STOP</button><div id="pm" class="mut" style="text-align:center;font-size:.85rem;margin-top:6px"></div>`;
 try{try{SP.player&&SP.player.activateElement&&SP.player.activateElement()}catch(e){}
-const web=!!(SP.player&&SP.dev);CU.web=web;if(web){try{await SP.player.setVolume(1)}catch(e){}}
+const web=!!(SP.player&&SP.dev);CU.web=web;if(web){try{await SP.player.setVolume(1)}catch(e){}}CU.st='load';
 const dev=await spPlay({uris:['spotify:track:'+p.id],position_ms:Math.round(from*1000)});SP.lastDev=dev;CU.web=web&&dev==SP.dev;
 /* warten bis es wirklich läuft */
-let x=null,t0=Date.now();while(Date.now()-t0<4000){x=await cuPos();if(x&&x.on)break;await new Promise(r=>setTimeout(r,80))}
-const base=x&&x.on?x.p/1000:from,tb=performance.now();CU.st='play';CU.base=base;CU.tb=tb;
-const clk=()=>{const el=document.getElementById('cuc');if(!el)return clearInterval(CU.clk);const now=CU.base+(performance.now()-CU.tb)/1000;el.textContent=(now-from).toFixed(2).replace('.',',')};CU.clk=setInterval(clk,40);
+let x=null,t0=Date.now(),okp=false;while(Date.now()-t0<5000){x=await cuPos();if(x&&x.on&&x.p/1000>=from-1.5&&x.p/1000<=from+6){okp=true;break}await new Promise(r=>setTimeout(r,80))}
+const base=okp?x.p/1000:from,tb=performance.now();CU.st='play';CU.base=base;CU.tb=tb;
+const clk=()=>{const el=document.getElementById('cuc');if(!el)return clearInterval(CU.clk);const now=CU.base+(performance.now()-CU.tb)/1000;el.textContent=Math.max(0,now-from).toFixed(2).replace('.',',')};CU.clk=setInterval(clk,40);
 const muteAt=Math.max(0,(T-cuGap()-base)*1000);CU.to=setTimeout(cuMute,muteAt)}catch(e){setMsg(spErr(e),1)}}
 async function cuPos(){try{if(CU.web){const s=await SP.player.getCurrentState();return s?{on:!s.paused,p:s.position}:null}const r=await api('/me/player');return r?{on:r.is_playing,p:r.progress_ms}:null}catch(e){return null}}
 async function cuMute(){if(CU.st!=='play')return;CU.st='silent';const h=document.getElementById('cuh'),b=document.getElementById('cus');
-if(CU.web){/* leise drehen, Song läuft weiter: so stimmt die Position beim STOP exakt */for(const v of [.6,.3,.1,0]){try{await SP.player.setVolume(v)}catch(e){}await new Promise(r=>setTimeout(r,60))}}
-else{try{await api('/me/player/pause'+(SP.lastDev?'?device_id='+encodeURIComponent(SP.lastDev):''),{method:'PUT'})}catch(e){}const x=await cuPos();if(x&&x.p){CU.base=x.p/1000;CU.tb=performance.now()}}
+/* Pause statt leiser drehen: iPhones erlauben Web-Apps keine Lautstärke-Steuerung */
+for(let k=0;k<3;k++){try{if(CU.web)await SP.player.pause();else await api('/me/player/pause'+(SP.lastDev?'?device_id='+encodeURIComponent(SP.lastDev):''),{method:'PUT'})}catch(e){}const tp=performance.now();await new Promise(r=>setTimeout(r,CU.web?120:400));const x=await cuPos();
+if(x&&!x.on){if(x.p)CU.base=x.p/1000;CU.tb=tp;break}}
 if(h)h.textContent='Sing im Kopf weiter … und drück STOP beim Einsatz!';if(b)b.disabled=false;GT0=Date.now();
 CU.to=setTimeout(()=>{if(CU.st==='silent')cuStop(true)},(cuGap()+4)*1000)}
 async function cuStop(auto){if(CU.st!=='silent')return;CU.st='done';clearTimeout(CU.to);const tPress=performance.now();endQ();let pos;
-if(CU.web){const x=await cuPos();pos=x?x.p/1000-(performance.now()-tPress)/1000:CU.base+(tPress-CU.tb)/1000}else pos=CU.base+(tPress-CU.tb)/1000;
+pos=CU.base+(tPress-CU.tb)/1000;
 clearInterval(CU.clk);const T=CU.tgt.ln.t,d=auto?99:pos-T,ad=Math.abs(d),p=auto?0:Math.max(0,Math.round(100-ad*50));
 pts+=p;CU.sum+=ad;if(ad<CU.best)CU.best=ad;const ok=ad<=0.5;stSong(cur,ok);gRes(cur,ok?'ok':'no');
 const el=document.getElementById('cuc');if(el){el.textContent=auto?'–':(Math.abs(d)<0.005?'0,00':ad.toFixed(2).replace('.',','))+' s';el.className='cu-clk '+(ad<=0.25?'g':ad<=0.75?'y':'r')}
 const h=document.getElementById('cuh');if(h)h.innerHTML=auto?'Zu spät, die Zeile hat längst angefangen.':`<b>${ad<0.05?'Perfekt! 🎯':d<0?'zu früh':'zu spät'}</b>${ad>=0.05?` · ${p} Punkte`:` · ${p} Punkte`}`;
 const b=document.getElementById('cus');if(b){b.disabled=true;b.style.display='none'}
 /* Auflösung: Zeile hörbar machen */
-try{if(CU.web){await SP.player.seek(Math.max(0,Math.round((T-2.5)*1000)));for(const v of [.4,.8,1]){await SP.player.setVolume(v);await new Promise(r=>setTimeout(r,50))}}
-else await spPlay({uris:['spotify:track:'+CU.tgt.id],position_ms:Math.max(0,Math.round((T-2.5)*1000))})}catch(e){}
+try{await spPlay({uris:['spotify:track:'+CU.tgt.id],position_ms:Math.max(0,Math.round((T-2.5)*1000))})}catch(e){}
 gPts(p);if(!CU.next&&CU.r<CU.n)cuPrep().then(x=>{CU.next=x}).catch(()=>{});
 const last=CU.r>=CU.n;app.insertAdjacentHTML('beforeend',`<button class="go g2-go" onclick="${last?'cuEnd()':'cuRound()'}">${last?'Ergebnis':'Nächster Song →'}</button>`)}
-function cuEnd(){newQ();clearInterval(CU.clk);clearTimeout(CU.to);pz(true);try{CU.web&&SP.player.setVolume(1)}catch(e){}
+function cuEnd(){newQ();clearInterval(CU.clk);clearTimeout(CU.to);pz(true);
 const avg=CU.r?CU.sum/CU.r:0;stOnce('cue'+QID+'|'+pts+'|'+CU.r,()=>stGame('cue',pts,false));
 gEnd({mode:'cue',title:pts>=Math.max(1,CU.r)*80?'Rhythmus im Blut! 🎤':pts>=Math.max(1,CU.r)*50?'Gutes Timing!':'Weiter üben!',sub:`Bestes Timing ${CU.best<9?CU.best.toFixed(2).replace('.',',')+' s':'–'}`,can:false,again:'cuStart()'})}
 /* ---------- Geräteauswahl (Spotify Connect) ---------- */
