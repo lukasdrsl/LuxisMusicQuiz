@@ -419,6 +419,14 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .st3-bdg button>span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;background:var(--bd);filter:grayscale(1);opacity:.55}
 .st3-bdg button.got>span{background:radial-gradient(circle at 35% 30%,#fff7c2,#fbbf24 60%,#d97706);filter:none;opacity:1;box-shadow:0 4px 12px rgba(217,119,6,.35)}
 .st3-bdg small{font-size:.68rem;line-height:1.2;text-align:center;color:var(--mut)}.st3-bdg .got small{color:var(--fg);font-weight:700}
+.cu-card{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:12px 14px;margin-bottom:12px}
+.cu-card>div{display:flex;flex-direction:column;min-width:0}.cu-card small{color:var(--mut);font-size:.78rem;font-weight:700}.cu-card b{font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cu-card span{color:var(--mut)}.cu-card .g2-cov{width:56px;height:56px;flex:none}
+.cu-ly{background:linear-gradient(135deg,#0891b2,#6d28d9);color:#fff;border-radius:20px;padding:14px 16px;text-align:center;margin-bottom:12px}.cu-ly small{display:block;opacity:.85;font-size:.8rem;color:#fff}.cu-ly b{font-size:1.35rem;line-height:1.25;color:#fff}
+.cu-clk{font-size:clamp(3.4rem,17vw,5rem);font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.05;margin:6px 0}
+.cu-clk.g{color:#16a34a}.cu-clk.y{color:#f59e0b}.cu-clk.r{color:#e11d48}
+.cu-hint{text-align:center;color:var(--mut);margin:0 0 12px;min-height:1.4em}.cu-hint b{color:var(--fg)}
+.cu-stop{display:block;width:100%;text-align:center;margin:0;border:0;border-radius:20px;padding:22px 0;font:inherit;font-size:1.6rem;font-weight:800;letter-spacing:.06em;color:#fff;background:#e11d48;box-shadow:0 8px 24px rgba(225,29,72,.35);cursor:pointer;transition:transform .1s,opacity .2s}
+.cu-stop:disabled{background:var(--bd);color:var(--mut);box-shadow:none}.cu-stop:active:not(:disabled){transform:scale(.97)}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -945,7 +953,7 @@ menu()}
 /* ---------- Online-Bestenliste (Supabase) ---------- */
 const SB_URL='https://btfxtxdjwnhfwaljaluq.supabase.co';
 const SB_KEY='sb_publishable_ITnXK2aiX1-HaoB8OLhgfA_EgUCEFrJ';
-const MN={time:'Zeitleiste',year:'Jahr raten',artist:'Künstler raten',quiz:'Quiz',intro:'Sekunden-Raten',reise:'Jahrzehnt-Reise',mix:'Zufalls-Mix',race:'Zeit-Rennen',fos:'Früher oder Später',film:'Film-Hits'};
+const MN={time:'Zeitleiste',year:'Jahr raten',artist:'Künstler raten',quiz:'Quiz',intro:'Sekunden-Raten',reise:'Jahrzehnt-Reise',mix:'Zufalls-Mix',race:'Zeit-Rennen',fos:'Früher oder Später',film:'Film-Hits',cue:'Einsatz!'};
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 const escA=s=>esc(s).replace(/"/g,'&quot;');
 function sbH(){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(!SB_KEY.startsWith('sb_'))h.Authorization='Bearer '+SB_KEY;return h}
@@ -984,7 +992,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.33.2';
+const APPV='4.34';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1533,6 +1541,7 @@ if(cfg.mode=='buzz')return bzSetup();
 if(cfg.mode=='reise')return rzStart();
 if(cfg.mode=='fos')return fosStart();
 if(cfg.mode=='film')return fmStart();
+if(cfg.mode=='cue')return cuStart();
 const n=cfg.len,m=cfg.mode;note="";OKC=0;
 if(m=="quiz"){
 const ok=f=>QZ2.filter(z=>{const s=SK[z[0]+'|'+z[1]];return s&&f(s)});
@@ -1703,6 +1712,9 @@ ${[[45,'60er','#ffd23f'],[150,'80er','#ff5d73'],[255,'00er','#a463f2']].map(([x,
 <circle cx="136" cy="186" r="9" fill="#fff" opacity=".8"/><circle cx="150" cy="168" r="12" fill="#fff" opacity=".6"/><circle cx="170" cy="148" r="15" fill="#fff" opacity=".4"/></g></g>
 ${hm_note(240,40,1.1,'#fff')}</svg>`,
 
+cue:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#22d3ee','#6d28d9',id)}${hm_dots('#fff',.15)}
+<g class="hm-bob"><rect x="118" y="96" width="64" height="110" rx="32" fill="#17162b"/><rect x="128" y="106" width="44" height="60" rx="22" fill="#334155"/><path d="M102 168 a48 48 0 0 0 96 0" fill="none" stroke="#17162b" stroke-width="10" stroke-linecap="round"/><rect x="145" y="214" width="10" height="34" fill="#17162b"/><rect x="118" y="246" width="64" height="10" rx="5" fill="#17162b"/></g>
+<g font-family="system-ui" font-weight="900"><rect x="80" y="290" width="140" height="52" rx="16" fill="#e11d48"/><text x="150" y="326" text-anchor="middle" font-size="26" fill="#fff" letter-spacing="3">STOP</text></g></svg>`,
 film:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#f43f5e','#7f1d1d',id)}${hm_dots('#fff',.14)}
 <g class="hm-bob" transform="rotate(-8 150 190)"><rect x="62" y="150" width="176" height="118" rx="10" fill="#17162b"/><g transform="rotate(-14 62 150)"><rect x="62" y="118" width="176" height="32" rx="6" fill="#fff"/>${[0,1,2,3,4].map(k=>`<path d="M${78+k*34} 118 l20 0 l-14 32 l-20 0z" fill="#17162b"/>`).join('')}</g><rect x="62" y="150" width="176" height="10" fill="#fff"/>${hm_vinyl(150,212,38,'#ffd23f')}</g>
 <g font-family="system-ui" font-weight="900"><text x="150" y="330" text-anchor="middle" font-size="30" fill="#fff" opacity=".9">🎬 🍿</text></g></svg>`,
@@ -1757,6 +1769,7 @@ bingo:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_
 /* ---------- Startseite im Kachel-Layout ---------- */
 const HG=[
 {id:'time',l1:'Zeitleiste',l2:'Ordnen',hl:'#17162b',badge:['🔥','#ffe1d6','BELIEBT'],pl:['1','mp'],c:'#e8432e',txt:'Ordne jeden Song an der richtigen Stelle in deiner Zeitleiste ein. Wer zusätzlich das genaue Jahr kennt, holt Bonuspunkte.',t:'5–10 Min.'},
+{id:'cue',l1:'Einsatz',l2:'!',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#0891b2',txt:'Der Song läuft, dann wird er ausgeblendet. Sing im Kopf weiter und drück STOP genau dann, wenn die angezeigte Textzeile beginnt. Je genauer, desto mehr Punkte. Nur mit Spotify. Schwierigkeit: wie lange es still ist (2,5 / 4 / 6 Sek.).',t:'5–10 Min.'},
 {id:'film',l1:'Film',l2:'Hits',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#e11d48',txt:'Ein Song aus einem berühmten Film läuft. Weißt du, aus welchem Film er ist? Von Dirty Dancing über Titanic bis Barbie, mit über 70 Filmen.',t:'5–10 Min.'},
 {id:'fos',l1:'Früher',l2:'oder Später',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#2563eb',txt:'Oben ein Song mit Jahr, unten läuft ein neuer Song: Kam er früher oder später raus? Danach rutscht der neue Song nach oben und wird zum Vergleich. Ein Fehler und es ist vorbei. Wie lange ist deine Serie? Bei „Nur hören“ siehst du den Titel erst nach deinem Tipp.',t:'5–10 Min.'},
 {id:'race',l1:'Zeit',l2:'Rennen',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['mp'],c:'#ea580c',txt:'Reihum ordnet jeder einen Song in seine eigene Zeitleiste ein, die anderen sehen live zu. Liegt jemand falsch? Leg eine <i class="vin"></i> Schallplatte auf die richtige Lücke und klau dir die Karte! Platten gibt es für das genaue Jahr. Wer zuerst 5, 10 oder 15 Karten hat, gewinnt.',t:'15–30 Min.'},
@@ -1799,7 +1812,7 @@ const ch=(k,arr,f)=>`<div class="chips">${arr.map(v=>`<button class="chip ${cfg[
 let set='';if(id=='intro')set+=`<div class="hm-sl">Zeitstufen</div>${ch('istep',['leicht','mittel','schwer'],v=>({leicht:'Leicht · 1–8 s',mittel:'Mittel · ab 0,1 s',schwer:'Schwer · 8 Stufen'})[v])}`;if(id=='fos')set+=`<div class="hm-sl">Anzeige</div>${ch('fview',['see','blind'],v=>v=='see'?'👀 Titel zeigen':'🎧 Nur hören')}<div class="hm-sl">Zeitlimit pro Song</div>${ch('ftimer',[0,5,10,15],t=>t?'⏱ '+t+' Sek.':'Aus')}`;if(id=='race'){set+=`<div class="hm-sl">Ziel: Karten richtig einordnen</div>${ch('rtarget',[5,10,15],n=>n+' Karten')}<div class="hm-sl">Wo läuft die Musik?</div>${ch('mpmus',['host','all'],v=>v=='host'?'📢 Beim Gastgeber':'🌍 Jeder selbst')}`}else if(id!='bingo'){
 if(id!='buzz')set+=`<div class="hm-sl">Schwierigkeit</div>${ch('diff',D,d=>d[0].toUpperCase()+d.slice(1))}`;
 if(id!='reise'&&id!='fos')set+=`<div class="hm-sl">Länge</div>${ch('len',N,n=>n+(id=='quiz'?' Fragen':' Songs'))}`;
-if(id!='intro'&&id!='buzz'&&id!='reise'&&id!='fos'&&id!='film')set+=`<div class="hm-sl">Zeitlimit</div>${ch('timer',TL,t=>t?t+' Sek.':'Aus')}`}
+if(id!='intro'&&id!='buzz'&&id!='reise'&&id!='fos'&&id!='film'&&id!='cue')set+=`<div class="hm-sl">Zeitlimit</div>${ch('timer',TL,t=>t?t+' Sek.':'Aus')}`}
 const mp=['time','quiz','year','artist','mix'].includes(id),only=id=='race';
 sh.innerHTML=`<div class="hm-hero">${HART[id]('s'+id)}<div class="hm-grab"></div></div><div class="hm-in"><h2>${x.l1} ${x.l2}</h2>
 <div class="hm-meta"><span>👥 ${pl}</span><span>⏱ ${x.t}</span></div><p>${x.txt}</p>${set}
@@ -2006,8 +2019,8 @@ if(v.toLowerCase()!==old.toLowerCase()){const oS=ls.g(stKey(old)),oF=ls.g('hd_fs
 setView(1);toast('<span class="tbi">✏️</span><span><b>Name gespeichert</b><small>Gilt auch für Bestenliste und Multiplayer</small></span>')}
 
 /* ---------- Spieldesign: Kopfzeile, Abspielkarte, Kacheln, Auflösung, Ergebnis ---------- */
-const MCOL={time:'#e8432e',year:'#0b7a75',artist:'#6d28d9',quiz:'#3d5af1',intro:'#b5179e',reise:'#0f8b8d',mix:'#9b1fe8',race:'#ea580c',fos:'#2563eb',film:'#e11d48'};
-const MICO={time:'📅',year:'📆',artist:'🎤',quiz:'🤯',intro:'⏱️',reise:'🚂',mix:'🎲',race:'🏁',fos:'⏳',film:'🎬'};
+const MCOL={time:'#e8432e',year:'#0b7a75',artist:'#6d28d9',quiz:'#3d5af1',intro:'#b5179e',reise:'#0f8b8d',mix:'#9b1fe8',race:'#ea580c',fos:'#2563eb',film:'#e11d48',cue:'#0891b2'};
+const MICO={time:'📅',year:'📆',artist:'🎤',quiz:'🤯',intro:'⏱️',reise:'🚂',mix:'🎲',race:'🏁',fos:'⏳',film:'🎬',cue:'🎤'};
 let RES=[],GSTR=0,GBEST=0,GT0=0,GTIMES=[],G2YV=1990;
 function gReset(){RES=[];GSTR=0;GBEST=0;GTIMES=[]}
 function gCol(m){if(app.style&&app.style.setProperty)app.style.setProperty('--mc',MCOL[m]||'#c91f63')}
@@ -2188,6 +2201,60 @@ function fmPk(v){endQ();pz(true);const e=q[i],ok=v===e[2];stSong(cur,ok);if(ok)p
 gSheet({cls:ok?'ok':'no',title:ok?'Richtig!':'Leider nicht',sub:`🎬 ${esc(e[2])} (${e[3]})`,p:ok?1:0,song:cur,next:last?'fmEnd()':'i++;fmAsk()',last})}
 function fmEnd(){newQ();stOnce('film'+QID+'|'+pts+'|'+i,()=>stGame('film',pts,pts==q.length));const can=sbOn();LAST={mode:'film',diff:cfg.diff,len:q.length,points:pts,sent:false};const D=cfg.diff[0].toUpperCase()+cfg.diff.slice(1);
 gEnd({mode:'film',can,again:'fmStart()',lbt:'Bestenliste · Film-Hits · '+D+' · '+q.length+' Songs',lbm:'film',lbd:cfg.diff,lbl:q.length})}
+/* ---------- Einsatz! (Gesangseinsatz im Kopf mitzählen, nur Spotify) ---------- */
+const CU={pool:[],lrc:{},n:0,r:0,sum:0,best:9,st:'',tgt:null,t0:0,clk:null,to:null,res:null,id:null,web:false,est0:0,pp:0};
+const cuGap=()=>({leicht:2.5,mittel:4,schwer:6}[cfg.diff]||4);
+function cuParse(t){const out=[];String(t||'').split('\n').forEach(l=>{const m=l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);if(m){const tx=m[3].trim();out.push({t:(+m[1])*60+(+m[2]),x:tx})}});return out}
+async function cuLyrics(s,durS){const k=sk(s);if(CU.lrc[k]!==undefined)return CU.lrc[k];let L=null;
+const a=s[0].split(/\s*(?:,|&|\bfeat\.?|\bft\.?|\bx\b)\s*/i)[0],t=s[1].replace(/\s*\(.*?\)\s*/g,' ').trim();
+const ok=j=>j&&j.syncedLyrics&&(!durS||!j.duration||Math.abs(j.duration-durS)<=3);
+try{const r=await fetch('https://lrclib.net/api/get?'+new URLSearchParams({artist_name:a,track_name:t,duration:Math.round(durS||0)}));if(r.ok){const j=await r.json();if(ok(j))L=j.syncedLyrics}}catch(e){}
+if(!L){try{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:t,artist_name:a}));if(r.ok){const j=await r.json();const h=(j||[]).find(ok);if(h)L=h.syncedLyrics}}catch(e){}}
+const lines=L?cuParse(L):[];CU.lrc[k]=lines;return lines}
+function cuPickLine(lines,durS){const c=[];for(let k=1;k<lines.length;k++){const l=lines[k],p=lines[k-1];if(!l.x||l.x.length<3)continue;if(l.t<22||(durS&&l.t>durS-12))continue;if(l.t-p.t<1.2)continue;if(!p.x&&l.t-p.t>12)continue;c.push(l)}return c.length?c[Math.floor(Math.random()*c.length)]:null}
+async function cuPrep(){for(let n=0;n<10&&CU.pool.length;n++){const s=CU.pool.shift();try{const id=await tid(s);if(!id)continue;const d=(await dur(id))/1000;const L=await cuLyrics(s,d);const ln=cuPickLine(L,d);if(ln)return {s,id,d,ln}}catch(e){if(e&&e.status==401)throw e}}return null}
+function cuStart(){newQ();if(!SP.on){app.style.setProperty('--mc','#0891b2');app.innerHTML=`<div class="hdr">${bi()}<h1>🎤 Einsatz!</h1></div><div class="card"><p>Dieser Modus braucht den kompletten Song und funktioniert deshalb nur mit Spotify.</p><button class="go" onclick="login()">Mit Spotify verbinden</button></div><button class="ghost" onclick="menu()">Zurück</button>`;return}
+let g=S.filter(s=>fit(s)&&!GOPT.includes(s[3]));if(g.length<30)g=S.filter(s=>cfg.eras.has(dec(s))&&!GOPT.includes(s[3]));
+Object.assign(CU,{pool:sh(g),n:cfg.len,r:0,sum:0,best:9,next:null});pts=0;gReset();OKC=0;i=0;q={length:cfg.len};cuRound()}
+function cuTop(){const m=cfg.mode;cfg.mode='cue';const t=gTop();cfg.mode=m;return t}
+async function cuRound(){newQ();clearInterval(CU.clk);clearTimeout(CU.to);CU.st='load';CU.r++;i=CU.r-1;
+app.innerHTML=cuTop()+`<div class="cu-card"><small>Song ${CU.r} von ${CU.n}</small><b>Suche Song mit Songtext …</b></div><div class="cu-clk">–</div>`;
+let p=CU.next;CU.next=null;try{if(!p)p=await cuPrep()}catch(e){app.innerHTML+=`<p class="mut">${esc(spErr(e))}</p>`;return}
+if(!p){app.innerHTML=cuTop()+`<div class="card"><p>Für deine Auswahl habe ich keine weiteren Songs mit passendem Songtext gefunden.</p></div>`;return cuEnd()}
+cur=p.s;PL=cur;CU.tgt=p;const T=p.ln.t,from=Math.max(0,T-12-cuGap());
+app.innerHTML=cuTop()+`<div class="cu-card">${gCover(cur)}<div><small>Song ${CU.r} von ${CU.n}</small><b>${esc(cur[1])}</b><span>${esc(cur[0])}</span></div></div>
+<div class="cu-ly"><small>Drück STOP, wenn diese Zeile beginnt</small><b>♪ ${esc(p.ln.x)}</b></div>
+<div class="cu-clk" id="cuc">0,00</div><p class="cu-hint" id="cuh">Hör gut zu … gleich wird die Musik ausgeblendet.</p>
+<button class="cu-stop" id="cus" disabled onclick="cuStop()">STOP</button><div id="pm" class="mut" style="text-align:center;font-size:.85rem;margin-top:6px"></div>`;
+try{try{SP.player&&SP.player.activateElement&&SP.player.activateElement()}catch(e){}
+const web=!!(SP.player&&SP.dev);CU.web=web;if(web){try{await SP.player.setVolume(1)}catch(e){}}
+const dev=await spPlay({uris:['spotify:track:'+p.id],position_ms:Math.round(from*1000)});SP.lastDev=dev;CU.web=web&&dev==SP.dev;
+/* warten bis es wirklich läuft */
+let x=null,t0=Date.now();while(Date.now()-t0<4000){x=await cuPos();if(x&&x.on)break;await new Promise(r=>setTimeout(r,80))}
+const base=x&&x.on?x.p/1000:from,tb=performance.now();CU.st='play';CU.base=base;CU.tb=tb;
+const clk=()=>{const el=document.getElementById('cuc');if(!el)return clearInterval(CU.clk);const now=CU.base+(performance.now()-CU.tb)/1000;el.textContent=(now-from).toFixed(2).replace('.',',')};CU.clk=setInterval(clk,40);
+const muteAt=Math.max(0,(T-cuGap()-base)*1000);CU.to=setTimeout(cuMute,muteAt)}catch(e){setMsg(spErr(e),1)}}
+async function cuPos(){try{if(CU.web){const s=await SP.player.getCurrentState();return s?{on:!s.paused,p:s.position}:null}const r=await api('/me/player');return r?{on:r.is_playing,p:r.progress_ms}:null}catch(e){return null}}
+async function cuMute(){if(CU.st!=='play')return;CU.st='silent';const h=document.getElementById('cuh'),b=document.getElementById('cus');
+if(CU.web){/* leise drehen, Song läuft weiter: so stimmt die Position beim STOP exakt */for(const v of [.6,.3,.1,0]){try{await SP.player.setVolume(v)}catch(e){}await new Promise(r=>setTimeout(r,60))}}
+else{try{await api('/me/player/pause'+(SP.lastDev?'?device_id='+encodeURIComponent(SP.lastDev):''),{method:'PUT'})}catch(e){}const x=await cuPos();if(x&&x.p){CU.base=x.p/1000;CU.tb=performance.now()}}
+if(h)h.textContent='Sing im Kopf weiter … und drück STOP beim Einsatz!';if(b)b.disabled=false;GT0=Date.now();
+CU.to=setTimeout(()=>{if(CU.st==='silent')cuStop(true)},(cuGap()+4)*1000)}
+async function cuStop(auto){if(CU.st!=='silent')return;CU.st='done';clearTimeout(CU.to);const tPress=performance.now();endQ();let pos;
+if(CU.web){const x=await cuPos();pos=x?x.p/1000-(performance.now()-tPress)/1000:CU.base+(tPress-CU.tb)/1000}else pos=CU.base+(tPress-CU.tb)/1000;
+clearInterval(CU.clk);const T=CU.tgt.ln.t,d=auto?99:pos-T,ad=Math.abs(d),p=auto?0:Math.max(0,Math.round(100-ad*50));
+pts+=p;CU.sum+=ad;if(ad<CU.best)CU.best=ad;const ok=ad<=0.5;stSong(cur,ok);gRes(cur,ok?'ok':'no');
+const el=document.getElementById('cuc');if(el){el.textContent=auto?'–':(Math.abs(d)<0.005?'0,00':ad.toFixed(2).replace('.',','))+' s';el.className='cu-clk '+(ad<=0.25?'g':ad<=0.75?'y':'r')}
+const h=document.getElementById('cuh');if(h)h.innerHTML=auto?'Zu spät, die Zeile hat längst angefangen.':`<b>${ad<0.05?'Perfekt! 🎯':d<0?'zu früh':'zu spät'}</b>${ad>=0.05?` · ${p} Punkte`:` · ${p} Punkte`}`;
+const b=document.getElementById('cus');if(b){b.disabled=true;b.style.display='none'}
+/* Auflösung: Zeile hörbar machen */
+try{if(CU.web){await SP.player.seek(Math.max(0,Math.round((T-2.5)*1000)));for(const v of [.4,.8,1]){await SP.player.setVolume(v);await new Promise(r=>setTimeout(r,50))}}
+else await spPlay({uris:['spotify:track:'+CU.tgt.id],position_ms:Math.max(0,Math.round((T-2.5)*1000))})}catch(e){}
+gPts(p);if(!CU.next&&CU.r<CU.n)cuPrep().then(x=>{CU.next=x}).catch(()=>{});
+const last=CU.r>=CU.n;app.insertAdjacentHTML('beforeend',`<button class="go g2-go" onclick="${last?'cuEnd()':'cuRound()'}">${last?'Ergebnis':'Nächster Song →'}</button>`)}
+function cuEnd(){newQ();clearInterval(CU.clk);clearTimeout(CU.to);pz(true);try{CU.web&&SP.player.setVolume(1)}catch(e){}
+const avg=CU.r?CU.sum/CU.r:0;stOnce('cue'+QID+'|'+pts+'|'+CU.r,()=>stGame('cue',pts,false));
+gEnd({mode:'cue',title:pts>=Math.max(1,CU.r)*80?'Rhythmus im Blut! 🎤':pts>=Math.max(1,CU.r)*50?'Gutes Timing!':'Weiter üben!',sub:`Bestes Timing ${CU.best<9?CU.best.toFixed(2).replace('.',',')+' s':'–'}`,can:false,again:'cuStart()'})}
 /* ---------- Geräteauswahl (Spotify Connect) ---------- */
 const DIC={Hit:'📱',Smartphone:'📱',Speaker:'🔊',TV:'📺',Computer:'💻',Tablet:'📲',CastVideo:'📺',CastAudio:'🔊',AVR:'🔊',STB:'📺',Automobile:'🚗',GameConsole:'🎮'};
 let DEVS=[],DEVLOAD=false;
