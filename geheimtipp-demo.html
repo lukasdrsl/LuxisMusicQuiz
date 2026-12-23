@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15131f"><title>Geheimtipp · Demo</title>
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url(bricolage.woff) format("woff");font-weight:400 800;font-display:swap}
+*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}
+body{background:#15131f;color:#f4f1ea;font:16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.w{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+h1{font-size:2.3rem;line-height:1;letter-spacing:-.03em;margin-bottom:10px}
+.ld{color:#b9b4c9;margin-bottom:22px}
+.v{border-radius:22px;overflow:hidden;background:#211e2f;margin-bottom:20px}
+.v canvas{display:block;width:100%;height:250px}
+.v .b{padding:14px 16px 16px}.v h2{font-size:1.35rem;line-height:1.15;margin-bottom:4px}.v p{color:#b9b4c9;font-size:.95rem;margin-bottom:12px}
+.v .tr{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:.82rem;font-weight:700;margin-bottom:14px;color:#ded9ea}
+.v .tr span:not(:last-child)::after{content:"→";margin-left:6px;opacity:.45}
+.go{display:block;width:100%;min-height:50px;border:0;border-radius:14px;font-weight:800;font-size:1.05rem;background:var(--a,#ffd23f);color:#15131f}
+#game{position:fixed;inset:0;display:none;flex-direction:column;background:#15131f;height:100dvh}
+#game.on{display:flex}
+.top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:#2b273c;font-size:1.05rem;flex:none}
+.dots{display:flex;gap:5px;flex:1}.dots i{flex:1;height:7px;border-radius:4px;background:#3a3550;overflow:hidden}.dots i b{display:block;height:100%;background:var(--a)}
+.sc{font-weight:800;font-size:1.25rem;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.q{padding:4px 16px 10px}.q h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin-bottom:10px}
+.f{display:flex;gap:8px}.f input{flex:1;min-width:0;height:52px;border-radius:14px;border:2px solid #4a4463;background:#211e2f;padding:0 14px;font-size:1.05rem}
+.f input:focus{outline:0;border-color:var(--a)}.f input::placeholder{color:#8f89a5}
+.f button{height:52px;padding:0 18px;border:0;border-radius:14px;background:var(--a);color:#15131f;font-weight:800}
+.f button:disabled{opacity:.5}
+.tm{height:5px;border-radius:3px;background:#3a3550;margin-top:10px;overflow:hidden}.tm i{display:block;height:100%;width:100%;background:var(--a)}.tm.low i{background:#ff5a5f}
+.ms{min-height:1.5em;margin-top:7px;font-size:.92rem;color:#ffb4a8}
+#game.dn .f,#game.dn .tm,#game.dn .ms{display:none}
+.st{flex:1;position:relative;min-height:0}.st canvas{position:absolute;inset:0;width:100%;height:100%}
+.re{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#f4f1ea;color:#15131f;border-radius:20px;padding:14px 16px 16px;transform:translateY(130%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.re.up{transform:none}.re .l{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.re .t{font-size:1.3rem;font-weight:800;line-height:1.15}.re .p{font-size:1.9rem;font-weight:800;white-space:nowrap}
+.re p{font-size:.95rem;color:#4b4660;margin:4px 0 12px}
+#end{position:fixed;inset:0;overflow:auto;background:#15131f;display:none}#end.on{display:block}
+.big{font-size:4.6rem;font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--a)}
+.li{border-top:1px solid #38334c;padding:11px 0;display:flex;gap:12px;justify-content:space-between}.li small{display:block;color:#b9b4c9}.li b:last-child{white-space:nowrap;font-size:1.15rem}
+.gh{background:none;border:2px solid #4a4463;color:#f4f1ea;margin-top:10px}
+:focus-visible{outline:3px solid var(--a,#ffd23f);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.re{transition:none}}
+</style></head><body>
+<div class="w" id="home"><h1>Geheimtipp</h1>
+<p class="ld">Nenne einen Song, der zur Frage passt. Je weniger bekannt er ist, desto mehr Punkte. Das Spiel ist überall gleich, nur das Bild dazu ist anders. Alle vier kannst du richtig spielen.</p>
+<div id="L"></div></div>
+<div id="game"><div class="top"><button class="x" aria-label="Zurück zur Auswahl" onclick="quit()">✕</button><div class="dots" id="dots"></div><div class="sc" id="sc">0</div></div>
+<div class="q"><h2 id="qt"></h2><form class="f" onsubmit="send(event)"><input id="in" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Songtitel" placeholder="Songtitel"><button id="ok">Los</button></form><div class="tm" id="tm"><i></i></div><div class="ms" id="ms" role="status"></div></div>
+<div class="st" id="st"><canvas id="cv"></canvas><div class="re" id="re" aria-live="polite"></div></div></div>
+<div id="end"><div class="w" id="eb"></div></div>
+<audio id="au" playsinline></audio>
+<script>
+const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const rnd=n=>{const x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F='"Bricolage Grotesque",system-ui,sans-serif';
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')})`}
+/* ---- 1 Plattenladen: immer tiefer in den Keller ---- */
+const SLV=['#e4572e','#f3a712','#2a9d8f','#e9d8a6','#577590','#c1446b','#8ab17d','#3d5a80'];
+function dShop(c,w,h,v,t,T){const lh=Math.max(150,h*.62),tot=lh*(T.length-1),cam=v*tot-(h-lh)*.45;
+for(let k=-1;k<=T.length;k++){const y=k*lh-cam;if(y>h||y+lh<0)continue;const d=clamp(k/(T.length-1));
+c.fillStyle=mix('#d9b382','#1d1a22',Math.pow(d,.7));c.fillRect(0,y,w,lh+1);
+if(d>.6){c.strokeStyle='rgba(255,255,255,.05)';c.lineWidth=2;for(let r=0;r<5;r++)for(let q=0;q<8;q++){c.strokeRect((q-(r%2)/2)*w/7,y+r*lh/5,w/7,lh/5)}}
+if(k<0||k>=T.length)continue;
+const by=y+lh*.84,sz=lh*.42,n=Math.ceil(w/(sz*.36))+2,gap=k*.02;
+for(let q=0;q<n;q++){const s=rnd(k*50+q);if(s<gap*3)continue;c.save();c.translate(q*sz*.36-sz*.2,by);c.rotate((rnd(k*9+q*3)-.5)*(.05+d*.22));
+c.fillStyle=mix(SLV[Math.floor(s*SLV.length)],'#2a2630',d*.6);c.fillRect(0,-sz,sz,sz);c.fillStyle='rgba(0,0,0,.22)';c.fillRect(0,-sz,2,sz);
+c.fillStyle='rgba(255,255,255,.28)';s>.5?(c.beginPath(),c.arc(sz*.5,-sz*.5,sz*.2,0,7),c.fill()):c.fillRect(sz*.15,-sz*.82,sz*.55,sz*.09);c.restore()}
+c.fillStyle=mix('#7a4a24','#2c2024',d);c.fillRect(0,by-sz*.2,w,sz*.2+lh*.05);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(0,by+lh*.05,w,4);
+const fs=Math.min(20,w*.052);c.font='800 '+fs+'px '+F;const tw=c.measureText(T[k]).width;c.fillStyle=d>.75?'#e8dcc0':'#fffaf0';rr(c,16,y+lh*.1,tw+24,fs*1.75,5);c.fill();c.fillStyle='#2b2018';c.textBaseline='middle';c.textAlign='left';c.fillText(T[k],28,y+lh*.1+fs*.92)}
+if(v>.3){const a=clamp((v-.3)/.6)*.82,lx=w*.5+Math.sin(t*.7)*w*.13,ly=h*.5+Math.cos(t*.5)*h*.05,g=c.createRadialGradient(lx,ly,h*.1,lx,ly,h*.62);g.addColorStop(0,`rgba(255,214,130,${a*.12})`);g.addColorStop(1,`rgba(8,6,12,${a})`);c.fillStyle=g;c.fillRect(0,0,w,h);
+c.fillStyle='rgba(255,235,190,.5)';for(let k=0;k<26*v;k++){const x=(rnd(k)*w+t*6*(rnd(k+5)-.5))%w,y=(rnd(k+9)*h+t*7)%h;c.fillRect(x,y,1.6,1.6)}}}
+/* ---- 2 Radio: vom Hitsender ins Rauschen ---- */
+function dRadio(c,w,h,v,t,T){c.fillStyle='#3b2015';c.fillRect(0,0,w,h);c.strokeStyle='rgba(0,0,0,.16)';c.lineWidth=1.5;for(let k=0;k<h/7;k++){c.beginPath();c.moveTo(0,k*7);c.bezierCurveTo(w*.3,k*7+5*Math.sin(k),w*.7,k*7-5*Math.cos(k*1.7),w,k*7);c.stroke()}
+const m=14,ph=Math.min(h-28,290),py=14;const g=c.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'#ffcf70');g.addColorStop(1,'#ef9a35');c.fillStyle=g;rr(c,m,py,w-2*m,ph,16);c.fill();
+const x0=m+22,x1=w-m-22,ax=py+ph*.62;c.fillStyle='#4a220c';for(let k=0;k<=50;k++){const x=lerp(x0,x1,k/50),b=k%10==0;c.fillRect(x-.8,ax-(b?16:8),1.6,b?16:8)}c.fillRect(x0,ax,x1-x0,2);
+const cur=Math.min(T.length-1,Math.floor(v*T.length));c.textAlign='center';c.textBaseline='middle';c.font='700 13px '+F;[88,92,96,100,104,108].forEach((f,k)=>c.fillText(f,lerp(x0,x1,k/5),ax+16));
+c.font='800 '+Math.min(25,w*.066)+'px '+F;c.fillText(T[cur],w/2,ax+(py+ph-ax)*.68);
+c.strokeStyle='#4a220c';c.lineWidth=2.5;c.lineJoin='round';c.beginPath();const my=py+ph*.27,am=ph*.14;for(let x=x0;x<=x1;x+=3){const u=(x-x0)/(x1-x0),e=Math.sin(u*Math.PI),s=Math.sin(u*26+t*5)*.6+Math.sin(u*41-t*3)*.4,nz=rnd(x*1.3+Math.floor(t*(RM?0:18))*7)*2-1,y=my+am*e*lerp(s,nz,v);x==x0?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();
+const nx=lerp(x0,x1,v)+(v>.6&&!RM?Math.sin(t*31)*1.2*v:0);c.fillStyle='rgba(200,30,30,.18)';c.fillRect(nx-7,py+8,14,ph-16);c.fillStyle='#c81e1e';c.fillRect(nx-1.6,py+8,3.2,ph-16);
+const ky=py+ph+(h-py-ph)*.42;if(h-py-ph>110){const R=Math.min(62,(h-py-ph)*.26);for(const s of [.27,.73]){const kx=w*s,an=-2.3+v*4.6;c.fillStyle='#1c0f09';c.beginPath();c.arc(kx,ky,R,0,7);c.fill();c.fillStyle='#e8cf9d';c.beginPath();c.arc(kx,ky,R*.78,0,7);c.fill();c.strokeStyle='#1c0f09';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(kx+Math.sin(an)*R*.3,ky-Math.cos(an)*R*.3);c.lineTo(kx+Math.sin(an)*R*.64,ky-Math.cos(an)*R*.64);c.stroke();c.lineCap='butt'}}}
+/* ---- 3 Konzert: das Publikum wird immer kleiner ---- */
+function dCrowd(c,w,h,v,t,T){const hz=h*.3,g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1b1145');g.addColorStop(1,'#070512');c.fillStyle=g;c.fillRect(0,0,w,h);
+const sw=lerp(w*.86,w*.3,v),sx=(w-sw)/2,sh=hz*.72,sy=hz-sh;c.fillStyle='#0c0820';c.fillRect(sx,sy,sw,sh);c.fillStyle='#2b1d63';c.fillRect(sx,hz-5,sw,8);
+const nb=Math.round(lerp(7,1,v));for(let k=0;k<nb;k++){const bx=nb==1?w/2:sx+sw*(k+.5)/nb,tx=w/2+Math.sin(t*.8+k*1.9)*w*.42*(1-v),cl=['#ff3d81','#35d0ff','#ffd23f','#9d6bff'][k%4];const lg=c.createLinearGradient(bx,sy,tx,h);lg.addColorStop(0,cl+'88');lg.addColorStop(1,cl+'00');c.fillStyle=lg;c.beginPath();c.moveTo(bx-3,sy);c.lineTo(bx+3,sy);c.lineTo(tx+w*.13,h);c.lineTo(tx-w*.13,h);c.fill()}
+c.fillStyle='#f4f1ea';c.beginPath();c.arc(w/2,hz-sh*.42,sh*.085,0,7);c.fill();rr(c,w/2-sh*.075,hz-sh*.33,sh*.15,sh*.3,4);c.fill();
+const P=[];for(let r=0;r<15;r++){const z=Math.pow(r/14,1.5),y=lerp(hz+14,h*.985,z),s=lerp(2,9,z),n=Math.round(lerp(38,11,z));for(let q=0;q<n;q++){const id=r*60+q;P.push([(q+.5+(rnd(id)-.5)*.6)/n*w,y+(rnd(id+7)-.5)*s*1.5,s,rnd(id+3),id])}}
+const left=Math.max(1,Math.round(Math.pow(P.length,1-v))),ord=P.slice().sort((a,b)=>a[3]-b[3]);const me=[w/2,lerp(hz,h,.42),lerp(4,9,v),0,0];const show=[me].concat(ord.slice(0,left-1));
+for(const [x,y,s,,id] of show){const b=RM?0:Math.abs(Math.sin(t*3+id))*s*.5;c.fillStyle='#000';c.beginPath();c.arc(x,y-b,s*1.05,0,7);c.fill();rr(c,x-s*1.35,y-b+s*.8,s*2.7,s*2.4,s);c.fill();c.fillStyle=id%3?'#ffe9a8':'#bfe6ff';c.globalAlpha=.55+.45*Math.sin(t*2+id*1.7);c.beginPath();c.arc(x+s*1.5,y-b-s*1.3,Math.max(1.1,s*.4),0,7);c.fill();c.globalAlpha=1}
+if(v>.75){const a=(v-.75)*4,rg=c.createRadialGradient(me[0],me[1],2,me[0],me[1],w*.24);rg.addColorStop(0,`rgba(255,240,190,${.38*a})`);rg.addColorStop(1,'rgba(255,240,190,0)');c.fillStyle=rg;c.fillRect(0,0,w,h)}
+const cur=Math.min(T.length-1,Math.floor(v*T.length));c.font='800 '+Math.min(22,w*.06)+'px '+F;c.textAlign='left';c.textBaseline='top';c.fillStyle='#fff';c.fillText(T[cur],16,12)}
+/* ---- 4 Rille: die Nadel wandert nach innen ---- */
+function dVinyl(c,w,h,v,t,T){c.fillStyle='#e8573a';c.fillRect(0,0,w,h);const R=Math.min(w*.43,h*.4),cx=w*.48,cy=h*.55,ri=R*.36,a=RM?0:t*1.6;c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.arc(cx+5,cy+8,R,0,7);c.fill();
+c.fillStyle='#17131c';c.beginPath();c.arc(cx,cy,R,0,7);c.fill();const n=T.length,rn=lerp(R*.95,ri*1.04,v);
+for(let k=0;k<44;k++){const r=lerp(R*.95,ri*1.05,k/43),on=r>=rn-.5;c.strokeStyle=on?'#ffd23f':'rgba(255,255,255,.09)';c.globalAlpha=on?.35+.4*k/43:1;c.lineWidth=on?1.4:1;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke()}c.globalAlpha=1;
+for(let k=1;k<n;k++){const r=lerp(R*.95,ri*1.04,k/n);c.strokeStyle='#17131c';c.lineWidth=4;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke()}
+c.save();c.translate(cx,cy);c.rotate(a);c.fillStyle='rgba(255,255,255,.09)';for(const s of [0,Math.PI]){c.beginPath();c.moveTo(0,0);c.arc(0,0,R*.96,s,s+.34);c.fill()}
+c.fillStyle=v>.97?'#ffd23f':'#f4e6c8';c.beginPath();c.arc(0,0,ri,0,7);c.fill();c.fillStyle='#2b2018';c.textAlign='center';c.textBaseline='middle';c.font='800 '+ri*.24+'px '+F;c.fillText('Geheim-',0,-ri*.48);c.fillText('tipp',0,ri*.46);c.restore();c.fillStyle='#e8573a';c.beginPath();c.arc(cx,cy,R*.03,0,7);c.fill();
+const px=Math.min(w-22,cx+R*1.12),py=cy-R*.86,na=.32,nx=cx+Math.cos(na)*rn,ny=cy+Math.sin(na)*rn;c.strokeStyle='rgba(0,0,0,.22)';c.lineWidth=9;c.lineCap='round';c.lineJoin='round';const ex=lerp(px,nx,.86)+6,ey=lerp(py,ny,.84);c.beginPath();c.moveTo(px+3,py+6);c.lineTo(ex+3,ey+6);c.lineTo(nx+3,ny+6);c.stroke();c.strokeStyle='#f4f1ea';c.lineWidth=7;c.beginPath();c.moveTo(px,py);c.lineTo(ex,ey);c.lineTo(nx,ny);c.stroke();c.fillStyle='#f4f1ea';c.beginPath();c.arc(px,py,15,0,7);c.fill();c.fillStyle='#17131c';c.beginPath();c.arc(px,py,6,0,7);c.fill();c.beginPath();c.arc(nx,ny,6,0,7);c.fill();c.lineCap='butt';
+const cur=Math.min(n-1,Math.floor(v*n));c.font='800 '+Math.min(22,w*.06)+'px '+F;c.textAlign='left';c.textBaseline='top';c.fillStyle='#17131c';c.fillText(T[cur],16,12)}
+const TH=[
+{n:'Plattenladen',d:dShop,a:'#ffc857',cum:1,tr:['Schaufenster','Charts-Regal','Wühlkiste','Lager','Keller'],p:'Dein Tauchgang, nur im Plattenladen: Mit jedem seltenen Song steigst du tiefer, bis in den staubigen Keller mit den vergessenen Platten. Du sammelst die Tiefe über alle Fragen.'},
+{n:'Radio',d:dRadio,a:'#ffb347',tr:['Hitradio','Regionalsender','Nachtprogramm','Kurzwelle','Piratensender'],p:'Die Nadel wandert vom großen Hitsender weg. Je seltener dein Song, desto weiter draußen und desto mehr Rauschen.'},
+{n:'Konzert',d:dCrowd,a:'#ff6fa3',tr:['Stadion','Konzerthalle','Club','Kneipe','Proberaum'],p:'Wie viele kennen deinen Song? Bei einem Welthit ist das Stadion voll. Bei einem echten Geheimtipp gehen alle, und nur du stehst noch da.'},
+{n:'Die Rille',d:dVinyl,a:'#ffd23f',cum:1,tr:['Einlaufrille','Seite A','Seite B','Letzte Rille','Goldenes Label'],p:'Eine Platte ist dein Spielfeld. Mit jedem Punkt wandert die Nadel nach innen und färbt die Rillen golden. Ziel ist das Label in der Mitte.'}];
+$('L').innerHTML=TH.map((x,k)=>`<section class="v" style="--a:${x.a}"><canvas id="p${k}" aria-hidden="true"></canvas><div class="b"><h2>${k+1}. ${x.n}</h2><p>${x.p}</p><div class="tr">${x.tr.map(z=>`<span>${z}</span>`).join('')}</div><button class="go" onclick="play(${k})">Ausprobieren</button></div></section>`).join('');
+function paint(el,th,v,t){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const D=Math.min(2,devicePixelRatio||1);if(el.width!=Math.round(w*D)||el.height!=Math.round(h*D)){el.width=Math.round(w*D);el.height=Math.round(h*D)}const c=el.getContext('2d');c.setTransform(D,0,0,D,0,0);th.d(c,w,h,v,t,th.tr)}
+let G=null,shown=0;const vis=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)));TH.forEach((x,k)=>io.observe($('p'+k)));
+let lastF=0;function loop(ms){requestAnimationFrame(loop);if(ms-lastF<30)return;const dt=Math.min(.1,(ms-lastF)/1000);lastF=ms;const t=ms/1000;
+if(G&&$('game').classList.contains('on')){shown=RM?G.v:shown+(G.v-shown)*(1-Math.exp(-dt*2.4));if(Math.abs(G.v-shown)<.002)shown=G.v;paint($('cv'),TH[G.k],shown,t)}
+else if(!$('end').classList.contains('on'))TH.forEach((x,k)=>{const el=$('p'+k);if(vis.has(el))paint(el,x,RM?.5:.5-.5*Math.cos(t*.45+k*.6),t)})}
+requestAnimationFrame(loop);
+/* ---- Deezer ---- */
+let JP=0;function dz(path){return new Promise((ok,no)=>{const cb='__g'+(++JP),s=document.createElement('script');const c=()=>{clearTimeout(to);delete window[cb];s.remove()};const to=setTimeout(()=>{c();no(Error('t'))},8000);window[cb]=d=>{c();d&&d.error?no(Error('api')):ok(d)};s.onerror=()=>{c();no(Error('n'))};s.src='https://api.deezer.com/'+path+(path.includes('?')?'&':'?')+'output=jsonp&callback='+cb;document.body.appendChild(s)})}
+const nz=s=>String(s||'').toLowerCase().replace(/ß/g,'ss').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/['’`´]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+/* „(Live)“, „- Remastered“ usw. zählen als derselbe Song */
+const base=t=>{const a=String(t).replace(/\s*[\(\[].*?[\)\]]/g,'').replace(/\s+-\s+.*(remaster|version|live|mix|edit|mono|stereo|demo|acoustic|instrumental).*$/i,'').trim();return nz(a)||nz(t)};
+function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=q}return p[b.length]}
+function sim(u,t){if(!u||!t)return 0;if(u==t)return 1;const s=1-lev(u,t)/Math.max(u.length,t.length);if(u.length>=5&&(' '+t+' ').includes(' '+u+' '))return Math.max(s,.62+.3*u.length/t.length);return s}
+function hit(txt,arr){const u=base(txt);let b=null,bs=0;for(const x of arr){const full=nz(x.title),s=Math.max(sim(u,base(x.title)),sim(nz(txt),full));if(s>bs+.0001){bs=s;b=x}}return bs>=.76?b:null}
+const ART=['ABBA','Queen','Michael Jackson','Madonna','Nena','Die Ärzte','Die Toten Hosen','Herbert Grönemeyer','Udo Jürgens','Helene Fischer','Robbie Williams','Coldplay','Rihanna','P!nk','Ed Sheeran','Falco','Peter Fox','Sarah Connor','Adele','Elton John'];
+const WD=[
+['einer Farbe','rot|rote|roter|rotes|blau|blaue|blauer|blaues|gruen|gruene|gelb|gelbe|schwarz|schwarze|schwarzer|weiss|weisse|weisser|gold|golden|goldener|silber|lila|rosa|grau|bunt|red|blue|green|yellow|black|white|gold|golden|silver|purple|violet|pink|orange|grey|gray|brown'],
+['einer Zahl','null|eins|ein|eine|zwei|drei|vier|fuenf|sechs|sieben|acht|neun|zehn|elf|zwoelf|hundert|tausend|million|millionen|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|hundred|thousand|million|\\d+'],
+['Sonne, Regen oder anderem Wetter','sonne|sonnen\\w*|regen\\w*|schnee\\w*|sturm|gewitter|wind|wolke|wolken|nebel|blitz|donner|hagel|monsun|eis|sun|sunny|sunshine|rain|rainy|raining|snow|storm|stormy|wind|windy|cloud|clouds|cloudy|fog|foggy|thunder|lightning|weather|wetter'],
+['einem Tier','hund|hunde|katze|katzen|pferd|vogel|voegel|loewe|tiger|baer|wolf|fisch|schmetterling\\w*|biene|elefant|maus|affe|hai|kuh|hahn|dog|dogs|cat|cats|horse|horses|bird|birds|lion|tiger|bear|wolf|wolves|fish|butterfly|butterflies|bee|elephant|mouse|monkey|shark|cow|chicken|crocodile|snake|dove|doves|eagle|fox|rabbit|bug|spider'],
+['einem Körperteil','herz|herzen|herzschlag|auge|augen|hand|haende|kopf|fuss|fuesse|mund|lippen|haar|haare|arm|arme|bauch|gesicht|haut|ruecken|bein|beine|zunge|heart|hearts|eye|eyes|hand|hands|head|foot|feet|mouth|lips|hair|arm|arms|belly|face|skin|back|leg|legs|hips|bones|shoulder|finger|fingers|knee|knees'],
+['Nacht oder night','nacht|naechte|mitternacht|nachts|night|nights|midnight|tonight']];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+async function topOf(name){const r=await dz('search/artist?limit=5&q='+encodeURIComponent(name));const a=(r.data||[]).find(x=>nz(x.name)==nz(name))||(r.data||[])[0];if(!a)throw Error('a');const d=await dz('artist/'+a.id+'/top?limit=100');const seen=new Set(),l=[];for(const x of (d.data||[])){const b=base(x.title);if(seen.has(b))continue;seen.add(b);l.push(x)}if(l.length<5)throw Error('l');return {id:a.id,l}}
+/* Punkte: Platz in der Beliebtheitsliste, vorne wenig, hinten viel */
+const ptPos=k=>Math.min(100,Math.round(100*Math.log(1+k)/Math.log(51)));
+/* Titel-Fragen: Deezer-Beliebtheit 0 bis ca. 1 Mio. */
+const ptRank=r=>Math.round(100*clamp((900000-r)/700000));
+function play(k){const as=sh(ART),ws=sh(WD);G={k,i:-1,v:0,sum:0,log:[],qs:[{a:as[0]},{w:ws[0]},{a:as[1]},{w:ws[1]},{a:as[2]}]};shown=0;G.qs.forEach(x=>{if(x.a){x.pr=topOf(x.a);x.pr.catch(()=>{})}});document.body.style.overflow='hidden';$('end').classList.remove('on');$('game').classList.add('on');$('game').style.setProperty('--a',TH[k].a);$('end').style.setProperty('--a',TH[k].a);$('au').play().catch(()=>{});next()}
+function quit(){clearInterval(G&&G.iv);$('au').pause();G=null;$('game').classList.remove('on');$('end').classList.remove('on');document.body.style.overflow=''}
+const DUR=30,x0bg=['#15131f','#3b2015','#070512','#e8573a'];
+function next(){const g=G;g.i++;$('au').pause();$('re').classList.remove('up');$('game').classList.remove('dn');$('cv').style.height='';if(g.i>=g.qs.length)return fin();const x=g.qs[g.i];if(!TH[g.k].cum)g.v=0;
+$('dots').innerHTML=g.qs.map((_,j)=>`<i><b style="width:${j<g.i?100:0}%"></b></i>`).join('');$('sc').textContent=g.sum;
+$('qt').textContent=x.a?`Nenne einen Song von ${x.a}`:`Nenne einen Song mit ${x.w[0]} im Titel`;$('in').value='';$('in').disabled=$('ok').disabled=false;$('in').placeholder=x.a?'Songtitel':'Titel, gern mit Interpret';$('ms').textContent='';$('in').focus();
+g.left=DUR;g.busy=false;g.done=false;clearInterval(g.iv);let l=performance.now();g.iv=setInterval(()=>{const n=performance.now();if(!g.busy)g.left-=(n-l)/1000;l=n;const f=$('tm');f.firstElementChild.style.width=clamp(g.left/DUR)*100+'%';f.classList.toggle('low',g.left<8);if(g.left<=0&&!g.busy)res(null)},100)}
+async function send(e){e.preventDefault();const g=G,x=g&&g.qs[g.i],s=$('in').value.trim();if(!g||g.busy||g.done||s.length<2)return;g.busy=true;$('ok').disabled=true;$('ms').textContent='Suche den Song …';let r=null,er='';
+try{r=x.a?await ckA(x,s):await ckW(x,s);if(typeof r=='string'){er=r;r=null}}catch(_){er='Deezer antwortet gerade nicht. Versuch es nochmal.'}
+if(G!==g)return;g.busy=false;if(r){$('ms').textContent='';return res(r)}$('ok').disabled=false;$('ms').textContent=er;$('in').select()}
+async function ckA(x,s){let T;try{T=await x.pr}catch(_){x.pr=topOf(x.a);T=await x.pr}const pop=T.l[0].title;let h=hit(s,T.l);if(h){const k=T.l.indexOf(h);return {t:h,p:ptPos(k),w:`Platz ${k+1} der beliebtesten Songs von ${x.a}.`,pop}}
+const d=await dz('search?limit=40&q='+encodeURIComponent(`artist:"${x.a}" track:"${s}"`));h=hit(s,(d.data||[]).filter(y=>y.artist&&y.artist.id==T.id));if(!h)return `Den finde ich nicht bei ${x.a}. Tippfehler?`;const kk=T.l.findIndex(y=>base(y.title)==base(h.title));if(kk>=0)return {t:T.l[kk],p:ptPos(kk),w:`Platz ${kk+1} der beliebtesten Songs von ${x.a}.`,pop};return {t:h,p:100,w:`Steht nicht mal in den Top 100 von ${x.a}!`,pop}}
+async function ckW(x,s){const re=new RegExp('(^| )('+x.w[1]+')( |$)');const [ti,ar]=s.split(/\s+(?:-|–|von)\s+/);
+if(!re.test(nz(s)))return `Da steckt nichts mit ${x.w[0]} drin.`;
+let l=[];for(const [a,b] of ar?[[ti,ar],[ar,ti]]:[[s,'']]){const d=await dz('search?limit=40&q='+encodeURIComponent(b?`artist:"${b}" track:"${a}"`:`track:"${a}"`));l=(d.data||[]).filter(y=>re.test(base(y.title))&&(!b||sim(nz(b),nz(y.artist.name))>.7));const h=hit(a,l);if(h){/* bekannteste Fassung zählt */const same=l.filter(y=>base(y.title)==base(h.title)).sort((p,q)=>(q.rank||0)-(p.rank||0))[0];return {t:same,p:ptRank(same.rank||0),w:'Gewertet nach der Beliebtheit bei Deezer.'}}}
+return 'Den finde ich nicht. Schreib den Interpreten dazu, z. B. „Titel - Interpret“.'}
+function res(r){const g=G;g.done=true;clearInterval(g.iv);$('in').blur();$('in').disabled=$('ok').disabled=true;const p=r?r.p:0,n=TH[g.k].tr.length;g.sum+=p;g.v=TH[g.k].cum?g.sum/(g.qs.length*100):p/100;
+g.log.push({q:$('qt').textContent,p,t:r?`${r.t.title} – ${r.t.artist.name}`:'keine Antwort'});$('dots').children[g.i].firstElementChild.style.width='100%';$('sc').textContent=g.sum;
+if(r&&r.t.preview){$('au').src=r.t.preview;$('au').play().catch(()=>{})}
+$('re').innerHTML=`<div class="l"><div class="t">${r?esc(r.t.title):'Zeit abgelaufen'}</div><div class="p">+${p}</div></div><p>${r?esc(r.t.artist.name)+'. '+esc(r.w)+(r.pop&&base(r.pop)!=base(r.t.title)?` Am bekanntesten ist „${esc(r.pop)}“.`:''):'Diesmal keine Punkte.'}</p><button class="go" onclick="next()">${g.i+1<g.qs.length?'Nächste Frage':'Ergebnis'}</button>`;
+$('game').classList.add('dn');$('cv').style.height=`calc(100% - ${$('re').offsetHeight+22}px)`;$('st').style.background=x0bg[g.k];setTimeout(()=>{if(G===g&&g.done)$('re').classList.add('up')},RM?0:1300)}
+function fin(){const g=G,x=TH[g.k],best=g.log.slice().sort((a,b)=>b.p-a.p)[0];$('game').classList.remove('on');$('eb').innerHTML=`<p class="ld" style="margin:0">Du bist gelandet bei</p><h1 style="margin-bottom:14px">${x.tr[Math.min(x.tr.length-1,Math.floor(g.sum/(g.qs.length*100)*x.tr.length))]}</h1><div class="big">${g.sum}</div><p class="ld">von ${g.qs.length*100} Punkten${best.p?`. Dein bester Geheimtipp: ${esc(best.t)}`:''}</p>${g.log.map(l=>`<div class="li"><div><b>${esc(l.t)}</b><small>${esc(l.q)}</small></div><b>${l.p}</b></div>`).join('')}<button class="go" style="margin-top:20px" onclick="play(${g.k})">Nochmal</button><button class="go gh" onclick="quit()">Andere Gestaltung ansehen</button>`;$('end').classList.add('on');$('end').scrollTop=0}
+</script></body></html>
