@@ -1013,7 +1013,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.36';
+const APPV='4.37';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -2335,7 +2335,7 @@ function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=
 function sim(u,t){if(!u||!t)return 0;if(u==t)return 1;const s=1-lev(u,t)/Math.max(u.length,t.length);if(u.length>=5&&(' '+t+' ').includes(' '+u+' '))return Math.max(s,.62+.3*u.length/t.length);return s}
 function score(txt,x){const u=base(txt),n=nz(txt),t=base(x.title),a=nz(x.artist&&x.artist.name),w=(p,q)=>1-lev(p,q)/Math.max(p.length,q.length);return Math.max(sim(u,t),sim(n,nz(x.title)),a?w(n,t+' '+a):0,a?w(n,a+' '+t):0)}
 function hit(txt,arr){let b=null,bs=0;for(const x of arr){const s=score(txt,x);if(s>bs+.0001){bs=s;b=x}}return bs>=.75?b:null}
-const ART=["ABBA", "Queen", "Michael Jackson", "Madonna", "Nena", "Die Ärzte", "Die Toten Hosen", "Herbert Grönemeyer", "Udo Jürgens", "Helene Fischer", "Robbie Williams", "Coldplay", "Rihanna", "P!nk", "Ed Sheeran", "Falco", "Peter Fox", "Sarah Connor", "Adele", "Elton John", "The Beatles", "The Rolling Stones", "Bee Gees", "Phil Collins", "Whitney Houston", "Tina Turner", "Depeche Mode", "a-ha", "Bon Jovi", "AC/DC", "Backstreet Boys", "Britney Spears", "Shakira", "Bruno Mars", "Lady Gaga", "Katy Perry", "Taylor Swift", "Maroon 5", "Xavier Naidoo", "Silbermond", "Mark Forster", "Andreas Bourani", "Peter Maffay", "Udo Lindenberg", "Marius Müller-Westernhagen", "Andrea Berg", "Wolfgang Petry", "Scooter", "Eminem", "Linkin Park"];
+const ART=["ABBA", "Queen", "Michael Jackson", "Madonna", "Nena", "Die Ärzte", "Die Toten Hosen", "Herbert Grönemeyer", "Udo Jürgens", "Helene Fischer", "Robbie Williams", "Coldplay", "Rihanna", "P!nk", "Ed Sheeran", "Falco", "Peter Fox", "Sarah Connor", "Adele", "Elton John", "The Beatles", "The Rolling Stones", "Bee Gees", "Phil Collins", "Whitney Houston", "Tina Turner", "Depeche Mode", "a-ha", "Bon Jovi", "AC/DC", "Backstreet Boys", "Britney Spears", "Shakira", "Bruno Mars", "Lady Gaga", "Katy Perry", "Taylor Swift", "Maroon 5", "Xavier Naidoo", "Silbermond", "Mark Forster", "Andreas Bourani", "Peter Maffay", "Udo Lindenberg", "Marius Müller-Westernhagen", "Andrea Berg", "Wolfgang Petry", "Scooter", "Eminem", "Linkin Park", "Die Fantastischen Vier", "Fettes Brot", "Seeed", "Sido", "Cro", "Clueso", "Revolverheld", "Sportfreunde Stiller", "Wir sind Helden", "Rosenstolz", "Tokio Hotel", "Rammstein", "Nina Hagen", "Münchener Freiheit", "PUR", "Matthias Reim", "Roland Kaiser", "Howard Carpendale", "Jürgen Drews", "Vanessa Mai", "Beatrice Egli", "DJ Ötzi", "Peter Alexander", "Roy Black", "Reinhard Mey", "Rainhard Fendrich", "Andreas Gabalier", "Max Giesinger", "Tim Bendzko", "Johannes Oerding", "Wincent Weiss", "Nico Santos", "Alphaville", "Modern Talking", "Boney M.", "Scorpions", "David Bowie", "George Michael", "Stevie Wonder", "Elvis Presley", "Bob Marley", "U2", "R.E.M.", "The Police", "Sting", "Genesis", "Pink Floyd", "Led Zeppelin", "Fleetwood Mac", "Dire Straits", "Eagles", "Toto", "Guns N' Roses", "Metallica", "Nirvana", "Green Day", "Red Hot Chili Peppers", "Foo Fighters", "Oasis", "Muse", "Radiohead", "The Cure", "Duran Duran", "Pet Shop Boys", "Eurythmics", "Culture Club", "Roxette", "Ace of Base", "Bryan Adams", "Rod Stewart", "Céline Dion", "Mariah Carey", "Janet Jackson", "Kylie Minogue", "Take That", "Spice Girls", "*NSYNC", "Destiny's Child", "Beyoncé", "Alicia Keys", "Christina Aguilera", "Jennifer Lopez", "Black Eyed Peas", "OutKast", "50 Cent", "Drake", "Kanye West", "JAY-Z", "Snoop Dogg", "The Weeknd", "Post Malone", "Billie Eilish", "Dua Lipa", "Harry Styles", "One Direction", "Justin Bieber", "Justin Timberlake", "Sam Smith", "Lewis Capaldi", "Shawn Mendes", "Ariana Grande", "Miley Cyrus", "Selena Gomez", "Imagine Dragons", "OneRepublic", "The Killers", "Snow Patrol", "Keane", "James Blunt", "Amy Winehouse", "Norah Jones", "Avril Lavigne", "Kelly Clarkson", "Nickelback", "Evanescence", "David Guetta", "Calvin Harris", "Avicii", "Daft Punk", "Kygo", "Robin Schulz", "Felix Jaehn", "The Chainsmokers", "Moby", "Fatboy Slim", "The Prodigy", "Shania Twain", "Dolly Parton", "Johnny Cash", "Kenny Rogers", "John Denver", "Simon & Garfunkel", "Creedence Clearwater Revival", "The Beach Boys", "The Doors", "Santana", "Enrique Iglesias", "Ricky Martin", "Eros Ramazzotti", "Zucchero", "Laura Pausini", "Gipsy Kings", "Hozier", "Olivia Rodrigo", "Sabrina Carpenter", "Lana Del Rey"];
 const WD=[
 ['einer Farbe','rot|rote|roter|rotes|blau|blaue|blauer|blaues|gruen|gruene|gelb|gelbe|schwarz|schwarze|schwarzer|weiss|weisse|weisser|gold|golden|goldener|silber|lila|rosa|grau|bunt|red|blue|green|yellow|black|white|gold|golden|silver|purple|violet|pink|orange|grey|gray|brown'],
 ['einer Zahl','null|eins|ein|eine|zwei|drei|vier|fuenf|sechs|sieben|acht|neun|zehn|elf|zwoelf|hundert|tausend|million|millionen|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|hundred|thousand|million|\\d+'],
@@ -2345,7 +2345,62 @@ const WD=[
 ['Nacht oder night','nacht|naechte|mitternacht|nachts|night|nights|midnight|tonight'],
 ['Liebe oder love','liebe|lieben|liebst|liebt|lieb|verliebt|geliebt|love|loves|loved|lover|lovers|loving|amor|amore'],
 ['einem Wochentag oder Monat','montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|januar|februar|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|june|july|october|december'],
-['einer Stadt oder einem Land','berlin|hamburg|muenchen|koeln|wien|paris|rom|roma|venedig|london|new york|amsterdam|barcelona|moskau|havanna|hawaii|texas|kalifornien|california|deutschland|germany|italien|italy|italia|spanien|spain|mexico|mexiko|griechenland|griechischer|england|china|japan|tokyo|india|indien|africa|afrika|america|amerika|usa|ussr|brazil|brasil|jamaica|kingston|chicago|vegas|hollywood|houston|memphis|georgia|alabama|tennessee|philadelphia|boston|detroit|miami|rio|babylon|bochum|sydney']];
+['einer Stadt oder einem Land','berlin|hamburg|muenchen|koeln|wien|paris|rom|roma|venedig|london|new york|amsterdam|barcelona|moskau|havanna|hawaii|texas|kalifornien|california|deutschland|germany|italien|italy|italia|spanien|spain|mexico|mexiko|griechenland|griechischer|england|china|japan|tokyo|india|indien|africa|afrika|america|amerika|usa|ussr|brazil|brasil|jamaica|kingston|chicago|vegas|hollywood|houston|memphis|georgia|alabama|tennessee|philadelphia|boston|detroit|miami|rio|babylon|bochum|sydney'],
+["Geld", "geld|gold|reich|reicher|euro|dollar|dollars|cent|cents|million|millionen|millionaer|millionaire|billionaire|money|cash|rich|price|bills|coin|coins|penny|fortune|kohle|bank|schulden|kapital"],
+["einem Getränk", "wein|bier|kaffee|tee|milch|wasser|rum|whisky|whiskey|wodka|vodka|tequila|sekt|champagner|schnaps|cocktail|limonade|saft|feuerwasser|wine|beer|coffee|tea|milk|water|champagne|gin|juice|lemonade|cola|coke|martini|margarita|margaritaville|sangria"],
+["etwas zu essen", "brot|zucker|honig|salz|kuchen|torte|eis|kirsche|kirschen|apfel|banane|bananen|erdbeere|erdbeeren|zitrone|wurst|currywurst|pizza|pommes|schokolade|suess\\w*|sugar|honey|candy|cherry|cherries|apple|banana|strawberry|strawberries|watermelon|lemon|lemons|peach|peaches|bread|butter|cake|pie|chocolate|salt|pepper|toast|jam|cream|sandwich|blueberry|orange|oranges|spaghetti"],
+["einem Fahrzeug", "auto|autos|zug|zuege|bus|taxi|schiff|schiffe|boot|flugzeug|flieger|fahrrad|motorrad|u boot|mofa|traktor|cabrio|ferrari|porsche|mercedes|car|cars|train|trains|ship|ships|boat|plane|jet|airplane|airplanes|bike|bicycle|truck|cadillac|submarine|rocket|rakete|raumschiff|spaceship|ballon|luftballons?|chevrolet|corvette"],
+["Sonne, Mond oder Sternen", "sonne\\w*|mond\\w*|stern\\w*|sternen\\w*|sun|sunny|sunshine|sunrise|sunset|moon|moonlight|moonshine|star|stars|starlight|starman|starboy|sunday|superstar|sonnenschein|luna|sol|estrella|himmel|universum|galaxy|planet"],
+["Wasser oder Meer", "wasser|meer|am see|bodensee|ozean|fluss|welle|wellen|strand|insel|regen|ufer|tief|water|waterfall|waterfalls|sea|ocean|oceans|river|rivers|wave|waves|beach|island|islands|lake|bay|swim|swimming|shore|tide|rain"],
+["Feuer oder fire", "feuer\\w*|brennt|brennen|flamme|flammen|brand|gluehen|glut|heiss|fire|firework|burn|burning|burns|flame|flames|hot|heat|inferno|ashes|smoke|light my fire"],
+["einer Jahreszeit", "fruehling|fruehlings\\w*|sommer|sommer\\w*|herbst|winter|winter\\w*|spring|summer|summertime|autumn|fall|weihnacht\\w*"],
+["einer Tageszeit", "morgen|morgens|mittag|mittags|abend|abends|nacht|nachts|mitternacht|morgenrot|daemmerung|morning|noon|afternoon|evening|night|nights|midnight|tonight|dawn|daylight|sunrise|sunset|twilight"],
+["einem Familienmitglied", "mama|mami|mutter|papa|papi|vater|bruder|brueder|schwester|sohn|tochter|oma|opa|kind(?! of)|kinder|tante|onkel|familie|mother|mamma|mom|father|daddy|papas?|dad|brother|brothers|sister|sisters|son|daughter|grandma|grandpa|child|children|family|uncle"],
+["König, Königin oder king, queen", "koenig|koenige|koenigin|koenigs\\w*|prinz|prinzessin|prinzesschen|kaiser|krone|king|kings|queen|queens|prince|princess|crown|royal|royals|emperor|kingdom"],
+["Tanzen oder dance", "tanz|tanze|tanzen|tanzt|tanz\\w*|getanzt|dance|dances|dancing|dancer|dancefloor|disco|walzer|tango|samba|cha cha|twist|boogie|shake|baila\\w*|bailando|danza"],
+["Musik, Lied oder song", "musik|lied|lieder|melodie|ton|toene|klang|rhythmus|radio|gitarre|klavier|music|song|songs|sing|singing|melody|sound|sounds|rhythm|beat|radio|guitar|piano|drum|drums|rock|jazz|blues|dj|musica|symphony|ballad|singen|singt"],
+["Träumen oder dream", "traum|traeume|traeumen|traeumer|traeumt|getraeumt|traum\\w*|dream|dreams|dreaming|dreamer|dreamed|dreamland"],
+["Baby", "baby|babys|babies"],
+["Mädchen, Frau oder girl", "maedchen|frau|frauen|lady|ladies|girl|girls|woman|women|maedels|weib|weiber|girlfriend|chica|senorita|mademoiselle|madame"],
+["Mann, Junge oder boy", "mann|maenner|junge|jungs|jungen|kerl|boy|boys|man|men|guy|guys|boyfriend|gentleman|hombre|macho"],
+["Welt oder world", "welt|welten|erde|weltweit|world|earth|worldwide|mundo|planet"],
+["Leben oder life", "leben|lebt|lebe|lebst|lebendig|leb|life|live|living|alive|lives|vida|viva|vie"],
+["Tod, Teufel oder Engel", "tod|tot|sterben|stirbt|teufel|hoelle|engel|himmel|geist|geister|death|dead|to die|let die|die for|die young|never die|dying|killer|kill|killing|devil|hell|heaven|angel|angels|ghost|ghosts|demon|demons|zombie|diablo"],
+["Weinen, Tränen oder cry", "weinen|weine|weint|weinst|traene|traenen|traurig|cry|cries|crying|cried|tear|tears|sad|sadness"],
+["Zuhause, Haus oder home", "zuhause|haus|haeuser|heim|heimat|heimweh|heimwaerts|wohnung|tuer|dach|zimmer|fenster|home|house|houses|room|door|doors|roof|window|hotel|mansion|casa"],
+["Straße, Weg oder road", "strasse|strassen|weg|wege|allee|autobahn|bruecke|road|roads|street|streets|way|highway|avenue|boulevard|lane|bridge|path|route"],
+["einem Kleidungsstück", "schuh|schuhe|kleid|hut|hose|jacke|bikini|hemd|mantel|stiefel|socken|lederhose|handschuh|brille|sonnenbrille|shoe|shoes|dress|hat on|my hat|your hat|jeans|jacket|shirt|coat|boots|sunglasses|sneakers|pants|gloves|suede shoes|heels|kleidchen"],
+["einem Beruf", "polizist|kommissar|lehrer|doktor|arzt|pilot|kapitaen|cowboy|matrose|seemann|major|soldat|clown|koch|detektiv|taxifahrer|bauer|baecker|astronaut|kosmonaut|doctor|teacher|police|policeman|sheriff|captain|sailor|soldier|soldiers|pilot|driver|dancer|postman|detective|model|models|dj|engineer|singer|cook|rapper|roboter"],
+["Telefon oder Anrufen", "telefon|anruf|anrufen|ruf|rufnummer|telephone|phone|call|calling|calls|called|hotline|nummer|number|payphone|cellphone"],
+["Party oder Feiern", "party|partys|feier|feiern|feiert|gefeiert|celebrate|celebration|carnival|karneval|fiesta|birthday|geburtstag|silvester|festival|club"],
+["nein, nicht, no oder never", "nein|nicht|nie|niemals|kein|keine|keinen|nichts|niemand|ohne|no|not|never|dont|cant|wont|aint|nothing|nobody|without|isnt|doesnt|didnt|nada"],
+["einem Fragewort", "wer|wie|was|wo|wann|warum|wieso|weshalb|wohin|woher|wen|wem|welche|welcher|who|how|what|where|when|why|which|whats|whos|que|donde"],
+["einem Gefühl", "glueck|gluecklich|angst|wut|traurig|froh|einsam|einsamkeit|sehnsucht|liebe|hass|stolz|eifersucht|happy|happiness|sad|lonely|angry|fear|scared|afraid|proud|jealous|hate|love|joy|pain|crazy|blue|verliebt|verrueckt|schmerz"],
+["rennen, gehen oder run", "rennen|renn|lauf|laufe|laufen|geh|gehe|gehen|geht|gegangen|run|running|runaway|runner|walk|walking|walked|go|going|gone|marathon|schritt|schritte|step|steps"],
+["einer Pflanze oder Blume", "rose|rosen|blume|blumen|tulpe|tulpen|baum|baeume|wald|gras|lilie|kaktus|gaensebluemchen|flower|flowers|roses|tree|trees|forest|grass|garden|garten|lily|daisy|poppy|palmen|jasmine|orchidee|edelweiss|enzian"],
+["Zeit, Uhr oder time", "zeit|zeiten|uhr|stunde|stunden|minute|minuten|sekunde|sekunden|jahr|jahre|tag|tage|time|times|clock|hour|hours|minutes|second|seconds|year|years|day|days|tiempo|ewig|ewigkeit|forever|eternity"],
+["Weihnachten oder christmas", "weihnacht|weihnachten|weihnachts\\w*|christkind|santa|christmas|xmas|noel|jingle|bethlehem|rentier|rudolph|snowman|navidad|nikolaus|tannenbaum|krippe|bescherung|adventskranz"],
+["dem Buchstaben A am Anfang","",{q:"Nenne einen Song, dessen Titel mit A beginnt",re:/^a/,n:"beginnt nicht mit A"}],
+["dem Buchstaben B am Anfang","",{q:"Nenne einen Song, dessen Titel mit B beginnt",re:/^b/,n:"beginnt nicht mit B"}],
+["dem Buchstaben D am Anfang","",{q:"Nenne einen Song, dessen Titel mit D beginnt",re:/^d/,n:"beginnt nicht mit D"}],
+["dem Buchstaben E am Anfang","",{q:"Nenne einen Song, dessen Titel mit E beginnt",re:/^e/,n:"beginnt nicht mit E"}],
+["dem Buchstaben F am Anfang","",{q:"Nenne einen Song, dessen Titel mit F beginnt",re:/^f/,n:"beginnt nicht mit F"}],
+["dem Buchstaben G am Anfang","",{q:"Nenne einen Song, dessen Titel mit G beginnt",re:/^g/,n:"beginnt nicht mit G"}],
+["dem Buchstaben H am Anfang","",{q:"Nenne einen Song, dessen Titel mit H beginnt",re:/^h/,n:"beginnt nicht mit H"}],
+["dem Buchstaben I am Anfang","",{q:"Nenne einen Song, dessen Titel mit I beginnt",re:/^i/,n:"beginnt nicht mit I"}],
+["dem Buchstaben K am Anfang","",{q:"Nenne einen Song, dessen Titel mit K beginnt",re:/^k/,n:"beginnt nicht mit K"}],
+["dem Buchstaben L am Anfang","",{q:"Nenne einen Song, dessen Titel mit L beginnt",re:/^l/,n:"beginnt nicht mit L"}],
+["dem Buchstaben M am Anfang","",{q:"Nenne einen Song, dessen Titel mit M beginnt",re:/^m/,n:"beginnt nicht mit M"}],
+["dem Buchstaben N am Anfang","",{q:"Nenne einen Song, dessen Titel mit N beginnt",re:/^n/,n:"beginnt nicht mit N"}],
+["dem Buchstaben P am Anfang","",{q:"Nenne einen Song, dessen Titel mit P beginnt",re:/^p/,n:"beginnt nicht mit P"}],
+["dem Buchstaben R am Anfang","",{q:"Nenne einen Song, dessen Titel mit R beginnt",re:/^r/,n:"beginnt nicht mit R"}],
+["dem Buchstaben S am Anfang","",{q:"Nenne einen Song, dessen Titel mit S beginnt",re:/^s/,n:"beginnt nicht mit S"}],
+["dem Buchstaben T am Anfang","",{q:"Nenne einen Song, dessen Titel mit T beginnt",re:/^t/,n:"beginnt nicht mit T"}],
+["dem Buchstaben W am Anfang","",{q:"Nenne einen Song, dessen Titel mit W beginnt",re:/^w/,n:"beginnt nicht mit W"}],
+["einem Wort","",{q:"Nenne einen Song, dessen Titel nur aus einem Wort besteht",re:/^\S+$/,n:"hat mehr als ein Wort"}],
+["fünf Wörtern","",{q:"Nenne einen Song, dessen Titel mindestens fünf Wörter hat",re:/^(\S+ ){4,}\S+$/,n:"hat weniger als fünf Wörter"}],
+["zwei gleichen Wörtern","",{q:"Nenne einen Song, in dessen Titel ein Wort doppelt vorkommt",re:/(^| )(\S+)( .*)? \2( |$)/,n:"hat kein doppeltes Wort"}]];
+const NX=/(^| )(?:(?:hat|kann|muss|wenn|wie|was|ist|wird) man|price tag|(?:i|it|she|he|there|love|that|this) was)(?= |$)/g,wre=w=>{if(w[2])return w[2].re;const r=new RegExp('(^| )('+w[1]+')( |$)');return {test:t=>r.test(t.replace(NX,'$1'))}},wq=w=>w[2]?w[2].q:`Nenne einen Song mit ${w[0]} im Titel`,wn=w=>w[2]?w[2].n:`hat nichts mit ${w[0]} im Titel`;
 async function topOf(name){const r=await dz('search/artist?limit=10&q='+encodeURIComponent(name));const a=(r.data||[]).filter(x=>nz(x.name)==nz(name)).sort((p,q)=>(q.nb_fan||0)-(p.nb_fan||0))[0]||(r.data||[])[0];if(!a)throw Error('a');const d=await dz('artist/'+a.id+'/top?limit=100');const seen=new Set(),l=[];for(const x of (d.data||[])){const b=base(x.title);if(seen.has(b))continue;seen.add(b);l.push(x)}if(l.length<5)throw Error('l');return {id:a.id,l}}
 /* Punkte: Platz in der Beliebtheitsliste, vorne wenig, hinten viel */
 const ptPos=k=>Math.min(100,Math.round(100*Math.log(1+k)/Math.log(51)));
@@ -2360,31 +2415,31 @@ const cl=s=>s.replace(/[’‘`´]/g,"'").replace(/["„“”]/g,'');
 async function ckA(x,s){s=cl(s);let T;try{T=await x.pr}catch(_){x.pr=topOf(x.a);T=await x.pr}const pop=T.l[0].title,pl=k=>({t:T.l[k],p:ptPos(k),w:`Platz ${k+1} der beliebtesten Songs von ${x.a}.`,pop});let h=hit(s,T.l);if(h)return pl(T.l.indexOf(h));
 const f=await find(s,x.a,`artist:"${x.a}" track:"${s}"`,y=>y.artist.id==T.id);if(!f)return `Den finde ich nicht bei ${x.a}. Tippfehler?`;
 const k=T.l.findIndex(y=>base(y.title)==base(f.h.title)),r=k>=0?pl(k):{t:f.h,p:100,w:`Steht nicht mal in den Top 100 von ${x.a}!`,pop};r.ask=!f.ex;return r}
-async function ckW(x,s){s=cl(s);const re=new RegExp('(^| )('+x.w[1]+')( |$)'),[ti,ar]=s.split(/\s+(?:-|–|von)\s+/);let f=null;
+async function ckW(x,s){s=cl(s);const re=wre(x.w),[ti,ar]=s.split(/\s+(?:-|–|von)\s+/);let f=null;
 for(const [a,b] of ar?[[ti,ar],[ar,ti]]:[[s,'']]){f=await find(a,b,b?`artist:"${b}" track:"${a}"`:`track:"${a}"`,b?y=>sim(nz(b),nz(y.artist.name))>.7:null);if(f&&re.test(base(f.h.title)))break}
 if(!f)return 'Den finde ich nicht. Schreib den Interpreten dazu, z. B. „Titel - Interpret“.';
-if(!re.test(base(f.h.title))){const g=hit(ti,f.l.filter(y=>re.test(base(y.title))));if(!g)return `In „${f.h.title}“ steckt nichts mit ${x.w[0]}.`;f={h:g,l:f.l,ex:false}}
+if(!re.test(base(f.h.title))){const g=hit(ti,f.l.filter(y=>re.test(base(y.title))));if(!g)return `„${f.h.title}“ ${wn(x.w)}.`;f={h:g,l:f.l,ex:false}}
 const same=f.l.filter(y=>base(y.title)==base(f.h.title)).sort((p,q)=>(q.rank||0)-(p.rank||0))[0];return {t:same,p:ptRank(same.rank||0),w:'Gewertet nach der Beliebtheit bei Deezer.',ask:!f.ex}}
 /* letzte Rettung bei mehreren Tippfehlern: unsere eigene Songliste */
 async function own(s,flt){const a=S.map(x=>({title:x[1],artist:{name:x[0]}})).filter(flt),h=hit(s,a);if(!h)return null;const d=await dz('search?limit=25&q='+encodeURIComponent(`artist:"${cl(h.artist.name)}" track:"${cl(h.title)}"`));const l=(d.data||[]).filter(y=>base(y.title)==base(h.title)&&sim(nz(h.artist.name),nz(y.artist.name))>.6).sort((p,q)=>(q.rank||0)-(p.rank||0));return l[0]||null}
 let G=null,shown=0;const alive=g=>G===g&&$('gtr');
 function play(){newQ();pz(true);gReset();pts=0;i=0;let rec=[];try{rec=JSON.parse(ls.g('hd_gt')||'[]')}catch(e){}
-const order=l=>{const a=sh(l);return a.filter(x=>!rec.includes(x)).concat(a.filter(x=>rec.includes(x)))},as=order(ART),ws=order(WD.map(w=>w[0])).map(n=>WD.find(w=>w[0]==n));
+const order=l=>{const a=sh(l);return a.filter(x=>!rec.includes(x)).concat(a.filter(x=>rec.includes(x)))},as=order(ART),ws=order(WD.map(w=>w[0])).map(n=>WD.find(w=>w[0]==n));if(ws[0][2]&&ws[1][2])ws[1]=ws.find(w=>!w[2]);
 G={k:cfg.gview=='shop'?'shop':'crowd',i:-1,v:0,qs:[{a:as[0]},{w:ws[0]},{a:as[1]},{w:ws[1]},{a:as[2]}],dur:{leicht:45,mittel:30,schwer:20}[cfg.diff]||30};
-ls.s('hd_gt',JSON.stringify([as[0],as[1],as[2],ws[0][0],ws[1][0]].concat(rec).slice(0,30)));
+ls.s('hd_gt',JSON.stringify([as[0],as[1],as[2],ws[0][0],ws[1][0]].concat(rec).slice(0,90)));
 shown=0;G.qs.forEach(x=>{if(x.a){x.pr=topOf(x.a);x.pr.catch(()=>{})}});gCol('tipp');
 app.innerHTML=`<div class="gtr" id="gtr"><div class="gt-top"><button class="gt-x" data-fn="menu" data-l="✕" aria-label="Spiel beenden" onclick="gQuit(this)">✕</button><div class="gt-dots" id="gtd"></div><div class="gt-sc" id="gts">0</div></div>
 <div class="gt-q"><h2 id="gtq"></h2><form class="gt-f" onsubmit="GT.send(event)"><input id="gti" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Songtitel"><button id="gto">Los</button></form><div class="gt-tm" id="gtt"><i></i></div><div class="gt-ms" id="gtm" role="status"></div></div>
 <div class="gt-st" style="background:${TH[G.k].bg}"><canvas id="gtc" aria-hidden="true"></canvas><div class="gt-re" id="gte" aria-live="polite"></div></div></div>`;
 let last=0;const g=G,loop=ms=>{if(!alive(g))return;requestAnimationFrame(loop);if(ms-last<30)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;shown=rm()?g.v:shown+(g.v-shown)*(1-Math.exp(-dt*2.4));if(Math.abs(g.v-shown)<.002)shown=g.v;paint($('gtc'),TH[g.k],shown,ms/1000)};requestAnimationFrame(loop);next()}
 function next(){const g=G;if(!alive(g))return;pz(true);g.i++;i=g.i;if(g.i>=g.qs.length)return fin();const x=g.qs[g.i];if(!TH[g.k].cum)g.v=0;$('gte').classList.remove('up');$('gtr').classList.remove('dn');$('gtc').style.height='';
-$('gtd').innerHTML=g.qs.map((_,j)=>`<i class="${j<g.i?'f':''}"></i>`).join('');$('gts').textContent=pts;$('gtq').textContent=x.a?`Nenne einen Song von ${x.a}`:`Nenne einen Song mit ${x.w[0]} im Titel`;
+$('gtd').innerHTML=g.qs.map((_,j)=>`<i class="${j<g.i?'f':''}"></i>`).join('');$('gts').textContent=pts;$('gtq').textContent=x.a?`Nenne einen Song von ${x.a}`:wq(x.w);
 const n=$('gti');n.value='';n.disabled=$('gto').disabled=false;n.placeholder=x.a?'Songtitel':'Titel, gern mit Interpret';$('gtm').textContent='';n.focus();
 g.left=g.dur;g.pend=null;g.busy=g.done=false;g.t0=0;clearInterval(g.iv);let l=performance.now();const iv=g.iv=setInterval(()=>{if(!alive(g))return clearInterval(iv);const t=performance.now();if(!g.busy)g.left-=(t-l)/1000;l=t;const f=$('gtt');f.firstElementChild.style.width=clamp(g.left/g.dur)*100+'%';f.classList.toggle('low',g.left<8);if(g.left<=0&&!g.busy)res(null)},100)}
 async function send(e){e.preventDefault();const g=G,x=g&&g.qs[g.i],s=$('gti').value.trim();if(!g||g.busy||g.done||s.length<2)return;g.busy=true;$('gto').disabled=true;$('gtm').textContent='Suche den Song …';let r=null,er='';
 try{r=x.a?await ckA(x,s):await ckW(x,s);
 if(typeof r=='string'){er=r;r=null;if(x.a){const h=await own(cl(s),y=>nz(y.artist.name).includes(nz(x.a)));if(h){r=await ckA(x,h.title);if(typeof r=='string')r=null;else r.ask=true}}
-else{const re=new RegExp('(^| )('+x.w[1]+')( |$)'),h=await own(cl(s),y=>re.test(base(y.title)));if(h)r={t:h,p:ptRank(h.rank||0),w:'Gewertet nach der Beliebtheit bei Deezer.',ask:true}}}}catch(_){if(!er)er='Deezer antwortet gerade nicht. Versuch es nochmal.'}
+else{const re=wre(x.w),h=await own(cl(s),y=>re.test(base(y.title)));if(h)r={t:h,p:ptRank(h.rank||0),w:'Gewertet nach der Beliebtheit bei Deezer.',ask:true}}}}catch(_){if(!er)er='Deezer antwortet gerade nicht. Versuch es nochmal.'}
 if(!alive(g))return;g.busy=false;if(r){if(r.ask)return ask(r);$('gtm').textContent='';return res(r)}$('gto').disabled=false;$('gtm').textContent=er;$('gti').select()}
 /* unsicherer Treffer: lieber nachfragen als falsch werten */
 function ask(r){const g=G;g.busy=true;g.pend=r;$('gtm').innerHTML=`Meintest du <b>${esc(r.t.title)}</b> von ${esc(r.t.artist.name)}?<span class="gt-yn"><button onclick="GT.yes(1)">Ja</button><button onclick="GT.yes(0)">Nein</button></span>`}
@@ -2396,7 +2451,7 @@ $('gte').innerHTML=`<div class="l"><div class="t">${r?esc(r.t.title):'Zeit abgel
 $('gtr').classList.add('dn');$('gtc').style.height=`calc(100% - ${$('gte').offsetHeight+22}px)`;setTimeout(()=>{if(alive(g)&&g.done){$('gte').classList.add('up');if(p>=80)gConf(20)}},rm()?0:1300)}
 function fin(){const g=G,t=TH[g.k].tr,m=g.qs.length*100;G=null;newQ();stGame('tipp',pts,false);LAST={mode:'tipp',diff:cfg.diff,len:10,points:pts,sent:false};const D=cfg.diff[0].toUpperCase()+cfg.diff.slice(1);
 gEnd({mode:'tipp',title:'Gelandet: '+t[Math.min(t.length-1,Math.floor(pts/m*t.length))],sub:'von '+m,can:sbOn(),again:'GT.play()',lbt:'Bestenliste · Geheimtipp · '+D,lbm:'tipp',lbd:cfg.diff,lbl:10})}
-return {play,next,send,yes,ckA,ckW,hit,topOf,WD,get g(){return G},set dz(f){dz=f}}})();
+return {ART,wre,wq,base,play,next,send,yes,ckA,ckW,hit,topOf,WD,get g(){return G},set dz(f){dz=f}}})();
 /* ---------- Geräteauswahl (Spotify Connect) ---------- */
 const DIC={Hit:'📱',Smartphone:'📱',Speaker:'🔊',TV:'📺',Computer:'💻',Tablet:'📲',CastVideo:'📺',CastAudio:'🔊',AVR:'🔊',STB:'📺',Automobile:'🚗',GameConsole:'🎮'};
 let DEVS=[],DEVLOAD=false;
