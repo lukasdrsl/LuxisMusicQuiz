@@ -447,6 +447,8 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .gt-st{flex:1;position:relative;min-height:0;overflow:hidden}.gt-st canvas{position:absolute;inset:0;width:100%;height:100%}
 .gt-re{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#f4f1ea;color:#15131f;border-radius:20px;padding:14px 16px 16px;transform:translateY(calc(100% + 60px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}.gt-re.up{transform:none}
 .gt-re .l{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.gt-re .t{font-size:1.3rem;font-weight:800;line-height:1.15}.gt-re .p{font-size:1.9rem;font-weight:800;white-space:nowrap}.gt-re p{font-size:.95rem;color:#4b4660;margin:4px 0 12px}
+.gtr.lk .gt-f{display:none}.gt-my{color:#f4f1ea;font-size:1.05rem}.gt-ws{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gt-ws span{padding:5px 11px;border-radius:99px;background:#2b273c;color:#aaa4bd;font-weight:700;font-size:.88rem}.gt-ws span.f{background:#1f4d38;color:#b9f5d2}.gtr .gt-au{margin-top:10px;min-height:44px;width:100%;border:0;border-radius:12px;background:#2b273c;color:#f4f1ea;font-weight:800;text-align:center}
+.gt-ls{list-style:none;margin:0 0 12px;padding:0;max-height:34vh;overflow:auto}.gt-ls li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border-radius:12px}.gt-ls li.me{background:#fff;box-shadow:inset 0 0 0 2px var(--gc)}.gt-ls span{min-width:0}.gt-ls b{display:block}.gt-ls small{display:block;color:#5b5670;font-size:.86rem;font-weight:500;overflow:hidden;text-overflow:ellipsis}.gt-ls em{font-style:normal;font-weight:800;font-size:1.35rem;text-align:right;white-space:nowrap}.gt-ls em small{font-size:.76rem}.gt-wh{text-align:center;color:#4b4660;padding:4px 0 2px}
 .gtr .gt-go{display:block;width:100%;min-height:50px;border:0;border-radius:14px;font-weight:800;font-size:1.05rem;background:var(--gc);color:#15131f;text-align:center}
 </style></head><body><div class="w" id="app"></div>
 <script>
@@ -1013,7 +1015,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.38';
+const APPV='4.39';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1116,7 +1118,7 @@ if(!sbOn()){app.innerHTML=`<div class="hdr">${bi()}<h1>Multiplayer</h1></div><p 
 const m=cfg.mode;
 app.innerHTML=`<div class="hdr">${bi(m=='bingo'&&!jo?'bgStart':'')}<h1>${jo?'Raum beitreten':'Multiplayer'}</h1></div><p class="mut">${jo?'Gib den 4-stelligen Code ein, den dir der Gastgeber zeigt, oder öffne seinen Einladungslink.':'Spielt gleichzeitig auf mehreren Handys gegeneinander, zusammen in einem Raum oder online von überall.'}</p>
 <h2>Dein Name</h2><input id="mpn" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}">
-${jo?'':m=='intro'||m=='buzz'?`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 0">${MN[m]||'Team-Buzzer'} spielt ihr an einem Handy. Für Multiplayer wähle im Menü Zeitleiste, Jahr raten, Künstler raten, Quiz oder Bingo.</p></div>`:`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:m=='race'?`Zeit-Rennen: Reihum einordnen, wer zuerst ${cfg.rtarget||10} Karten hat, gewinnt. Jeder startet mit 1 <i class="vin"></i> Platte und ${rcLives(cfg.rtarget||10)} ❤️ für Jahr-Tipps.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><div style="font-weight:700;margin:4px 0 6px">Wo läuft die Musik?</div><div class="chips" style="margin-bottom:6px">${[['host','📢 Beim Gastgeber'],['all','🌍 Online, jeder selbst']].map(([v,l])=>`<button class="chip ${cfg.mpmus==v?'on':''}" onclick="mpMus('${v}')">${l}</button>`).join('')}</div><p class="mut" style="margin:0 0 10px;font-size:.9rem">${cfg.mpmus=='all'?'Jeder hört die Songs auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid. Wer Spotify verbunden hat, hört den ganzen Song, alle anderen eine 30-Sekunden-Hörprobe.':'Ihr sitzt zusammen, die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.'}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>`}
+${jo?'':m=='intro'||m=='buzz'?`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 0">${MN[m]||'Team-Buzzer'} spielt ihr an einem Handy. Für Multiplayer wähle im Menü Zeitleiste, Jahr raten, Künstler raten, Quiz oder Bingo.</p></div>`:`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:m=='race'?`Zeit-Rennen: Reihum einordnen, wer zuerst ${cfg.rtarget||10} Karten hat, gewinnt. Jeder startet mit 1 <i class="vin"></i> Platte und ${rcLives(cfg.rtarget||10)} ❤️ für Jahr-Tipps.`:m=='tipp'?`Underground: Alle bekommen dieselbe Frage und tippen auf dem eigenen Handy einen Song. Je unbekannter, desto mehr Punkte. 5 Fragen, ${GT.durOf()} Sek. pro Frage.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><div style="font-weight:700;margin:4px 0 6px">Wo läuft die Musik?</div><div class="chips" style="margin-bottom:6px">${[['host','📢 Beim Gastgeber'],['all','🌍 Online, jeder selbst']].map(([v,l])=>`<button class="chip ${cfg.mpmus==v?'on':''}" onclick="mpMus('${v}')">${l}</button>`).join('')}</div><p class="mut" style="margin:0 0 10px;font-size:.9rem">${cfg.mpmus=='all'?'Jeder hört die Songs auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid. Wer Spotify verbunden hat, hört den ganzen Song, alle anderen eine 30-Sekunden-Hörprobe.':'Ihr sitzt zusammen, die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.'}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>`}
 <div class="card"><b>Raum beitreten</b><input id="mpc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="Code, z. B. K7MX" style="margin-top:10px;text-transform:uppercase;letter-spacing:.15em"><button class="go" style="margin:0" onclick="mpJoinBtn()">Beitreten</button><button class="ghost" style="margin:8px 0 0" onclick="tvJoin()">📺 Als Fernseher zuschauen</button></div>
 <p id="mpm" class="err" aria-live="polite"></p>${m=='bingo'&&!jo?'<button class="ghost" onclick="bgStart()">← Zurück zum Bingo-Menü</button>':'<button class="ghost" onclick="menu()">Zurück zum Menü</button>'}`}
 async function mpConnect(code,host,name){
@@ -1131,6 +1133,7 @@ ch.on('broadcast',{event:'end'},({payload:p})=>{if(!MP.host)mpEnd(p.st,false,p.b
 ch.on('broadcast',{event:'bs'},({payload:p})=>{if(MP.host)return;MP.lastS=p;MP.view='bwait';MP.pendQ=null;bmWaitView(p,false)});
 ch.on('broadcast',{event:'bx'},({payload:p})=>{if(MP.host)bmPickRecv(p.pid,p.x,p.round,p.done)});
 ch.on('broadcast',{event:'bspin'},({payload:p})=>{if(MP.host)return;bmClientSpin(p)});
+ch.on('broadcast',{event:'ac'},({payload:p})=>{if(!MP.host&&p.qi===MP.qi&&p.w){MP.acw=p.w;mpAC()}});
 ch.on('broadcast',{event:'rc'},({payload:p})=>{if(!MP.host)rcRecv(p,false)});
 ch.on('broadcast',{event:'ra'},({payload:p})=>{if(MP.host)rcAct(p.pid,p)});
 ch.on('broadcast',{event:'hello'},({payload:p})=>{if(MP.host)mpState(p.pid)});
@@ -1159,7 +1162,7 @@ else if(s.view=='r'){if(MP.view=='r'&&MP.lastR&&MP.lastR.qi===s.r.qi&&MP.lastR.p
 else if(s.view=='end'){if(MP.view!='end')mpEnd(s.st,false,s.bingo)}
 else if(s.view=='bwait'){if(!(MP.view=='bwait'&&MP.lastS&&MP.lastS.round===s.bs.round)){MP.lastS=s.bs;MP.view='bwait';bmWaitView(s.bs,false)}}
 else if(MP.view!='lobby'){MP.view='lobby';mpLobby()}}
-function mpResume(d){mpCountdown(d);if(MP.myAns===null)document.querySelectorAll('#ops button,#ops input,#mpby').forEach(b=>b.disabled=false)}
+function mpResume(d){if(GT.mpGo(d))return;mpCountdown(d);if(MP.myAns===null)document.querySelectorAll('#ops button,#ops input,#mpby').forEach(b=>b.disabled=false)}
 /* iOS pausiert Apps im Hintergrund: Gastgeber hält die Uhr an, Spieler holen den Stand nach */
 document.addEventListener('visibilitychange',()=>{
 if(document.hidden)SP.hidAt=Date.now();else if(SP.on&&SP.player&&SP.wasDev&&(!SP.dev||Date.now()-(SP.hidAt||0)>20000))spReconnect();
@@ -1168,7 +1171,7 @@ if(document.hidden){
  if(TRUN&&!SP.on){clearInterval(TM);TM=null;TPAUSE=true}
  return}
 if(MP.on&&MP.host&&MP.open&&MP.paused){MP.paused=false;MP.qStart=Date.now();clearTimeout(MP.to);
- MP.to=setTimeout(mpReveal,MP.dur*1000+800);mpSend('go',{qi:MP.qi,dur:MP.dur});mpResume(MP.dur)}
+ MP.to=setTimeout(mpReveal,mpGr());mpSend('go',{qi:MP.qi,dur:MP.dur});mpResume(MP.dur)}
 if(MP.on&&!MP.host)mpSend('hello',{pid:MP.pid});
 if(TPAUSE){TPAUSE=false;TEND=Date.now()+cfg.timer*1000;tick();TM=setInterval(tick,200)}});
 window.addEventListener('pageshow',()=>{if(MP.on&&!MP.host)mpSend('hello',{pid:MP.pid})});
@@ -1183,7 +1186,7 @@ async function mpLeave(go){if(MP.host)mpSend('close',{});await mpCleanup();(type
 async function mpCreate(){const name=mpName();if(!name)return;
 const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let k=0;k<4;k++)code+=A[Math.floor(Math.random()*A.length)];
 mpErr('Raum wird erstellt …',1);
-try{MP.savedTimer=cfg.timer;MP.mode=cfg.mode;MP.dur=MP.mode=='bingo'?25:(cfg.timer||20);MP.blvl=cfg.blvl;MP.banim=cfg.banim;MP.music=cfg.mpmus;MP.rtarget=cfg.rtarget||10;cfg.timer=MP.dur;
+try{MP.savedTimer=cfg.timer;MP.mode=cfg.mode;MP.dur=MP.mode=='bingo'?25:MP.mode=='tipp'?GT.durOf():(cfg.timer||20);MP.blvl=cfg.blvl;MP.banim=cfg.banim;MP.music=cfg.mpmus;MP.rtarget=cfg.rtarget||10;cfg.timer=MP.dur;
 await mpConnect(code,true,name);MP.view='lobby';mpLobby()}catch(e){await mpCleanup();mpErr(e.message)}}
 async function mpJoinBtn(){const name=mpName();if(!name)return;
 const code=((document.getElementById('mpc').value)||'').trim().toUpperCase();
@@ -1209,10 +1212,11 @@ app.innerHTML=`<h1>Multiplayer</h1><div class="card" style="text-align:center"><
 <h2>Spieler (${ps.length})</h2><div class="card">${ps.map(([k,n])=>`<div class="pl"><span>${esc(n)}${k==MP.pid?' (du)':''}</span>${MP.vers&&MP.vers[k]&&MP.vers[k]!==APPV?'<span class="err">alte Version</span>':''}</div>`).join('')||'<p class="mut" style="margin:0">Noch niemand da.</p>'}</div>
 <div class="card" style="padding:12px 16px">${MP.music=='all'?`<b>🌍 Online:</b> Jeder hört die Musik auf seinem eigenen Gerät.${SP.on?' Dein Spotify ist verbunden, die Songs starten automatisch.':' <span class="mut">Du bist nicht mit Spotify verbunden, deshalb hörst du 30-Sekunden-Hörproben direkt in der App.</span>'}`:'<b>📢 Musik beim Gastgeber:</b> Hört gemeinsam über seine Box oder den Fernseher.'}</div>
 ${MP.vers&&Object.values(MP.vers).some(v=>v!==APPV)?`<p class="err">Mindestens ein Gerät hat eine andere Version. Dort die App komplett schließen und neu öffnen, sonst kann es Fehler geben.</p>`:''}
-${MP.host?`<p class="mut">${MP.mode=='bingo'?`Bingo · ${MP.blvl=='A'?'Einsteiger':'Profi'} · ${MP.banim=='slot'?'Jukebox-Walze':'Drehrad'} · 25 Sek. pro Song`:MP.mode=='race'?`🏁 Zeit-Rennen · Ziel ${MP.rtarget} Karten · <i class="vin"></i> 1 Platte · ${'❤️'.repeat(rcLives(MP.rtarget))}`:`${MN[MP.mode]} · ${cfg.len} Fragen · ${MP.dur} Sek. pro Frage`}</p><button class="go" style="margin-top:0" onclick="mpStart()">Spiel starten</button>`:''}
+${MP.host?`<p class="mut">${MP.mode=='bingo'?`Bingo · ${MP.blvl=='A'?'Einsteiger':'Profi'} · ${MP.banim=='slot'?'Jukebox-Walze':'Drehrad'} · 25 Sek. pro Song`:MP.mode=='race'?`🏁 Zeit-Rennen · Ziel ${MP.rtarget} Karten · <i class="vin"></i> 1 Platte · ${'❤️'.repeat(rcLives(MP.rtarget))}`:MP.mode=='tipp'?`💿 Underground · 5 Fragen · ${MP.dur} Sek. pro Frage`:`${MN[MP.mode]} · ${cfg.len} Fragen · ${MP.dur} Sek. pro Frage`}</p><button class="go" style="margin-top:0" onclick="mpStart()">Spiel starten</button>`:''}
 ${MP.host?`<div class="card" style="padding:12px 16px"><b>📺 Große Anzeige:</b> Öffne auf Fernseher oder Laptop <b>lukasdrsl.github.io/LuxisMusicQuiz/?tv=${esc(MP.code)}</b>. Dort sehen alle Fragen, Countdown und Punktestand groß.</div>`:''}<button class="ghost" onclick="mpInvite()">📨 Freunde einladen</button><p id="inv" class="mut" aria-live="polite" style="text-align:center;margin:0 0 8px"></p>
 <button class="ghost" onclick="mpLeave()">${MP.host?'Raum schließen':'Raum verlassen'}</button>`}
-function mpBuild(){const n=cfg.len,m=MP.mode;if(m!='mix')return mpBuild1(m,n);
+const mpGr=()=>MP.dur*1000+(MP.mode=='tipp'?6000:800); /* Underground: laufende Songsuche darf noch fertig werden */
+function mpBuild(){const n=cfg.len,m=MP.mode;if(m=='tipp')return GT.mpQs();if(m!='mix')return mpBuild1(m,n);
 const subs=['quiz','year','artist'],P={};subs.forEach(x=>P[x]=mpBuild1(x,n));let seq=[];while(seq.length<n)seq=seq.concat(sh(subs.slice()));
 const used=new Set();return seq.slice(0,n).map(x=>{let it;while((it=P[x].shift())&&used.has(sk(it.song))){}if(!it)return null;used.add(sk(it.song));it.head='🎲 '+MXN[x]+' · '+it.head;return it}).filter(Boolean)}
 function mpBuild1(m,n){
@@ -1233,14 +1237,15 @@ function mpPlayBtn(rv){if(!rv)return `<div class="np" id="np" style="margin:12px
 function mpNext(){clearTimeout(MP.to);MP.qi++;
 if(MP.qi>=MP.QQ.length)return mpFinish();
 const Q=MP.QQ[MP.qi];Object.assign(MP,{Q,ans:{},gain:{},bonus:{},open:true,qStart:Date.now(),myAns:null});
-newQ();PL=Q.song;
-const p={qi:MP.qi,n:MP.QQ.length,head:Q.head,prompt:Q.prompt,opts:Q.opts,dur:MP.dur,mus:MP.music,song:MP.music=='all'?[Q.song[0],Q.song[1],Q.song[2]]:null};
+newQ();if(Q.song)PL=Q.song;
+const p={qi:MP.qi,n:MP.QQ.length,head:Q.head,prompt:Q.prompt,opts:Q.opts,dur:MP.dur,mus:MP.music,song:MP.music=='all'&&Q.song?[Q.song[0],Q.song[1],Q.song[2]]:null};
 if(Q.kind=='time')Object.assign(p,{kind:'time',tl:MP.TL.map(s=>[s[0],s[1],cfg.diff=='leicht'?s[2]:0]),lm:MP.LM,lives:MP.lives});
+if(Q.kind=='tipp')Object.assign(p,{kind:'tipp',a:Q.a,w:Q.w});
 MP.lastQ=p;mpSend('q',p);MP.view='q';mpQView(p,true);
-playCur(1);
-MP.to=setTimeout(mpReveal,MP.dur*1000+800)}
+if(Q.song)playCur(1);
+MP.to=setTimeout(mpReveal,mpGr())}
 const mpOwn=(p,isHost)=>!isHost&&p.mus=='all'&&p.song;
-function mpQView(p,isHost){if(mpOwn(p,isHost))PL=p.song;if(p.kind=='bingo')return bmQView(p,isHost);
+function mpQView(p,isHost){if(p.kind=='tipp')return GT.mpQ(p,isHost);if(mpOwn(p,isHost))PL=p.song;if(p.kind=='bingo')return bmQView(p,isHost);
 app.innerHTML=`${bk()}<div class="top"><span>Frage ${p.qi+1} von ${p.n}</span><span>Raum ${esc(MP.code)}</span></div>
 <div class="card"><div class="mut">${esc(p.head)}</div><h2>${esc(p.prompt)}</h2>${isHost||mpOwn(p,isHost)?mpPlayBtn(0):'<p class="mut" style="margin:0">🎵 Hör gut hin, die Musik läuft beim Gastgeber.</p>'}<div id="tm" class="tm"></div></div>
 <div id="ops">${p.kind=='time'?mpTLView(p):p.opts.map((o,k)=>`<button onclick="mpAnswer(${k})">${esc(o)}</button>`).join('')}</div>
@@ -1255,7 +1260,7 @@ return (l>0?`<div class="card" style="padding:12px 16px"><b>Bonus</b> <span aria
 function mpAnswerT(k){const be=document.getElementById('mpby'),bv=be?parseInt(be.value,10):NaN,by=isNaN(bv)?null:bv;
 MP.myAns=k;mpMark(document.querySelectorAll('#ops button.ins')[k]);
 if(MP.host)mpRecv(MP.pid,k,MP.qi,by);else mpSend('a',{qi:MP.qi,pid:MP.pid,k,by});mpAC()}
-function mpAC(){const el=document.getElementById('ac');if(!el)return;
+function mpAC(){if(MP.on)GT.mpWait();const el=document.getElementById('ac');if(!el)return;
 if(MP.host&&MP.view=='q'){const a=Object.keys(MP.ans).length,n=Object.keys(MP.players).length;el.textContent=a>=n&&n?'Alle haben geantwortet. Tippe auf „Jetzt auflösen“ oder warte, bis die Zeit um ist.'+(MP.myAns!==null?' Deine Antwort kannst du noch ändern.':''):a+' von '+n+' haben geantwortet'+(MP.myAns!==null?'. Deine Antwort kannst du bis zur Auflösung noch ändern.':'')}
 else if(MP.myAns!==null)el.textContent='Antwort abgegeben. Du kannst sie noch ändern, bis die Zeit um ist oder der Gastgeber auflöst.'}
 function mpCountdown(d){clearInterval(MP.cd);const end=Date.now()+d*1000;
@@ -1269,11 +1274,15 @@ mpMark(document.querySelectorAll('#ops button')[k]);
 if(MP.host)mpRecv(MP.pid,k,MP.qi);else mpSend('a',{qi:MP.qi,pid:MP.pid,k});
 mpAC()}
 function mpRecv(pid,k,qi,by){if(!MP.open||qi!==MP.qi)return;
-MP.ans[pid]={k,t:Date.now()-MP.qStart,by:(typeof by==='number'&&isFinite(by))?by:null};mpAC();mpSend('ac',{qi:MP.qi,a:Object.keys(MP.ans).length,n:Object.keys(MP.players).length})}
+if(MP.mode=='tipp'){if(MP.ans[pid]||!k||typeof k!='object')return;k={t:String(k.t||'').slice(0,120),a:String(k.a||'').slice(0,80),p:Math.max(0,Math.min(100,Math.round(+k.p||0))),pv:/^https:\/\/[^/]*\.dzcdn\.net\//.test(k.pv||'')?k.pv:''};if(!k.t)k.p=0;
+if(Object.keys(MP.players).every(x=>x==pid||MP.ans[x]))setTimeout(()=>{if(MP.on&&MP.open&&MP.qi===qi)mpReveal()},900)}
+MP.ans[pid]={k,t:Date.now()-MP.qStart,by:(typeof by==='number'&&isFinite(by))?by:null};mpAC();mpSend('ac',{qi:MP.qi,w:Object.keys(MP.ans),a:Object.keys(MP.ans).length,n:Object.keys(MP.players).length})}
 function mpStand(){const ids=new Set([...Object.keys(MP.players),...Object.keys(MP.scores)]);
 return [...ids].map(pid=>({pid,name:MP.names[pid]||'?',pts:MP.scores[pid]||0,g:MP.gain[pid]||0,b:MP.bonus[pid]||0})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name))}
 function mpReveal(){if(!MP.open)return;MP.open=false;clearTimeout(MP.to);clearInterval(MP.cd);
 if(MP.mode=='bingo')return bmReveal();
+if(MP.mode=='tipp'){const Q=MP.Q,ans={};let b=null;MP.gain={};for(const pid in MP.ans){const k=MP.ans[pid].k;ans[pid]={t:k.t,a:k.a};MP.gain[pid]=k.p;MP.scores[pid]=(MP.scores[pid]||0)+k.p;if(k.t&&(!b||k.p>b.p))b=k}
+const r={kind:'tipp',qi:MP.qi,n:MP.QQ.length,prompt:Q.prompt,a:Q.a,ans,pv:b?b.pv:'',st:mpStand(),mus:MP.music};MP.lastR=r;mpSend('r',r);MP.view='r';return GT.mpR(r,true)}
 const Q=MP.Q,D=MP.dur*1000;MP.gain={};
 for(const pid in MP.ans){const a=MP.ans[pid];let ok,b=0;
 if(Q.kind=='time'){const y=Q.song[2],T=MP.TL;ok=(a.k==0||T[a.k-1][2]<=y)&&(a.k==T.length||y<=T[a.k][2]);
@@ -1284,7 +1293,7 @@ if(Q.kind=='time'){MP.TL.push(Q.song);MP.TL.sort((a,b)=>a[2]-b[2])}
 const r={qi:MP.qi,n:MP.QQ.length,correct:Q.correct,song:[Q.song[0],Q.song[1],Q.song[2]],st:mpStand(),kind:Q.kind||'',lives:MP.lives,lm:MP.LM,mus:MP.music};
 MP.lastR=r;mpSend('r',r);MP.view='r';mpRView(r,true)}
 function mpTable(st,showG){return '<ol class="lb">'+st.map(p=>`<li class="${p.pid==MP.pid?'me':''}"><span>${esc(p.name)}</span><b>${p.pts}</b><small>${showG&&p.g?'+'+p.g:''}</small></li>`).join('')+'</ol>'}
-function mpRView(r,isHost){if(!isHost&&r.mus=='all')PL=r.song;if(r.kind=='bingo')return bmRView(r,isHost);const me=r.st.find(x=>x.pid==MP.pid),ok=me&&me.g>0;
+function mpRView(r,isHost){if(r.kind=='tipp')return GT.mpR(r,isHost);if(!isHost&&r.mus=='all')PL=r.song;if(r.kind=='bingo')return bmRView(r,isHost);const me=r.st.find(x=>x.pid==MP.pid),ok=me&&me.g>0;
 if(me&&r.song)stOnce('r|'+MP.code+'|'+r.qi+'|'+r.song[1],()=>stSong(SK[r.song[0]+'|'+r.song[1]]||r.song,!!ok,{exact:r.kind=='time'?me.b>0:(ok&&r.correct===String(r.song[2]))}));
 app.innerHTML=`${bk()}<div class="top"><span>Frage ${r.qi+1} von ${r.n}</span><span>Raum ${esc(MP.code)}</span></div>
 <div class="card ${me?(ok?'ok':'no'):''}">${me?`<h2>${ok?'Richtig! +'+me.g+' Punkte':'Leider nicht'}</h2>`:''}${me&&r.kind=='time'?`<p class="mut" style="margin-top:0">${me.b?'Inklusive Jahr-Bonus +250 🎯 ':''}Bonus-Leben: ${(r.lives&&r.lives[MP.pid]!==undefined)?r.lives[MP.pid]:r.lm} von ${r.lm}</p>`:''}<p style="margin-top:0">Lösung: <b>${esc(r.correct)}</b></p><p class="mut" style="margin:0 0 4px">${esc(r.song[0])} – ${esc(r.song[1])} · ${r.song[2]}</p>${fsBtn(SK[r.song[0]+'|'+r.song[1]])}${isHost||r.mus=='all'?mpPlayBtn(1):''}</div>
@@ -1319,7 +1328,7 @@ function bmOpen(i){const song=MP.Q.song,k=BC[MP.blvl][i][0],t=bmType(k);let opts
 if(t=='opt'){const f=k=='Künstler'?0:1;correct=song[f];opts=sh([...new Set(S.filter(x=>TX(x)||x[3]==song[3]).map(x=>x[f]).filter(v=>v!=correct))]).slice(0,3).concat(correct);opts=sh(opts)}
 MP.Q={song,cat:i,opts,correct,type:t,catName:k};Object.assign(MP,{ans:{},gain:{},open:true,qStart:Date.now(),myAns:null,qi:MP.bround});
 const p={kind:'bingo',qi:MP.bround,cat:i,lvl:MP.blvl,anim:MP.banim,dur:MP.dur,opts,mus:MP.music,song:MP.music=='all'?[song[0],song[1],song[2]]:null};MP.lastQ=p;mpSend('q',p);MP.view='q';mpQView(p,true);
-playCur(1);MP.to=setTimeout(mpReveal,MP.dur*1000+800)}
+playCur(1);MP.to=setTimeout(mpReveal,mpGr())}
 function bmQView(p,isHost){bmLvl(p);const c=BC[p.lvl][p.cat],k=c[0],t=bmType(k);
 const B=(v,l)=>`<button data-v="${escA(String(v))}" onclick="bmAns(this.dataset.v,this)">${l}</button>`;
 let ops='';
@@ -1798,7 +1807,7 @@ bingo:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_
 /* ---------- Startseite im Kachel-Layout ---------- */
 const HG=[
 {id:'time',l1:'Zeitleiste',l2:'Ordnen',hl:'#17162b',badge:['🔥','#ffe1d6','BELIEBT'],pl:['1','mp'],c:'#e8432e',txt:'Ordne jeden Song an der richtigen Stelle in deiner Zeitleiste ein. Wer zusätzlich das genaue Jahr kennt, holt Bonuspunkte.',t:'5–10 Min.'},
-{id:'tipp',l1:'Under',l2:'ground',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#db2777',txt:'Nenne einen Song, der zur Frage passt. Je unbekannter er ist, desto mehr Punkte. Beim Welthit ist das Stadion voll, beim Geheimtipp stehst nur noch du da. 5 Fragen, du tippst selbst. Schwierigkeit: 45, 30 oder 20 Sekunden pro Frage.',t:'3–5 Min.'},
+{id:'tipp',l1:'Under',l2:'ground',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1','mp'],c:'#db2777',txt:'Nenne einen Song, der zur Frage passt. Je unbekannter er ist, desto mehr Punkte. Beim Welthit ist das Stadion voll, beim Geheimtipp stehst nur noch du da. 5 Fragen, du tippst selbst. Mit mehreren Handys bekommen alle dieselbe Frage. Schwierigkeit: 45, 30 oder 20 Sekunden pro Frage.',t:'3–5 Min.'},
 {id:'cue',l1:'Einsatz',l2:'!',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#0891b2',txt:'Der Song läuft, dann wird er ausgeblendet. Sing im Kopf weiter und drück STOP genau dann, wenn die angezeigte Textzeile beginnt. Je genauer, desto mehr Punkte. Nur mit Spotify. Schwierigkeit: wie lange es still ist (2,5 / 4 / 6 Sek.).',t:'5–10 Min.'},
 {id:'film',l1:'Film',l2:'Hits',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#e11d48',txt:'Ein Song aus einem berühmten Film läuft. Weißt du, aus welchem Film er ist? Von Dirty Dancing über Titanic bis Barbie, mit über 70 Filmen.',t:'5–10 Min.'},
 {id:'fos',l1:'Früher',l2:'oder Später',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#2563eb',txt:'Oben ein Song mit Jahr, unten läuft ein neuer Song: Kam er früher oder später raus? Danach rutscht der neue Song nach oben und wird zum Vergleich. Ein Fehler und es ist vorbei. Wie lange ist deine Serie? Bei „Nur hören“ siehst du den Titel erst nach deinem Tipp.',t:'5–10 Min.'},
@@ -1843,7 +1852,7 @@ let set='';if(id=='tipp')set+=`<div class="hm-sl">Gestaltung</div>${ch('gview',[
 if(id!='buzz')set+=`<div class="hm-sl">Schwierigkeit</div>${ch('diff',D,d=>d[0].toUpperCase()+d.slice(1))}`;
 if(id!='reise'&&id!='fos'&&id!='tipp')set+=`<div class="hm-sl">Länge</div>${ch('len',N,n=>n+(id=='quiz'?' Fragen':' Songs'))}`;
 if(id!='intro'&&id!='buzz'&&id!='reise'&&id!='fos'&&id!='film'&&id!='cue'&&id!='tipp')set+=`<div class="hm-sl">Zeitlimit</div>${ch('timer',TL,t=>t?t+' Sek.':'Aus')}`}
-const mp=['time','quiz','year','artist','mix'].includes(id),only=id=='race';
+const mp=['time','quiz','year','artist','mix','tipp'].includes(id),only=id=='race';
 sh.innerHTML=`<div class="hm-hero">${HART[id]('s'+id)}<div class="hm-grab"></div></div><div class="hm-in"><h2>${id=='tipp'||id=='cue'?x.l1+x.l2:x.l1+' '+x.l2}</h2>
 <div class="hm-meta"><span>👥 ${pl}</span><span>⏱ ${x.t}</span></div><p>${x.txt}</p>${set}
 ${id=='tipp'?'':`<div class="hm-sl">Songauswahl</div><div class="hm-selr" role="button" tabindex="0" onclick="selView(HCUR)"><span>${hmSel()}<small>${S.filter(fit).length} passende Songs</small></span><b>Ändern ›</b></div>`}
@@ -1928,6 +1937,7 @@ function tvR(p){TV.view='r';clearInterval(TV.cd);
 if(p.kind=='bingo'){const c=BC[p.lvl][p.cat],res=p.res||{},ok=Object.keys(res).filter(k=>res[k].ok).map(k=>(p.names||{})[k]||'?');
 app.innerHTML=`<div class="tvw">${tvHead('Bingo · Runde '+p.qi)}<div class="tvc"><div class="tvcat" style="background:${c[2]}">${esc(c[0])}</div><div class="tvsol">${p.sol||''}</div><div class="tvsong">${esc(p.song[0])} – ${esc(p.song[1])} · ${p.song[2]}</div>
 <p class="tvs">${ok.length?'✅ Richtig: <b>'+ok.map(esc).join(', ')+'</b>':'Diesmal lag niemand richtig.'}</p>${p.bingo?`<div class="tvbingo">🎉 BINGO für ${p.bingo.map(esc).join(' & ')}!</div>`:''}</div></div>`;return}
+if(p.kind=='tipp'){app.innerHTML=`<div class="tvw">${tvHead('Frage '+(p.qi+1)+' von '+p.n)}<div class="tvc"><div class="tvhd">${esc(p.prompt)}</div><ol class="tvlb" style="max-width:900px;margin:20px auto 0">${(p.st||[]).slice().sort((a,b)=>b.g-a.g).slice(0,8).map(x=>{const k=(p.ans||{})[x.pid]||{};return `<li><span>${esc(x.name)}: ${k.t?esc(k.t):'keine Antwort'}</span><b>+${x.g}</b><small>${x.pts}</small></li>`}).join('')}</ol></div></div>`;return}
 const st=p.st||[];app.innerHTML=`<div class="tvw">${tvHead('Frage '+(p.qi+1)+' von '+p.n)}<div class="tvc tvsplit"><div><div class="tvhd">Lösung</div><div class="tvans">${esc(p.correct)}</div><div class="tvsong">${esc(p.song[0])} – ${esc(p.song[1])} · ${p.song[2]}</div></div>
 <div><div class="tvhd">Zwischenstand</div><ol class="tvlb">${st.slice(0,8).map(x=>`<li><span>${esc(x.name)}</span><b>${x.pts}</b><small>${x.g?'+'+x.g:''}</small></li>`).join('')}</ol></div></div></div>`}
 function tvEnd(p){TV.view='end';clearInterval(TV.cd);
@@ -2499,35 +2509,53 @@ const same=f.l.filter(y=>base(y.title)==base(f.h.title)).sort((p,q)=>(q.rank||0)
 /* letzte Rettung bei mehreren Tippfehlern: unsere eigene Songliste */
 async function own(s,flt){const a=S.map(x=>({title:x[1],artist:{name:x[0]}})).filter(flt),h=hit(s,a);if(!h)return null;const d=await dz('search?limit=25&q='+encodeURIComponent(`artist:"${cl(h.artist.name)}" track:"${cl(h.title)}"`));const l=(d.data||[]).filter(y=>base(y.title)==base(h.title)&&sim(nz(h.artist.name),nz(y.artist.name))>.6).sort((p,q)=>(q.rank||0)-(p.rank||0));return l[0]||null}
 let G=null,shown=0;const alive=g=>G===g&&$('gtr');
-function play(){newQ();pz(true);gReset();pts=0;i=0;let rec=[];try{rec=JSON.parse(ls.g('hd_gt')||'[]')}catch(e){}
+function qPick(){let rec=[];try{rec=JSON.parse(ls.g('hd_gt')||'[]')}catch(e){}
 const order=l=>{const a=sh(l);return a.filter(x=>!rec.includes(x)).concat(a.filter(x=>rec.includes(x)))},as=order(ART),ws=order(WD.map(w=>w[0])).map(n=>WD.find(w=>w[0]==n));if(ws[0][2]&&ws[1][2])ws[1]=ws.find(w=>!w[2]);
-G={k:cfg.gview=='shop'?'shop':'crowd',i:-1,v:0,qs:[{a:as[0]},{w:ws[0]},{a:as[1]},{w:ws[1]},{a:as[2]}],dur:{leicht:45,mittel:30,schwer:20}[cfg.diff]||30};
-ls.s('hd_gt',JSON.stringify([as[0],as[1],as[2],ws[0][0],ws[1][0]].concat(rec).slice(0,90)));
-shown=0;G.qs.forEach(x=>{if(x.a){x.pr=topOf(x.a);x.pr.catch(()=>{})}});gCol('tipp');
+ls.s('hd_gt',JSON.stringify([as[0],as[1],as[2],ws[0][0],ws[1][0]].concat(rec).slice(0,90)));return [{a:as[0]},{w:ws[0]},{a:as[1]},{w:ws[1]},{a:as[2]}]}
+const durOf=()=>({leicht:45,mittel:30,schwer:20})[cfg.diff]||30;
+function play(){newQ();pz(true);gReset();pts=0;i=0;G={k:cfg.gview=='shop'?'shop':'crowd',i:-1,v:0,qs:qPick(),dur:durOf()};
+shown=0;G.qs.forEach(x=>{if(x.a){x.pr=topOf(x.a);x.pr.catch(()=>{})}});shell();next()}
+function shell(){gCol('tipp');
 app.innerHTML=`<div class="gtr" id="gtr"><div class="gt-top"><button class="gt-x" data-fn="menu" data-l="✕" aria-label="Spiel beenden" onclick="gQuit(this)">✕</button><div class="gt-dots" id="gtd"></div><div class="gt-sc" id="gts">0</div></div>
 <div class="gt-q"><h2 id="gtq"></h2><form class="gt-f" onsubmit="GT.send(event)"><input id="gti" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Songtitel"><button id="gto">Los</button></form><div class="gt-tm" id="gtt"><i></i></div><div class="gt-ms" id="gtm" role="status"></div></div>
 <div class="gt-st" style="background:${TH[G.k].bg}"><canvas id="gtc" aria-hidden="true"></canvas><div class="gt-re" id="gte" aria-live="polite"></div></div></div>`;
-let last=0;const g=G,loop=ms=>{if(!alive(g))return;requestAnimationFrame(loop);if(ms-last<30)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;shown=rm()?g.v:shown+(g.v-shown)*(1-Math.exp(-dt*2.4));if(Math.abs(g.v-shown)<.002)shown=g.v;paint($('gtc'),TH[g.k],shown,ms/1000)};requestAnimationFrame(loop);next()}
-function next(){const g=G;if(!alive(g))return;pz(true);g.i++;i=g.i;if(g.i>=g.qs.length)return fin();const x=g.qs[g.i];if(!TH[g.k].cum)g.v=0;$('gte').classList.remove('up');$('gtr').classList.remove('dn');$('gtc').style.height='';
-$('gtd').innerHTML=g.qs.map((_,j)=>`<i class="${j<g.i?'f':''}"></i>`).join('');$('gts').textContent=pts;$('gtq').textContent=x.a?`Nenne einen Song von ${x.a}`:wq(x.w);
+let last=0;const g=G,loop=ms=>{if(!alive(g))return;requestAnimationFrame(loop);if(ms-last<30)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;shown=rm()?g.v:shown+(g.v-shown)*(1-Math.exp(-dt*2.4));if(Math.abs(g.v-shown)<.002)shown=g.v;paint($('gtc'),TH[g.k],shown,ms/1000)};requestAnimationFrame(loop)}
+function next(){const g=G;if(!alive(g))return;pz(true);g.i++;i=g.i;if(g.i>=g.qs.length)return fin();show(g)}
+function show(g){const x=g.qs[g.i];if(!TH[g.k].cum)g.v=0;$('gte').classList.remove('up');$('gtr').classList.remove('dn','lk');$('gtc').style.height='';
+$('gtd').innerHTML=Array.from(g.qs,(_,j)=>`<i class="${j<g.i?'f':''}"></i>`).join('');$('gts').textContent=g.mp?g.sum:pts;$('gtq').textContent=x.a?`Nenne einen Song von ${x.a}`:wq(x.w);
 const n=$('gti');n.value='';n.disabled=$('gto').disabled=false;n.placeholder=x.a?'Songtitel':'Titel, gern mit Interpret';$('gtm').textContent='';n.focus();
-g.left=g.dur;g.pend=null;g.busy=g.done=false;g.t0=0;clearInterval(g.iv);let l=performance.now();const iv=g.iv=setInterval(()=>{if(!alive(g))return clearInterval(iv);const t=performance.now();if(!g.busy)g.left-=(t-l)/1000;l=t;const f=$('gtt');f.firstElementChild.style.width=clamp(g.left/g.dur)*100+'%';f.classList.toggle('low',g.left<8);if(g.left<=0&&!g.busy)res(null)},100)}
+g.left=g.dur;g.pend=null;g.busy=g.done=g.over=false;g.end=Date.now()+g.dur*1000;clearInterval(g.iv);let l=performance.now();const iv=g.iv=setInterval(()=>{if(!alive(g))return clearInterval(iv);const t=performance.now();if(g.mp)g.left=(g.end-Date.now())/1000;else if(!g.busy)g.left-=(t-l)/1000;l=t;const f=$('gtt');f.firstElementChild.style.width=clamp(g.left/g.dur)*100+'%';f.classList.toggle('low',g.left<8);if(g.left<=0){if(!g.mp){if(!g.busy)res(null)}else if(!g.done){g.over=true;if(g.pend){const r=g.pend;g.pend=null;res(r)}else if(!g.busy)res(null)}}},100)}
 async function send(e){e.preventDefault();const g=G,x=g&&g.qs[g.i],s=$('gti').value.trim();if(!g||g.busy||g.done||s.length<2)return;g.busy=true;$('gto').disabled=true;$('gtm').textContent='Suche den Song …';let r=null,er='';
 try{r=x.a?await ckA(x,s):await ckW(x,s);
 if(typeof r=='string'){er=r;r=null;if(x.a){const h=await own(cl(s),y=>nz(y.artist.name).includes(nz(x.a)));if(h){r=await ckA(x,h.title);if(typeof r=='string')r=null;else r.ask=true}}
 else{const re=wre(x.w),h=await own(cl(s),y=>re.test(base(y.title)));if(h)r={t:h,p:ptRank(h.rank||0),w:'Gewertet nach der Beliebtheit bei Deezer.',ask:true}}}}catch(_){if(!er)er='Deezer antwortet gerade nicht. Versuch es nochmal.'}
-if(!alive(g))return;g.busy=false;if(r){if(r.ask)return ask(r);$('gtm').textContent='';return res(r)}$('gto').disabled=false;$('gtm').textContent=er;$('gti').select()}
+if(!alive(g)||g.done||g.qs[g.i]!==x)return;g.busy=false;if(r){if(r.ask&&!g.over)return ask(r);$('gtm').textContent='';return res(r)}if(g.over)return res(null);$('gto').disabled=false;$('gtm').textContent=er;$('gti').select()}
 /* unsicherer Treffer: lieber nachfragen als falsch werten */
 function ask(r){const g=G;g.busy=true;g.pend=r;$('gtm').innerHTML=`Meintest du <b>${esc(r.t.title)}</b> von ${esc(r.t.artist.name)}?<span class="gt-yn"><button onclick="GT.yes(1)">Ja</button><button onclick="GT.yes(0)">Nein</button></span>`}
 function yes(k){const g=G,r=g.pend;if(!r)return;g.pend=null;g.busy=false;$('gtm').textContent='';if(k)return res(r);$('gto').disabled=false;$('gti').focus();$('gti').select()}
-function res(r){const g=G;g.done=true;clearInterval(g.iv);GTIMES.push(g.dur-Math.max(0,g.left));$('gti').blur();$('gti').disabled=$('gto').disabled=true;const p=r?r.p:0;pts+=p;g.v=TH[g.k].cum?pts/(g.qs.length*100):p/100;
+function res(r){const g=G;if(g.mp)return lock(r);g.done=true;clearInterval(g.iv);GTIMES.push(g.dur-Math.max(0,g.left));$('gti').blur();$('gti').disabled=$('gto').disabled=true;const p=r?r.p:0;pts+=p;g.v=TH[g.k].cum?pts/(g.qs.length*100):p/100;
 const c=p>=50?'ok':p>0?'mid':'no';RES.push([r?[r.t.artist.name,r.t.title,'?']:['keine Antwort',$('gtq').textContent,'?'],c]);if(c=='ok'){GSTR++;GBEST=Math.max(GBEST,GSTR)}else GSTR=0;
 $('gtd').children[g.i].className='f';$('gts').textContent=pts;if(r&&r.t.preview){try{PV.src=r.t.preview;PV.play().catch(()=>{})}catch(e){}}
 $('gte').innerHTML=`<div class="l"><div class="t">${r?esc(r.t.title):'Zeit abgelaufen'}</div><div class="p">+${p}</div></div><p>${r?esc(r.t.artist.name)+'. '+esc(r.w)+(r.pop&&base(r.pop)!=base(r.t.title)?` Am bekanntesten ist „${esc(r.pop)}“.`:''):'Diesmal keine Punkte.'}</p><button class="gt-go" onclick="GT.next()">${g.i+1<g.qs.length?'Nächste Frage':'Ergebnis'}</button>`;
 $('gtr').classList.add('dn');$('gtc').style.height=`calc(100% - ${$('gte').offsetHeight+22}px)`;setTimeout(()=>{if(alive(g)&&g.done){$('gte').classList.add('up');if(p>=80)gConf(20)}},rm()?0:1300)}
+/* ----- Mehrere Handys: gleiche Frage für alle, jeder tippt selbst, dann gemeinsam auflösen (nutzt q/a/r/end der Räume) ----- */
+function mpQs(){return qPick().map(x=>({kind:'tipp',a:x.a||'',w:x.w?x.w[0]:'',head:'Je unbekannter, desto mehr Punkte',prompt:x.a?`Nenne einen Song von ${x.a}`:wq(x.w)}))}
+function mpQ(p,isHost){pz(true);if(!(G&&G.mp&&alive(G))){G={mp:1,k:cfg.gview=='shop'?'shop':'crowd',i:-1,v:0,sum:0,qs:Array(p.n).fill(0)};shown=0;shell()}
+const g=G,x=p.a?{a:p.a,pr:topOf(p.a)}:{w:WD.find(w=>w[0]==p.w)||[p.w,'.*']};if(x.pr)x.pr.catch(()=>{});g.host=isHost;g.i=p.qi;g.qs[p.qi]=x;g.dur=p.dur;MP.acw=[];show(g)}
+function lock(r){const g=G;g.done=true;g.pend=null;g.mine=r;$('gti').blur();$('gti').disabled=$('gto').disabled=true;$('gtr').classList.add('lk');MP.myAns=-1;
+const k=r?{t:r.t.title,a:r.t.artist.name,p:r.p,w:r.w,pv:r.t.preview||''}:{t:'',a:'',p:0,w:'',pv:''};if(MP.host)mpRecv(MP.pid,k,MP.qi);else mpSend('a',{qi:MP.qi,pid:MP.pid,k});mpWait()}
+function mpWait(){const g=G;if(!g||!g.mp||!alive(g)||MP.view!='q')return;if(!g.done&&MP.myAns!==null){g.done=true;$('gtr').classList.add('lk')}if(!g.done)return;const d=MP.host?Object.keys(MP.ans):MP.acw||[];
+$('gtm').innerHTML=`<div class="gt-my">${g.mine?`Dein Song: <b>${esc(g.mine.t.title)}</b>`:'Antwort abgegeben'}</div><div class="gt-ws">${Object.entries(MP.players).map(([k,n])=>`<span class="${d.includes(k)||k==MP.pid?'f':''}">${d.includes(k)||k==MP.pid?'✓':'…'} ${esc(n)}</span>`).join('')}</div>${MP.host?'<button class="gt-au" onclick="mpReveal()">Jetzt auflösen</button>':''}`}
+function mpGo(d){const g=G;if(!g||!g.mp||!alive(g))return false;if(!g.done){g.dur=d;g.end=Date.now()+d*1000;g.over=false}return true}
+function mpR(r,isHost){if(!(G&&G.mp&&alive(G))){G={mp:1,k:cfg.gview=='shop'?'shop':'crowd',i:r.qi,v:0,sum:0,qs:Array(r.n).fill(0)};shown=0;shell();$('gtd').innerHTML=G.qs.map(()=>'<i></i>').join('')}
+const g=G,me=r.st.find(y=>y.pid==MP.pid),L=r.st.map(y=>Object.assign({},y,(r.ans||{})[y.pid]||{t:''})).sort((a,b)=>b.g-a.g),top=L[0]&&L[0].g>0?L[0].g:-1;clearInterval(g.iv);g.done=true;g.mine=null;g.i=r.qi;g.sum=me?me.pts:0;g.v=TH[g.k].cum?g.sum/(r.n*100):(me?me.g:0)/100;
+$('gtq').textContent=r.prompt;$('gts').textContent=g.sum;[...$('gtd').children].forEach((d,j)=>d.className=j<=r.qi?'f':'');
+if((isHost||r.mus=='all')&&r.pv){try{PV.src=r.pv;PV.play().catch(()=>{})}catch(e){}}
+$('gte').innerHTML=`<ol class="gt-ls">${L.map(y=>`<li class="${y.pid==MP.pid?'me':''}"><span><b>${y.g===top?'👑 ':''}${esc(y.name)}</b><small>${y.t?esc(y.t)+(r.a?'':' · '+esc(y.a)):'keine Antwort'}</small></span><em>+${y.g}<small>${y.pts} gesamt</small></em></li>`).join('')}</ol>${isHost?`<button class="gt-go" onclick="mpNext()">${r.qi+1<r.n?'Nächste Frage':'Zur Siegerehrung'}</button>`:`<div class="gt-wh">${r.qi+1<r.n?'Gleich geht es weiter …':'Gleich kommt die Siegerehrung …'}</div>`}`;
+$('gtr').classList.remove('lk');$('gtr').classList.add('dn');$('gtc').style.height=`calc(100% - ${$('gte').offsetHeight+22}px)`;const q=r.qi;setTimeout(()=>{if(alive(g)&&g.done&&g.i==q&&MP.view=='r'){$('gte').classList.add('up');if(me&&me.g>0&&me.g===top)gConf(20)}},rm()?0:1300)}
 function fin(){const g=G,t=TH[g.k].tr,m=g.qs.length*100;G=null;newQ();stGame('tipp',pts,false);LAST={mode:'tipp',diff:cfg.diff,len:10,points:pts,sent:false};const D=cfg.diff[0].toUpperCase()+cfg.diff.slice(1);
 gEnd({mode:'tipp',title:'Gelandet: '+t[Math.min(t.length-1,Math.floor(pts/m*t.length))],sub:'von '+m,can:sbOn(),again:'GT.play()',lbt:'Bestenliste · Underground · '+D,lbm:'tipp',lbd:cfg.diff,lbl:10})}
-return {ART,wre,wq,base,play,next,send,yes,ckA,ckW,hit,topOf,WD,get g(){return G},set dz(f){dz=f}}})();
+return {ART,wre,wq,base,play,next,durOf,mpQs,mpQ,mpR,mpGo,mpWait,send,yes,ckA,ckW,hit,topOf,WD,get g(){return G},set dz(f){dz=f}}})();
 /* ---------- Geräteauswahl (Spotify Connect) ---------- */
 const DIC={Hit:'📱',Smartphone:'📱',Speaker:'🔊',TV:'📺',Computer:'💻',Tablet:'📲',CastVideo:'📺',CastAudio:'🔊',AVR:'🔊',STB:'📺',Automobile:'🚗',GameConsole:'🎮'};
 let DEVS=[],DEVLOAD=false;
