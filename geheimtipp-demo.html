@@ -29,8 +29,9 @@ h1{font-size:2.3rem;line-height:1;letter-spacing:-.03em;margin-bottom:10px}
 .tm{height:5px;border-radius:3px;background:#3a3550;margin-top:10px;overflow:hidden}.tm i{display:block;height:100%;width:100%;background:var(--a)}.tm.low i{background:#ff5a5f}
 .ms{min-height:1.5em;margin-top:7px;font-size:.92rem;color:#ffb4a8}
 #game.dn .f,#game.dn .tm,#game.dn .ms{display:none}
+.yn{display:flex;gap:8px;margin-top:8px}.yn button{flex:1;min-height:44px;border:0;border-radius:12px;font-weight:800;background:var(--a);color:#15131f}.yn button+button{background:#2b273c;color:#f4f1ea}.ms b{color:#fff}
 .st{flex:1;position:relative;min-height:0}.st canvas{position:absolute;inset:0;width:100%;height:100%}
-.re{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#f4f1ea;color:#15131f;border-radius:20px;padding:14px 16px 16px;transform:translateY(130%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.re{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#f4f1ea;color:#15131f;border-radius:20px;padding:14px 16px 16px;transform:translateY(calc(100% + 60px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .re.up{transform:none}.re .l{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .re .t{font-size:1.3rem;font-weight:800;line-height:1.15}.re .p{font-size:1.9rem;font-weight:800;white-space:nowrap}
 .re p{font-size:.95rem;color:#4b4660;margin:4px 0 12px}
@@ -99,7 +100,8 @@ const nz=s=>String(s||'').toLowerCase().replace(/ß/g,'ss').replace(/ä/g,'ae').
 const base=t=>{const a=String(t).replace(/\s*[\(\[].*?[\)\]]/g,'').replace(/\s+-\s+.*(remaster|version|live|mix|edit|mono|stereo|demo|acoustic|instrumental).*$/i,'').trim();return nz(a)||nz(t)};
 function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=q}return p[b.length]}
 function sim(u,t){if(!u||!t)return 0;if(u==t)return 1;const s=1-lev(u,t)/Math.max(u.length,t.length);if(u.length>=5&&(' '+t+' ').includes(' '+u+' '))return Math.max(s,.62+.3*u.length/t.length);return s}
-function hit(txt,arr){const u=base(txt);let b=null,bs=0;for(const x of arr){const full=nz(x.title),s=Math.max(sim(u,base(x.title)),sim(nz(txt),full));if(s>bs+.0001){bs=s;b=x}}return bs>=.75?b:null}
+function score(txt,x){const u=base(txt),n=nz(txt),t=base(x.title),a=nz(x.artist&&x.artist.name),w=(p,q)=>1-lev(p,q)/Math.max(p.length,q.length);return Math.max(sim(u,t),sim(n,nz(x.title)),a?w(n,t+' '+a):0,a?w(n,a+' '+t):0)}
+function hit(txt,arr){let b=null,bs=0;for(const x of arr){const s=score(txt,x);if(s>bs+.0001){bs=s;b=x}}return bs>=.75?b:null}
 const ART=['ABBA','Queen','Michael Jackson','Madonna','Nena','Die Ärzte','Die Toten Hosen','Herbert Grönemeyer','Udo Jürgens','Helene Fischer','Robbie Williams','Coldplay','Rihanna','P!nk','Ed Sheeran','Falco','Peter Fox','Sarah Connor','Adele','Elton John'];
 const WD=[
 ['einer Farbe','rot|rote|roter|rotes|blau|blaue|blauer|blaues|gruen|gruene|gelb|gelbe|schwarz|schwarze|schwarzer|weiss|weisse|weisser|gold|golden|goldener|silber|lila|rosa|grau|bunt|red|blue|green|yellow|black|white|gold|golden|silver|purple|violet|pink|orange|grey|gray|brown'],
@@ -120,16 +122,27 @@ const DUR=30,x0bg=['#15131f','#070512'];
 function next(){const g=G;g.i++;$('au').pause();$('re').classList.remove('up');$('game').classList.remove('dn');$('cv').style.height='';if(g.i>=g.qs.length)return fin();const x=g.qs[g.i];if(!TH[g.k].cum)g.v=0;
 $('dots').innerHTML=g.qs.map((_,j)=>`<i><b style="width:${j<g.i?100:0}%"></b></i>`).join('');$('sc').textContent=g.sum;
 $('qt').textContent=x.a?`Nenne einen Song von ${x.a}`:`Nenne einen Song mit ${x.w[0]} im Titel`;$('in').value='';$('in').disabled=$('ok').disabled=false;$('in').placeholder=x.a?'Songtitel':'Titel, gern mit Interpret';$('ms').textContent='';$('in').focus();
-g.left=DUR;g.busy=false;g.done=false;clearInterval(g.iv);let l=performance.now();g.iv=setInterval(()=>{const n=performance.now();if(!g.busy)g.left-=(n-l)/1000;l=n;const f=$('tm');f.firstElementChild.style.width=clamp(g.left/DUR)*100+'%';f.classList.toggle('low',g.left<8);if(g.left<=0&&!g.busy)res(null)},100)}
+g.left=DUR;g.pend=null;g.busy=false;g.done=false;clearInterval(g.iv);let l=performance.now();g.iv=setInterval(()=>{const n=performance.now();if(!g.busy)g.left-=(n-l)/1000;l=n;const f=$('tm');f.firstElementChild.style.width=clamp(g.left/DUR)*100+'%';f.classList.toggle('low',g.left<8);if(g.left<=0&&!g.busy)res(null)},100)}
 async function send(e){e.preventDefault();const g=G,x=g&&g.qs[g.i],s=$('in').value.trim();if(!g||g.busy||g.done||s.length<2)return;g.busy=true;$('ok').disabled=true;$('ms').textContent='Suche den Song …';let r=null,er='';
 try{r=x.a?await ckA(x,s):await ckW(x,s);if(typeof r=='string'){er=r;r=null}}catch(_){er='Deezer antwortet gerade nicht. Versuch es nochmal.'}
-if(G!==g)return;g.busy=false;if(r){$('ms').textContent='';return res(r)}$('ok').disabled=false;$('ms').textContent=er;$('in').select()}
-async function ckA(x,s){let T;try{T=await x.pr}catch(_){x.pr=topOf(x.a);T=await x.pr}const pop=T.l[0].title;let h=hit(s,T.l);if(h){const k=T.l.indexOf(h);return {t:h,p:ptPos(k),w:`Platz ${k+1} der beliebtesten Songs von ${x.a}.`,pop}}
-const d=await dz('search?limit=40&q='+encodeURIComponent(`artist:"${x.a}" track:"${s}"`));h=hit(s,(d.data||[]).filter(y=>y.artist&&y.artist.id==T.id));if(!h)return `Den finde ich nicht bei ${x.a}. Tippfehler?`;const kk=T.l.findIndex(y=>base(y.title)==base(h.title));if(kk>=0)return {t:T.l[kk],p:ptPos(kk),w:`Platz ${kk+1} der beliebtesten Songs von ${x.a}.`,pop};return {t:h,p:100,w:`Steht nicht mal in den Top 100 von ${x.a}!`,pop}}
-async function ckW(x,s){const re=new RegExp('(^| )('+x.w[1]+')( |$)');const [ti,ar]=s.split(/\s+(?:-|–|von)\s+/);
-if(!re.test(nz(s)))return `Da steckt nichts mit ${x.w[0]} drin.`;
-let l=[];for(const [a,b] of ar?[[ti,ar],[ar,ti]]:[[s,'']]){const d=await dz('search?limit=40&q='+encodeURIComponent(b?`artist:"${b}" track:"${a}"`:`track:"${a}"`));l=(d.data||[]).filter(y=>re.test(base(y.title))&&(!b||sim(nz(b),nz(y.artist.name))>.7));const h=hit(a,l);if(h){/* bekannteste Fassung zählt */const same=l.filter(y=>base(y.title)==base(h.title)).sort((p,q)=>(q.rank||0)-(p.rank||0))[0];return {t:same,p:ptRank(same.rank||0),w:'Gewertet nach der Beliebtheit bei Deezer.'}}}
-return 'Den finde ich nicht. Schreib den Interpreten dazu, z. B. „Titel - Interpret“.'}
+if(G!==g)return;g.busy=false;if(r){if(r.ask)return ask(r);$('ms').textContent='';return res(r)}$('ok').disabled=false;$('ms').textContent=er;$('in').select()}
+/* Deezer sucht wörtlich. Bei Tippfehlern: freie Suche, dann jeweils ein Wort weglassen, und die Treffer selbst mit der Eingabe vergleichen */
+async function find(txt,pre,first,ok){const q1=(u)=>dz('search?limit=40&q='+encodeURIComponent(u)).then(d=>(d.data||[]).filter(y=>y.artist&&(!ok||ok(y)))),by=l=>l.sort((a,b)=>(b.rank||0)-(a.rank||0));
+let l=by(await q1(first)),h=hit(txt,l);if(h&&score(txt,h)>=.999)return {h,l,ex:true};
+const w=txt.split(/\s+/),v=[txt];if(w.length>1&&w.length<9)w.map((x,k)=>[x.length,k]).sort((a,b)=>b[0]-a[0]).slice(0,5).forEach(([,k])=>v.push(w.filter((_,m)=>m!=k).join(' ')));
+const r=await Promise.all(v.map(x=>q1((pre+' '+x).trim()).catch(()=>[])));l=by(l.concat(...r));h=hit(txt,l);return h?{h,l,ex:score(txt,h)>=.999}:null}
+const cl=s=>s.replace(/[’‘`´]/g,"'").replace(/["„“”]/g,'');
+async function ckA(x,s){s=cl(s);let T;try{T=await x.pr}catch(_){x.pr=topOf(x.a);T=await x.pr}const pop=T.l[0].title,pl=k=>({t:T.l[k],p:ptPos(k),w:`Platz ${k+1} der beliebtesten Songs von ${x.a}.`,pop});let h=hit(s,T.l);if(h)return pl(T.l.indexOf(h));
+const f=await find(s,x.a,`artist:"${x.a}" track:"${s}"`,y=>y.artist.id==T.id);if(!f)return `Den finde ich nicht bei ${x.a}. Tippfehler?`;
+const k=T.l.findIndex(y=>base(y.title)==base(f.h.title)),r=k>=0?pl(k):{t:f.h,p:100,w:`Steht nicht mal in den Top 100 von ${x.a}!`,pop};r.ask=!f.ex;return r}
+async function ckW(x,s){s=cl(s);const re=new RegExp('(^| )('+x.w[1]+')( |$)'),[ti,ar]=s.split(/\s+(?:-|–|von)\s+/);let f=null;
+for(const [a,b] of ar?[[ti,ar],[ar,ti]]:[[s,'']]){f=await find(a,b,b?`artist:"${b}" track:"${a}"`:`track:"${a}"`,b?y=>sim(nz(b),nz(y.artist.name))>.7:null);if(f&&re.test(base(f.h.title)))break}
+if(!f)return 'Den finde ich nicht. Schreib den Interpreten dazu, z. B. „Titel - Interpret“.';
+if(!re.test(base(f.h.title))){const g=hit(ti,f.l.filter(y=>re.test(base(y.title))));if(!g)return `In „${f.h.title}“ steckt nichts mit ${x.w[0]}.`;f={h:g,l:f.l,ex:false}}
+const same=f.l.filter(y=>base(y.title)==base(f.h.title)).sort((p,q)=>(q.rank||0)-(p.rank||0))[0];return {t:same,p:ptRank(same.rank||0),w:'Gewertet nach der Beliebtheit bei Deezer.',ask:!f.ex}}
+/* unsicherer Treffer: lieber nachfragen als falsch werten */
+function ask(r){const g=G;g.busy=true;g.pend=r;$('ms').innerHTML=`Meintest du <b>${esc(r.t.title)}</b> von ${esc(r.t.artist.name)}?<span class="yn"><button onclick="yes(1)">Ja</button><button onclick="yes(0)">Nein</button></span>`}
+function yes(k){const g=G,r=g.pend;if(!r)return;g.pend=null;g.busy=false;$('ms').textContent='';if(k)return res(r);$('ok').disabled=false;$('in').focus();$('in').select()}
 function res(r){const g=G;g.done=true;clearInterval(g.iv);$('in').blur();$('in').disabled=$('ok').disabled=true;const p=r?r.p:0,n=TH[g.k].tr.length;g.sum+=p;g.v=TH[g.k].cum?g.sum/(g.qs.length*100):p/100;
 g.log.push({q:$('qt').textContent,p,t:r?`${r.t.title} – ${r.t.artist.name}`:'keine Antwort'});$('dots').children[g.i].firstElementChild.style.width='100%';$('sc').textContent=g.sum;
 if(r&&r.t.preview){$('au').src=r.t.preview;$('au').play().catch(()=>{})}
