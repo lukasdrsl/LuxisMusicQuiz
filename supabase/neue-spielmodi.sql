@@ -18,6 +18,6 @@ end $$;
 
 -- 2) Neue Regeln: erlaubte Spielmodi und sinnvolle Punktzahl
 alter table public.scores add constraint scores_mode_check
-  check (mode in ('time','year','artist','quiz','intro','reise','mix','fos','film'));
+  check (mode in ('time','year','artist','quiz','intro','reise','mix','fos','film','tipp'));
 alter table public.scores add constraint scores_points_check
   check (points between 0 and 1000);
