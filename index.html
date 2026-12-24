@@ -145,6 +145,7 @@ button:disabled{opacity:.55;cursor:default}button.sel{border-color:var(--ac);opa
 body.tvm .w{max-width:none;padding:0}body.tvm #ptr{display:none}
 .tvw{position:fixed;inset:0;overflow:auto;background:radial-gradient(circle at 20% 0,#3a1c71,#17162b 60%);color:#fff;font-size:clamp(16px,1.6vw,26px)}
 .tvtop{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:2.2vh 4vw 0 4vw;opacity:.85;font-weight:600;padding-right:calc(4vw + 50px)}.tvlogo{font-weight:900;font-size:1.3em}.tvlogo i,.tvh i{font-style:normal;color:#ff4d8d}
+.tvsn{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);z-index:5;width:auto;margin:0;padding:.8em 1.6em;border:0;border-radius:99px;background:#ffd23f;color:#1b1430;font-weight:800;font-size:clamp(20px,2.4vw,40px);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}.tvsn:focus{outline:4px solid #fff;outline-offset:4px}
 .tvx{position:fixed;top:14px;right:14px;width:44px;height:44px;margin:0;padding:0;border-radius:50%;background:rgba(255,255,255,.12);border:0;color:#fff;text-align:center;z-index:2}
 .tvc{max-width:1400px;margin:0 auto;padding:4vh 4vw;text-align:center}
 .tvh{font-size:clamp(48px,7vw,120px);font-weight:900;letter-spacing:-.03em}.tvs{font-size:1.2em;opacity:.9;margin:1em auto;max-width:900px}
@@ -886,20 +887,22 @@ try{const j=await api('/tracks/'+id+'?market=from_token');if(j&&j.duration_ms){D
 return 210000}
 /* Startpunkt für Zeitlimit: ca. ein Drittel im Song (meist Refrain), mind. 30 s, und genug Zeit bis zum Ende */
 function snipStart(d){const lim=((cfg.timer||25)+5)*1000;let p=Math.max(30000,d*0.33);p=Math.min(p,Math.max(0,d-lim));return Math.round(p)}
-function setMsg(m,e){const el=document.getElementById('pm');if(el){el.textContent=m;el.className=(el.dataset&&el.dataset.k?el.dataset.k+' ':'')+(e?'err':'mut')}const np=document.getElementById('np');if(np)np.classList.toggle('g2play',/^♪/.test(m||''))}
+function setMsg(m,e){if(TV.on){tvSay('tvr',{m,e:e?1:0});return}const el=document.getElementById('pm');if(el){el.textContent=m;el.className=(el.dataset&&el.dataset.k?el.dataset.k+' ':'')+(e?'err':'mut')}const np=document.getElementById('np');if(np)np.classList.toggle('g2play',/^♪/.test(m||''))}
 async function playCur(rv){
 const s=PL;if(!s)return;
+if(tvSnd()){try{PV.pause()}catch(e){}setMsg('Song wird geladen …');mpSend('tvp',{s:[s[0],s[1],s[2],s[3]]});return}
+if(MP.on&&MP.host&&MP.music=='tv'){MP.loc=true;if(!MP.tvw){MP.tvw=1;toast('<span class="tbi">📺</span><span><b>Fernseher noch ohne Ton</b><small>Die Musik läuft so lange hier auf dem Handy</small></span>')}}
 if(!SP.on){pvPlay(s,rv);return}
 try{SP.player&&SP.player.activateElement&&SP.player.activateElement()}catch(e){}
 const myQ=QID;setMsg('Song wird geladen …');
 try{
 const id=await tid(s);if(!id)throw new Error('Song auf Spotify nicht gefunden.');
 const body={uris:['spotify:track:'+id]};
-if(cfg.timer||cfg.mid||cfg.mode=='bingo'||MP.on)body.position_ms=snipStart(await dur(id));
+if(cfg.timer||cfg.mid||cfg.mode=='bingo'||MP.on||TV.on)body.position_ms=snipStart(await dur(id));
 if(myQ!==QID)return;
 const dev=await spPlay(body);SP.lastDev=dev;setMsg('♪ Song läuft');if(!rv&&myQ===QID)startT()}
 catch(e){setMsg(spErr(e),1)}}
-async function pz(silent){PVQ++;{const np=document.getElementById('np');if(np)np.classList.remove('g2play')}try{PV.pause()}catch(e){}if(!SP.on){if(!silent)setMsg('Pausiert');return}
+async function pz(silent){PVQ++;if(tvSnd()){mpSend('tvz',{});if(!MP.loc){if(!silent)setMsg('Pausiert');return}MP.loc=false}{const np=document.getElementById('np');if(np)np.classList.remove('g2play')}try{PV.pause()}catch(e){}if(!SP.on){if(!silent)setMsg('Pausiert');return}
 try{if(SP.player&&SP.dev&&SP.lastDev==SP.dev){await SP.player.pause()}else{await api('/me/player/pause'+(SP.lastDev?'?device_id='+encodeURIComponent(SP.lastDev):''),{method:'PUT'})}if(!silent)setMsg('Pausiert')}
 catch(e){if(!silent)setMsg(e.message,1)}}
 
@@ -940,10 +943,12 @@ if(!best||best[0]<7)return null;DZ[k]=best[1].id;if(best[1].album)DZCV[k]=best[1
 
 async function pvPlay(s,rv){const my=++PVQ;setMsg('Hörprobe wird geladen …');
 try{const u=await dzFind(s);if(my!==PVQ)return;
+if(!u&&TV.on)return setMsg('Keine Hörprobe gefunden.');
 if(!u){const el=document.getElementById('pm');if(el){el.className='mut';el.innerHTML=`Keine Hörprobe gefunden. <a href="${sp(s)}" target="_blank" rel="noopener">In Spotify öffnen</a>`}if(!rv)startT();return}
 PV.src=u;await PV.play();setMsg('♪ Hörprobe läuft (30 Sek.)');if(!rv)startT()}
-catch(e){if(my!==PVQ)return;setMsg(e.name=='NotAllowedError'?'Tippe auf „Abspielen“, um die Hörprobe zu starten.':e.message,1);if(!rv)startT()}}
+catch(e){if(my!==PVQ)return;if(TV.on&&e.name=='NotAllowedError')return tvMute();setMsg(e.name=='NotAllowedError'?'Tippe auf „Abspielen“, um die Hörprobe zu starten.':e.message,1);if(!rv)startT()}}
 if(PV.addEventListener){PV.addEventListener('timeupdate',()=>{const b=document.getElementById('pvb');if(!b||!PV.duration||!isFinite(PV.duration))return;b.innerHTML=`<div class="tmb"><i style="width:${(PV.currentTime/PV.duration*100).toFixed(1)}%"></i></div><span>noch ${Math.max(0,Math.ceil(PV.duration-PV.currentTime))} Sek.</span>`});
+PV.addEventListener('ended',()=>{if(TV.on)tvSay('tvr',{m:'Hörprobe zu Ende. Tippe auf ▶ zum Wiederholen.',e:0})});
 ['pause','ended'].forEach(ev=>PV.addEventListener(ev,()=>{const np=document.getElementById('np');if(np&&!np._t)np.classList.remove('g2play')}));}
 /* iOS erlaubt Ton erst nach einem Tipp: beim ersten Tipp freischalten */
 const PVU=()=>{if(PV.dataset.u)return;PV.dataset.u=1;PV.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';PV.play().then(()=>PV.pause()).catch(()=>{})};
@@ -1015,7 +1020,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.39';
+const APPV='4.40';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1024,6 +1029,11 @@ const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@su
 s.onerror=()=>rej(new Error('Multiplayer konnte nicht geladen werden. Prüfe die Internetverbindung.'));document.head.appendChild(s)})}
 function mpErr(m,info){const el=document.getElementById('mpm');if(el){el.textContent=m||'';el.className=info?'mut':'err'}}
 function mpName(){const el=document.getElementById('mpn');const n=((el&&el.value)||'').trim().slice(0,20);if(!n){mpErr('Bitte gib zuerst deinen Namen ein.');return ''}ls.s('hd_name',n);return n}
+/* Ton über den Fernseher: der Fernseher meldet alle paar Sekunden, dass er spielen darf. Fehlt er, spielt das Handy des Gastgebers */
+const tvSnd=()=>MP.on&&MP.host&&MP.music=='tv'&&Date.now()-(MP.tvAt||0)<20000;
+function mpTvm(){mpSend('tvm',{mus:MP.music})}
+async function mpTvSet(v){cfg.mpmus=MP.music=v;cfgSave();MP.tvw=0;mpTvm();if(MP.view=='lobby')mpLobby();try{await MP.ch.track({name:MP.name,host:true,v:APPV,mus:MP.music})}catch(e){}}
+function mpTvs(p){const a=tvSnd();MP.tvAt=p.ok?Date.now():0;if(a!=tvSnd()&&MP.view=='lobby')mpLobby()}
 function mpMus(v){const n=document.getElementById('mpn');if(n&&n.value.trim())ls.s('hd_name',n.value.trim().slice(0,20));cfg.mpmus=v;mpHome()}
 /* ---------- Zeit-Rennen (Multiplayer, reihum, mit Klau-Chips) ---------- */
 const RC={st:null,deck:[],end:0,to:null,cd:null,mySel:null,myChal:null,by:''};
@@ -1078,7 +1088,7 @@ app.style.setProperty('--mc','#ea580c');
 app.innerHTML=`<div class="g2-top"><button class="g2-x" data-fn="menu" data-l="✕" aria-label="Raum verlassen" onclick="gQuit(this)">✕</button><span class="g2-chip">🏁 Zeit-Rennen · Ziel ${p.target}</span><span class="g2-sp"></span><span class="g2-pts"><i class="vin"></i> ${p.chips[me]||0}</span></div>
 <div class="rc-sb" id="rcsb">${rcBoard()}</div>
 <div class="rc-turn ${mine?'me':''}">${p.phase=='rev'?rcResText():mine?(p.phase=='place'?'🎯 Du bist dran! Wo gehört der Song in <b>deine</b> Zeitleiste?':'⏳ Die anderen können jetzt eine <i class="vin"></i> Platte setzen …'):(p.phase=='place'?`👀 <b>${an}</b> ordnet gerade ein`:(p.chips[me]||0)>0?(p.chal&&p.chal[me]!==undefined?'<i class="vin"></i> Deine Platte liegt. Warte auf die Auflösung …':p.pass&&p.pass[me]?'Du setzt diesmal keine Platte.':`Liegt <b>${an}</b> falsch? Tippe die richtige Lücke an und lege eine <i class="vin"></i> Platte drauf. Pro Lücke nur eine Platte.`):'Du hast keine Platte. Genaues Jahr erraten bringt Platten!')}</div>
-<div class="np" id="np"><div class="np-r">${MP.host||p.mus=='all'?`<button class="np-b sm" aria-label="Abspielen" onclick="playCur(1)">${gPlayIc}</button>`:''}<div class="np-t"><b>${esc(p.song[0])} – ${esc(p.song[1])}</b><small id="pm" data-k="np-s" class="np-s mut" aria-live="polite">${p.phase=='rev'?'Erschienen '+p.song[2]:MP.host||p.mus=='all'?'Tippe auf ▶':'🎵 Die Musik läuft beim Gastgeber'}</small></div>${MP.host||p.mus=='all'?`<button class="np-pz" aria-label="Pause" onclick="pz()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>`:''}</div>${gEq()}<div class="tm" id="rctm"></div></div>
+<div class="np" id="np"><div class="np-r">${MP.host||p.mus=='all'?`<button class="np-b sm" aria-label="Abspielen" onclick="playCur(1)">${gPlayIc}</button>`:''}<div class="np-t"><b>${esc(p.song[0])} – ${esc(p.song[1])}</b><small id="pm" data-k="np-s" class="np-s mut" aria-live="polite">${p.phase=='rev'?'Erschienen '+p.song[2]:MP.host||p.mus=='all'?'Tippe auf ▶':p.mus=='tv'?'🎵 Die Musik läuft über den Fernseher':'🎵 Die Musik läuft beim Gastgeber'}</small></div>${MP.host||p.mus=='all'?`<button class="np-pz" aria-label="Pause" onclick="pz()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>`:''}</div>${gEq()}<div class="tm" id="rctm"></div></div>
 ${mine&&p.phase=='place'&&(p.lives[me]||0)>0?`<label class="g2-bonus"><span>🎯 Genaues Jahr? <small>Richtig: +1 <i class="vin"></i> · falsch: ein ❤️ weg · ${'❤️'.repeat(p.lives[me])}${'🤍'.repeat(Math.max(0,rcLives(p.target)-p.lives[me]))}</small></span><input id="rcby" type="number" inputmode="numeric" placeholder="optional" value="${escA(RC.by)}" oninput="RC.by=this.value" aria-label="Genaues Jahr, optional"></label>`:''}
 <p class="g2-hint">${mine?'Deine Zeitleiste':'Zeitleiste von '+an} · früh oben, spät unten</p><div class="g2-tl" id="rctl"></div><div id="rcbar"></div>
 ${!mine?`<details class="rc-own"><summary>Deine Zeitleiste (${(p.tl[me]||[]).length} Karten)</summary><div class="g2-tl">${(p.tl[me]||[]).map(c=>`<div class="g2-tc"><span class="y">${c[2]}</span><div><b>${esc(c[1])}</b><small>${esc(c[0])}</small></div></div>`).join('')}</div></details>`:''}`;
@@ -1118,12 +1128,12 @@ if(!sbOn()){app.innerHTML=`<div class="hdr">${bi()}<h1>Multiplayer</h1></div><p 
 const m=cfg.mode;
 app.innerHTML=`<div class="hdr">${bi(m=='bingo'&&!jo?'bgStart':'')}<h1>${jo?'Raum beitreten':'Multiplayer'}</h1></div><p class="mut">${jo?'Gib den 4-stelligen Code ein, den dir der Gastgeber zeigt, oder öffne seinen Einladungslink.':'Spielt gleichzeitig auf mehreren Handys gegeneinander, zusammen in einem Raum oder online von überall.'}</p>
 <h2>Dein Name</h2><input id="mpn" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}">
-${jo?'':m=='intro'||m=='buzz'?`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 0">${MN[m]||'Team-Buzzer'} spielt ihr an einem Handy. Für Multiplayer wähle im Menü Zeitleiste, Jahr raten, Künstler raten, Quiz oder Bingo.</p></div>`:`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:m=='race'?`Zeit-Rennen: Reihum einordnen, wer zuerst ${cfg.rtarget||10} Karten hat, gewinnt. Jeder startet mit 1 <i class="vin"></i> Platte und ${rcLives(cfg.rtarget||10)} ❤️ für Jahr-Tipps.`:m=='tipp'?`Underground: Alle bekommen dieselbe Frage und tippen auf dem eigenen Handy einen Song. Je unbekannter, desto mehr Punkte. 5 Fragen, ${GT.durOf()} Sek. pro Frage.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><div style="font-weight:700;margin:4px 0 6px">Wo läuft die Musik?</div><div class="chips" style="margin-bottom:6px">${[['host','📢 Beim Gastgeber'],['all','🌍 Online, jeder selbst']].map(([v,l])=>`<button class="chip ${cfg.mpmus==v?'on':''}" onclick="mpMus('${v}')">${l}</button>`).join('')}</div><p class="mut" style="margin:0 0 10px;font-size:.9rem">${cfg.mpmus=='all'?'Jeder hört die Songs auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid. Wer Spotify verbunden hat, hört den ganzen Song, alle anderen eine 30-Sekunden-Hörprobe.':'Ihr sitzt zusammen, die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.'}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>`}
+${jo?'':m=='intro'||m=='buzz'?`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 0">${MN[m]||'Team-Buzzer'} spielt ihr an einem Handy. Für Multiplayer wähle im Menü Zeitleiste, Jahr raten, Künstler raten, Quiz oder Bingo.</p></div>`:`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:m=='race'?`Zeit-Rennen: Reihum einordnen, wer zuerst ${cfg.rtarget||10} Karten hat, gewinnt. Jeder startet mit 1 <i class="vin"></i> Platte und ${rcLives(cfg.rtarget||10)} ❤️ für Jahr-Tipps.`:m=='tipp'?`Underground: Alle bekommen dieselbe Frage und tippen auf dem eigenen Handy einen Song. Je unbekannter, desto mehr Punkte. 5 Fragen, ${GT.durOf()} Sek. pro Frage.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><div style="font-weight:700;margin:4px 0 6px">Wo läuft die Musik?</div><div class="chips" style="margin-bottom:6px">${[['host','📢 Beim Gastgeber'],['tv','📺 Über den Fernseher'],['all','🌍 Online, jeder selbst']].map(([v,l])=>`<button class="chip ${cfg.mpmus==v?'on':''}" onclick="mpMus('${v}')">${l}</button>`).join('')}</div><p class="mut" style="margin:0 0 10px;font-size:.9rem">${cfg.mpmus=='all'?'Jeder hört die Songs auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid. Wer Spotify verbunden hat, hört den ganzen Song, alle anderen eine 30-Sekunden-Hörprobe.':cfg.mpmus=='tv'?'Der Fernseher spielt die Songs als 30-Sekunden-Hörproben und zeigt die Fragen groß. Wie du ihn verbindest, steht gleich im Raum.':'Ihr sitzt zusammen, die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.'}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>`}
 <div class="card"><b>Raum beitreten</b><input id="mpc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="Code, z. B. K7MX" style="margin-top:10px;text-transform:uppercase;letter-spacing:.15em"><button class="go" style="margin:0" onclick="mpJoinBtn()">Beitreten</button><button class="ghost" style="margin:8px 0 0" onclick="tvJoin()">📺 Als Fernseher zuschauen</button></div>
 <p id="mpm" class="err" aria-live="polite"></p>${m=='bingo'&&!jo?'<button class="ghost" onclick="bgStart()">← Zurück zum Bingo-Menü</button>':'<button class="ghost" onclick="menu()">Zurück zum Menü</button>'}`}
 async function mpConnect(code,host,name){
 await loadSBJS();if(!SBC)SBC=window.supabase.createClient(SB_URL,SB_KEY);
-Object.assign(MP,{music:host?MP.music:'host',on:true,host,code,name,players:{},names:{},hostHere:false,pid:(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now())});
+Object.assign(MP,{tvAt:0,tvw:0,loc:false,music:host?MP.music:'host',on:true,host,code,name,players:{},names:{},hostHere:false,pid:(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now())});
 const ch=SBC.channel('hitduell-'+code,{config:{broadcast:{self:false},presence:{key:MP.pid}}});MP.ch=ch;
 ch.on('presence',{event:'sync'},mpPresence);
 ch.on('broadcast',{event:'a'},({payload:p})=>{if(MP.host)mpRecv(p.pid,p.k,p.qi,p.by)});
@@ -1136,7 +1146,10 @@ ch.on('broadcast',{event:'bspin'},({payload:p})=>{if(MP.host)return;bmClientSpin
 ch.on('broadcast',{event:'ac'},({payload:p})=>{if(!MP.host&&p.qi===MP.qi&&p.w){MP.acw=p.w;mpAC()}});
 ch.on('broadcast',{event:'rc'},({payload:p})=>{if(!MP.host)rcRecv(p,false)});
 ch.on('broadcast',{event:'ra'},({payload:p})=>{if(MP.host)rcAct(p.pid,p)});
-ch.on('broadcast',{event:'hello'},({payload:p})=>{if(MP.host)mpState(p.pid)});
+ch.on('broadcast',{event:'hello'},({payload:p})=>{if(MP.host){mpTvm();mpState(p.pid)}});
+ch.on('broadcast',{event:'tvm'},({payload:p})=>{if(!MP.host&&MP.music!==p.mus){MP.music=p.mus;if(MP.view=='lobby')mpLobby()}});
+ch.on('broadcast',{event:'tvs'},({payload:p})=>{if(MP.host)mpTvs(p)});
+ch.on('broadcast',{event:'tvr'},({payload:p})=>{if(tvSnd())setMsg(String(p.m||'').slice(0,120),p.e)});
 ch.on('broadcast',{event:'state'},({payload:p})=>{if(!MP.host&&p.to===MP.pid)mpOnState(p)});
 ch.on('broadcast',{event:'go'},({payload:p})=>{if(!MP.host&&MP.view=='q'&&p.qi===MP.qi)mpResume(p.dur)});
 ch.on('broadcast',{event:'lobby'},()=>{if(!MP.host){MP.view='lobby';mpLobby()}});
@@ -1176,7 +1189,7 @@ if(MP.on&&!MP.host)mpSend('hello',{pid:MP.pid});
 if(TPAUSE){TPAUSE=false;TEND=Date.now()+cfg.timer*1000;tick();TM=setInterval(tick,200)}});
 window.addEventListener('pageshow',()=>{if(MP.on&&!MP.host)mpSend('hello',{pid:MP.pid})});
 function mpPresence(){if(!MP.ch)return;const st=MP.ch.presenceState(),pl={};let hh=false;
-for(const k in st){const m=st[k]&&st[k][0];if(!m)continue;pl[k]=m.name;MP.names[k]=m.name;if(m.host){hh=true;if(m.mus)MP.music=m.mus}}
+for(const k in st){const m=st[k]&&st[k][st[k].length-1];if(!m)continue;pl[k]=m.name;MP.names[k]=m.name;if(m.host){hh=true;if(m.mus)MP.music=m.mus}}
 MP.players=pl;MP.hostHere=hh;if(MP.host&&MP.mode=='bingo'&&MP.bcards)for(const k in pl)if(!MP.bcards[k])MP.bcards[k]=bgCard();MP.vers={};for(const k in st){const m=st[k]&&st[k][0];if(m)MP.vers[k]=m.v||'alt'}if(MP.view=='lobby')mpLobby();if(MP.host&&RC.st&&RC.st.phase=='place'&&!pl[rcActive()])rcLock(null);mpAC()}
 async function mpCleanup(){clearInterval(MP.cd);clearTimeout(MP.to);clearTimeout(RC.to);clearInterval(RC.cd);RC.st=null;RC.view=null;
 if(MP.ch){const c=MP.ch;MP.ch=null;try{await c.untrack()}catch(e){}try{await SBC.removeChannel(c)}catch(e){}}
@@ -1210,10 +1223,10 @@ const n=document.getElementById('mpn');if(n&&!n.value)n.focus();if(n)n.addEventL
 function mpLobby(){const ps=Object.entries(MP.players);
 app.innerHTML=`<h1>Multiplayer</h1><div class="card" style="text-align:center"><div class="mut">Raum-Code</div><div class="code">${esc(MP.code)}</div><p class="mut" style="margin:0">${MP.host?'Die anderen öffnen die App, tippen auf „Multiplayer“ und geben diesen Code ein.':'Du bist drin! Warte, bis der Gastgeber startet.'}</p></div>
 <h2>Spieler (${ps.length})</h2><div class="card">${ps.map(([k,n])=>`<div class="pl"><span>${esc(n)}${k==MP.pid?' (du)':''}</span>${MP.vers&&MP.vers[k]&&MP.vers[k]!==APPV?'<span class="err">alte Version</span>':''}</div>`).join('')||'<p class="mut" style="margin:0">Noch niemand da.</p>'}</div>
-<div class="card" style="padding:12px 16px">${MP.music=='all'?`<b>🌍 Online:</b> Jeder hört die Musik auf seinem eigenen Gerät.${SP.on?' Dein Spotify ist verbunden, die Songs starten automatisch.':' <span class="mut">Du bist nicht mit Spotify verbunden, deshalb hörst du 30-Sekunden-Hörproben direkt in der App.</span>'}`:'<b>📢 Musik beim Gastgeber:</b> Hört gemeinsam über seine Box oder den Fernseher.'}</div>
+<div class="card" style="padding:12px 16px">${MP.music=='all'?`<b>🌍 Online:</b> Jeder hört die Musik auf seinem eigenen Gerät.${SP.on?' Dein Spotify ist verbunden, die Songs starten automatisch.':' <span class="mut">Du bist nicht mit Spotify verbunden, deshalb hörst du 30-Sekunden-Hörproben direkt in der App.</span>'}`:MP.music=='tv'?'<b>📺 Musik über den Fernseher:</b> Die Songs laufen dort als Hörproben.':'<b>📢 Musik beim Gastgeber:</b> Hört gemeinsam über seine Box oder den Fernseher.'}</div>
 ${MP.vers&&Object.values(MP.vers).some(v=>v!==APPV)?`<p class="err">Mindestens ein Gerät hat eine andere Version. Dort die App komplett schließen und neu öffnen, sonst kann es Fehler geben.</p>`:''}
 ${MP.host?`<p class="mut">${MP.mode=='bingo'?`Bingo · ${MP.blvl=='A'?'Einsteiger':'Profi'} · ${MP.banim=='slot'?'Jukebox-Walze':'Drehrad'} · 25 Sek. pro Song`:MP.mode=='race'?`🏁 Zeit-Rennen · Ziel ${MP.rtarget} Karten · <i class="vin"></i> 1 Platte · ${'❤️'.repeat(rcLives(MP.rtarget))}`:MP.mode=='tipp'?`💿 Underground · 5 Fragen · ${MP.dur} Sek. pro Frage`:`${MN[MP.mode]} · ${cfg.len} Fragen · ${MP.dur} Sek. pro Frage`}</p><button class="go" style="margin-top:0" onclick="mpStart()">Spiel starten</button>`:''}
-${MP.host?`<div class="card" style="padding:12px 16px"><b>📺 Große Anzeige:</b> Öffne auf Fernseher oder Laptop <b>lukasdrsl.github.io/LuxisMusicQuiz/?tv=${esc(MP.code)}</b>. Dort sehen alle Fragen, Countdown und Punktestand groß.</div>`:''}<button class="ghost" onclick="mpInvite()">📨 Freunde einladen</button><p id="inv" class="mut" aria-live="polite" style="text-align:center;margin:0 0 8px"></p>
+${MP.host?`<div class="card" style="padding:12px 16px"><b>📺 Große Anzeige:</b> Öffne auf Fernseher oder Laptop <b>lukasdrsl.github.io/LuxisMusicQuiz/?tv=${esc(MP.code)}</b>. Dort sehen alle Fragen, Countdown und Punktestand groß.<div style="font-weight:700;margin:12px 0 6px">Ton über den Fernseher?</div><div class="chips"><button class="chip ${MP.music=='tv'?'on':''}" onclick="mpTvSet('tv')">🔊 Ja</button><button class="chip ${MP.music!='tv'?'on':''}" onclick="mpTvSet('host')">Nein</button></div>${MP.music=='tv'?`<p class="${tvSnd()?'':'mut'}" style="margin:8px 0 0;font-weight:600">${tvSnd()?'✅ Fernseher verbunden, Ton ist an.':'⏳ Öffne den Raum am Fernseher und drücke dort auf „Ton einschalten“. Bis dahin läuft die Musik auf deinem Handy.'}</p>`:''}</div>`:''}<button class="ghost" onclick="mpInvite()">📨 Freunde einladen</button><p id="inv" class="mut" aria-live="polite" style="text-align:center;margin:0 0 8px"></p>
 <button class="ghost" onclick="mpLeave()">${MP.host?'Raum schließen':'Raum verlassen'}</button>`}
 const mpGr=()=>MP.dur*1000+(MP.mode=='tipp'?6000:800); /* Underground: laufende Songsuche darf noch fertig werden */
 function mpBuild(){const n=cfg.len,m=MP.mode;if(m=='tipp')return GT.mpQs();if(m!='mix')return mpBuild1(m,n);
@@ -1247,7 +1260,7 @@ MP.to=setTimeout(mpReveal,mpGr())}
 const mpOwn=(p,isHost)=>!isHost&&p.mus=='all'&&p.song;
 function mpQView(p,isHost){if(p.kind=='tipp')return GT.mpQ(p,isHost);if(mpOwn(p,isHost))PL=p.song;if(p.kind=='bingo')return bmQView(p,isHost);
 app.innerHTML=`${bk()}<div class="top"><span>Frage ${p.qi+1} von ${p.n}</span><span>Raum ${esc(MP.code)}</span></div>
-<div class="card"><div class="mut">${esc(p.head)}</div><h2>${esc(p.prompt)}</h2>${isHost||mpOwn(p,isHost)?mpPlayBtn(0):'<p class="mut" style="margin:0">🎵 Hör gut hin, die Musik läuft beim Gastgeber.</p>'}<div id="tm" class="tm"></div></div>
+<div class="card"><div class="mut">${esc(p.head)}</div><h2>${esc(p.prompt)}</h2>${isHost||mpOwn(p,isHost)?mpPlayBtn(0):'<p class="mut" style="margin:0">🎵 Hör gut hin, die Musik läuft '+(p.mus=='tv'?'über den Fernseher':'beim Gastgeber')+'.</p>'}<div id="tm" class="tm"></div></div>
 <div id="ops">${p.kind=='time'?mpTLView(p):p.opts.map((o,k)=>`<button onclick="mpAnswer(${k})">${esc(o)}</button>`).join('')}</div>
 <p class="mut" id="ac"></p>${isHost?`<button class="ghost" onclick="mpReveal()">Jetzt auflösen</button>`:''}`;
 mpAC();mpCountdown(p.dur);if(mpOwn(p,isHost))playCur(1)}
@@ -1338,7 +1351,7 @@ else if(t=='dec')ops=`<div class="chips">${E.map(e=>`<button class="chip" data-v
 else if(t=='opt')ops=p.opts.map(o=>B(o,esc(o))).join('');
 else ops=`<input id="bmy" type="number" inputmode="numeric" placeholder="Jahr, z. B. 1994"><button class="go" style="margin-top:0" onclick="bmYear()">Antworten</button>`;
 app.innerHTML=bmTop(p.qi)+`<div class="card" style="text-align:center"><div class="bgcat" style="background:${c[2]}">${esc(k)}<small>${esc(c[1])}</small></div>
-<div style="margin-top:12px">${isHost||mpOwn(p,isHost)?mpPlayBtn(0):'<p class="mut" style="margin:0">🎵 Hör gut hin, die Musik läuft beim Gastgeber.</p>'}</div><div id="tm" class="tm"></div></div>
+<div style="margin-top:12px">${isHost||mpOwn(p,isHost)?mpPlayBtn(0):'<p class="mut" style="margin:0">🎵 Hör gut hin, die Musik läuft '+(p.mus=='tv'?'über den Fernseher':'beim Gastgeber')+'.</p>'}</div><div id="tm" class="tm"></div></div>
 <div id="ops">${ops}</div><p class="mut" id="ac"></p>${isHost?`<button class="ghost" onclick="mpReveal()">Jetzt auflösen</button>`:''}`;
 const y=document.getElementById('bmy');if(y)y.addEventListener('keydown',e=>{if(e.key=='Enter')bmYear()});
 mpAC();mpCountdown(p.dur);if(mpOwn(p,isHost))playCur(1)}
@@ -1559,7 +1572,7 @@ function tut(){app.innerHTML=`<div class="hdr">${bi()}<h1>Anleitung</h1></div>
 <li><b>Statistik &amp; Abzeichen:</b> Die App zählt mit, wie viele Songs du richtig hast, nach Jahrzehnt und Stil, deine beste Serie und deine Rekorde. Für besondere Leistungen gibt es Abzeichen. Alles wird nur auf diesem Handy gespeichert, getrennt für jeden Spielernamen. Den Spieler wechselst du auf der Statistik-Seite.</li>
 <li><b>Bingo:</b> Wer dran ist, dreht das Rad (oder die Jukebox-Walze). Es zeigt eine Kategorie, z. B. „Jahrzehnt“. Dann läuft der Song 25 Sekunden, jeder notiert seine Antwort. Wer richtig lag, tippt innerhalb von 30 Sekunden selbst ein freies Feld in der Farbe der Kategorie an, sonst setzt die App das Kreuz. Wer zuerst eine volle Reihe hat, waagerecht, senkrecht oder diagonal, hat BINGO! Stufe und Animation wählt ihr nach dem Start. Spielt im Multiplayer (jeder mit eigenem Handy und eigener Karte, die App wertet aus), gemeinsam an einem Handy oder mit ausgedruckten Papier-Karten.</li>
 <li><b>Multiplayer:</b> Einer tippt auf „Multiplayer → Raum erstellen“ und bekommt einen Code. Alle anderen geben den Code auf ihrem Handy ein. Die Musik läuft beim Gastgeber, alle antworten gleichzeitig. Richtige Antworten geben bis zu 1000 Punkte, je schneller, desto mehr. In der Zeitleiste gibt das genaue Jahr +250 Bonus, mit eigenen Leben für jeden Spieler. Bis die Zeit um ist oder der Gastgeber auf „Jetzt auflösen“ tippt, kann jeder seine Antwort noch ändern. Gewertet wird die letzte Antwort, die Geschwindigkeit zählt ab der letzten Änderung.</li>
-<li><b>Musik im Multiplayer:</b> Beim Erstellen wählt der Gastgeber „Beim Gastgeber“ (ihr sitzt zusammen, Musik über seine Box) oder „Online, jeder selbst“ (jeder hört auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid). Wer nicht mit Spotify verbunden ist, hört automatisch eine 30-Sekunden-Hörprobe.</li>
+<li><b>Musik im Multiplayer:</b> Beim Erstellen wählt der Gastgeber „Beim Gastgeber“ (ihr sitzt zusammen, Musik über seine Box), „Über den Fernseher“ (die Große Anzeige spielt die Hörproben) oder „Online, jeder selbst“ (jeder hört auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid). Wer nicht mit Spotify verbunden ist, hört automatisch eine 30-Sekunden-Hörprobe.</li>
 <li><b>Bestenliste:</b> Nach jeder Runde kannst du dich mit deinem Namen in die Online-Bestenliste eintragen. Sie ist nach Spielmodus, Schwierigkeit und Rundenlänge getrennt, damit fair verglichen wird. Pro Name zählt dort nur dein Rekord.</li>
 <li>Eine Runde hat 10, 20 oder 30 Songs. Mehrere Spieler wechseln sich nach jedem Song ab und vergleichen am Ende ihre Punkte.</li></ol>
 <button class="go" onclick="menu()">Zurück zum Menü</button>`}
@@ -1848,7 +1861,7 @@ function hmSel(){if(cfg.favOnly)return '❤️ Nur deine Lieblingssongs';const e
 function hmOpen(id,keep){const x=HG.find(g=>g.id==id);if(!x)return;HCUR=id;cfg.mode=id;const sh=document.getElementById('hmsh'),bgd=document.getElementById('hmsbg');if(!sh)return;const st=sh.scrollTop;
 const pl=x.pl.map(p=>p=='1'?'Allein':p=='mp'?'Mehrere Handys':'An einem Handy').join(' · ');
 const ch=(k,arr,f)=>`<div class="chips">${arr.map(v=>`<button class="chip ${cfg[k]==v?'on':''}" onclick="hmSet('${k}',${typeof v=='string'?`'${v}'`:v})">${f(v)}</button>`).join('')}</div>`;
-let set='';if(id=='tipp')set+=`<div class="hm-sl">Gestaltung</div>${ch('gview',['crowd','shop'],v=>v=='crowd'?'🎤 Konzert':'💿 Plattenladen')}`;if(id=='intro')set+=`<div class="hm-sl">Zeitstufen</div>${ch('istep',['leicht','mittel','schwer'],v=>({leicht:'Leicht · 1–8 s',mittel:'Mittel · ab 0,1 s',schwer:'Schwer · 8 Stufen'})[v])}`;if(id=='fos')set+=`<div class="hm-sl">Anzeige</div>${ch('fview',['see','blind'],v=>v=='see'?'👀 Titel zeigen':'🎧 Nur hören')}<div class="hm-sl">Zeitlimit pro Song</div>${ch('ftimer',[0,5,10,15],t=>t?'⏱ '+t+' Sek.':'Aus')}`;if(id=='race'){set+=`<div class="hm-sl">Ziel: Karten richtig einordnen</div>${ch('rtarget',[5,10,15],n=>n+' Karten')}<div class="hm-sl">Wo läuft die Musik?</div>${ch('mpmus',['host','all'],v=>v=='host'?'📢 Beim Gastgeber':'🌍 Jeder selbst')}`}else if(id!='bingo'){
+let set='';if(id=='tipp')set+=`<div class="hm-sl">Gestaltung</div>${ch('gview',['crowd','shop'],v=>v=='crowd'?'🎤 Konzert':'💿 Plattenladen')}`;if(id=='intro')set+=`<div class="hm-sl">Zeitstufen</div>${ch('istep',['leicht','mittel','schwer'],v=>({leicht:'Leicht · 1–8 s',mittel:'Mittel · ab 0,1 s',schwer:'Schwer · 8 Stufen'})[v])}`;if(id=='fos')set+=`<div class="hm-sl">Anzeige</div>${ch('fview',['see','blind'],v=>v=='see'?'👀 Titel zeigen':'🎧 Nur hören')}<div class="hm-sl">Zeitlimit pro Song</div>${ch('ftimer',[0,5,10,15],t=>t?'⏱ '+t+' Sek.':'Aus')}`;if(id=='race'){set+=`<div class="hm-sl">Ziel: Karten richtig einordnen</div>${ch('rtarget',[5,10,15],n=>n+' Karten')}<div class="hm-sl">Wo läuft die Musik?</div>${ch('mpmus',['host','tv','all'],v=>({host:'📢 Beim Gastgeber',tv:'📺 Fernseher',all:'🌍 Jeder selbst'})[v])}`}else if(id!='bingo'){
 if(id!='buzz')set+=`<div class="hm-sl">Schwierigkeit</div>${ch('diff',D,d=>d[0].toUpperCase()+d.slice(1))}`;
 if(id!='reise'&&id!='fos'&&id!='tipp')set+=`<div class="hm-sl">Länge</div>${ch('len',N,n=>n+(id=='quiz'?' Fragen':' Songs'))}`;
 if(id!='intro'&&id!='buzz'&&id!='reise'&&id!='fos'&&id!='film'&&id!='cue'&&id!='tipp')set+=`<div class="hm-sl">Zeitlimit</div>${ch('timer',TL,t=>t?t+' Sek.':'Aus')}`}
@@ -1904,22 +1917,34 @@ function fit2(s){return GOK(s,cfg.genres)&&(cfg.lang=="Alle"||(cfg.lang=="Deutsc
 function rzTrack(){return `<div class="rzt">${RZ.decs.map((d,k)=>`<span class="${k<RZ.pos?'done':k==RZ.pos?'now':''}">${k==RZ.pos?'<i>🚂</i>':''}${lab(d)}</span>`).join('')}<span class="${RZ.pos>=RZ.decs.length?'now':''}">🏁</span></div>`}
 /* ---------- Fernseh-Modus (Zuschauer-Bildschirm) ---------- */
 const TV={on:false,ch:null,code:'',pid:'',players:{},ans:0,tot:0,qi:-1,cd:null,view:''};
+const tvSay=(ev,p)=>{if(TV.ch)TV.ch.send({type:'broadcast',event:ev,payload:p})};
+/* Ton am Fernseher: Browser erlauben ihn oft erst nach einem Knopfdruck */
+function tvBtn(){let b=document.getElementById('tvsn');const show=TV.on&&TV.mus=='tv'&&!TV.snd;if(!show){if(b)b.remove();return}if(b)return;b=document.createElement('button');b.id='tvsn';b.className='tvsn';b.textContent='🔊 Ton einschalten';b.onclick=()=>tvUnl(1);document.body.appendChild(b);b.focus()}
+function tvBeat(){if(TV.on&&TV.mus=='tv')tvSay('tvs',{ok:!!TV.snd})}
+function tvMute(){TV.snd=false;TV.pend=1;tvBtn();tvBeat();setMsg('Drücke am Fernseher auf „Ton einschalten“.',1)}
+async function tvUnl(tap){PV.dataset.u=1;try{PV.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';await PV.play();TV.snd=true}catch(e){TV.snd=tap&&e.name!='NotAllowedError'}tvBtn();tvBeat();if(TV.snd&&TV.pend){TV.pend=0;if(TV.lastP)tvPlay(TV.lastP)}}
+function tvMus(p){const was=TV.mus;TV.mus=p.mus;if(p.mus!='tv'){if(was=='tv')pz(1);tvBtn();return}if(TV.snd){tvBeat();return}if(was!='tv')tvUnl(0);else tvBeat()}
+function tvPlay(p){TV.lastP=p;if(p.u){if(!/^https:\/\/[^/]*\.dzcdn\.net\//.test(p.u))return;PVQ++;PV.src=p.u;PV.play().catch(e=>{if(e.name=='NotAllowedError')tvMute()});return}if(!Array.isArray(p.s))return;PL=SK[p.s[0]+'|'+p.s[1]]||p.s;playCur(1)}
+/* Zeit-Rennen auf dem Fernseher */
+function tvRc(p){const N=k=>esc((p.names||{})[k]||'?'),pts=p.order.filter(k=>p.tl[k]).map(k=>({name:(p.names||{})[k]||'?',pts:p.tl[k].length-1,k})).sort((a,b)=>b.pts-a.pts);if(p.phase=='end')return tvEnd({st:pts});
+const key=p.turn+p.phase,neu=TV.rk!=key||TV.view!='race';TV.rk=key;TV.view='race';if(!neu)return;const t={place:`${N(p.active)} ordnet ein`,chal:'Liegt das richtig? Jetzt könnt ihr klauen!',rev:'Erschienen '+p.song[2]}[p.phase]||'';
+app.innerHTML=`<div class="tvw">${tvHead('Zeit-Rennen · Ziel '+p.target+' Karten')}<div class="tvc"><div class="tvhd">${t}</div><div class="tvq">${esc(p.song[0])} – ${esc(p.song[1])}</div><div class="tvtl">${(p.tl[p.active]||[]).map(s=>`<div><b>${s[2]}</b><small>${esc(s[1])}</small></div>`).join('')}</div><div class="tvtm" id="tvtm"></div><ol class="tvlb" style="max-width:620px;margin:20px auto 0">${pts.map(x=>`<li><span>${x.k==p.active?'▶ ':''}${esc(x.name)}</span><b>${x.pts}</b></li>`).join('')}</ol></div></div>`;if(p.rem)tvCount(p.rem)}
 function tvJoin(){const el=document.getElementById('mpc'),code=((el&&el.value)||'').trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(code))return mpErr('Bitte zuerst den 4-stelligen Code eingeben.');tvStart(code)}
 async function tvStart(code){newQ();document.body.classList.add('tvm');app.innerHTML=`<div class="tvw"><div class="tvc"><div class="tvh">Hit-Duell<i>.</i></div><p class="tvs">Verbinde mit Raum ${esc(code)} …</p></div></div>`;
 try{await loadSBJS();if(!SBC)SBC=window.supabase.createClient(SB_URL,SB_KEY);
-Object.assign(TV,{on:true,code,pid:'tv-'+Math.random().toString(36).slice(2),players:{},qi:-1,view:''});
+Object.assign(TV,{on:true,code,pid:'tv-'+Math.random().toString(36).slice(2),players:{},qi:-1,view:'',mus:'',snd:false,pend:0,lastP:null,rk:''});clearInterval(TV.hb);TV.hb=setInterval(tvBeat,7000);
 const ch=SBC.channel('hitduell-'+code,{config:{broadcast:{self:false},presence:{key:TV.pid}}});TV.ch=ch;
 ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),pl={};for(const k in st){const m=st[k]&&st[k][0];if(m&&m.name)pl[k]=m.name}TV.players=pl;if(TV.view=='lobby')tvLobby();tvAC()});
 const B=(ev,f)=>ch.on('broadcast',{event:ev},({payload:p})=>{try{f(p)}catch(e){}});
-B('q',tvQ);B('r',tvR);B('end',tvEnd);B('lobby',tvLobby);B('bs',tvBs);B('bspin',p=>{if(TV.view=='bs')bgAnim(p.i,()=>{})});
+B('tvm',tvMus);B('tvp',p=>{if(TV.mus!='tv')tvMus({mus:'tv'});tvPlay(p)});B('tvz',()=>{TV.lastP=null;pz(1)});B('rc',tvRc);B('q',tvQ);B('r',tvR);B('end',tvEnd);B('lobby',tvLobby);B('bs',tvBs);B('bspin',p=>{if(TV.view=='bs')bgAnim(p.i,()=>{})});
 B('a',p=>{if(p.qi===TV.qi&&!TV.host){TV.ans++;tvAC()}});B('ac',p=>{if(p.qi===TV.qi){TV.host=1;TV.ans=p.a;TV.tot=p.n;tvAC()}});
 B('go',p=>{if(TV.view=='q'&&p.qi===TV.qi)tvCount(p.dur)});
-B('state',p=>{if(p.to!==TV.pid)return;if(p.view=='q')tvQ(p.q);else if(p.view=='r')tvR(p.r);else if(p.view=='end')tvEnd(p);else if(p.view=='bwait')tvBs(p.bs);else tvLobby()});
+B('state',p=>{if(p.to!==TV.pid)return;if(p.view=='q')tvQ(p.q);else if(p.view=='r')tvR(p.r);else if(p.view=='end')tvEnd(p);else if(p.view=='bwait')tvBs(p.bs);else if(p.view=='race')tvRc(p.rc);else tvLobby()});
 B('close',()=>{tvStop();app.innerHTML=`<div class="tvw"><div class="tvc"><div class="tvh">Hit-Duell<i>.</i></div><p class="tvs">Der Gastgeber hat den Raum geschlossen. Danke fürs Spielen! 🎶</p><button class="go" style="max-width:320px;margin:24px auto 0" onclick="menu()">Zum Menü</button></div></div>`});
 await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('Keine Verbindung zum Raum.')),10000);ch.subscribe(st=>{if(st==='SUBSCRIBED'){clearTimeout(t);res()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(t);rej(new Error('Verbindung fehlgeschlagen.'))}})});
 tvLobby();ch.send({type:'broadcast',event:'hello',payload:{pid:TV.pid}})}
 catch(e){tvStop();app.innerHTML=`<div class="tvw"><div class="tvc"><p class="tvs">${esc(e.message)}</p><button class="go" style="max-width:320px;margin:24px auto 0" onclick="menu()">Zum Menü</button></div></div>`}}
-async function tvStop(){clearInterval(TV.cd);document.body.classList.remove('tvm');if(TV.ch){const c=TV.ch;TV.ch=null;try{await SBC.removeChannel(c)}catch(e){}}TV.on=false}
+async function tvStop(){clearInterval(TV.cd);clearInterval(TV.hb);if(TV.mus=='tv')tvSay('tvs',{ok:false});try{PV.pause()}catch(e){}TV.mus='';tvBtn();document.body.classList.remove('tvm');if(TV.ch){const c=TV.ch;TV.ch=null;try{await SBC.removeChannel(c)}catch(e){}}TV.on=false}
 const tvX=()=>`<button class="tvx" onclick="tvStop().then(menu)" aria-label="Fernseh-Modus beenden">✕</button>`;
 function tvHead(l,r){return `${tvX()}<div class="tvtop"><span class="tvlogo">Hit-Duell<i>.</i></span><span>${l||''}</span><span>Raum <b>${esc(TV.code)}</b>${r?' · '+r:''}</span></div>`}
 function tvLobby(){TV.view='lobby';clearInterval(TV.cd);const ps=Object.values(TV.players);
@@ -2550,7 +2575,7 @@ function mpGo(d){const g=G;if(!g||!g.mp||!alive(g))return false;if(!g.done){g.du
 function mpR(r,isHost){if(!(G&&G.mp&&alive(G))){G={mp:1,k:cfg.gview=='shop'?'shop':'crowd',i:r.qi,v:0,sum:0,qs:Array(r.n).fill(0)};shown=0;shell();$('gtd').innerHTML=G.qs.map(()=>'<i></i>').join('')}
 const g=G,me=r.st.find(y=>y.pid==MP.pid),L=r.st.map(y=>Object.assign({},y,(r.ans||{})[y.pid]||{t:''})).sort((a,b)=>b.g-a.g),top=L[0]&&L[0].g>0?L[0].g:-1;clearInterval(g.iv);g.done=true;g.mine=null;g.i=r.qi;g.sum=me?me.pts:0;g.v=TH[g.k].cum?g.sum/(r.n*100):(me?me.g:0)/100;
 $('gtq').textContent=r.prompt;$('gts').textContent=g.sum;[...$('gtd').children].forEach((d,j)=>d.className=j<=r.qi?'f':'');
-if((isHost||r.mus=='all')&&r.pv){try{PV.src=r.pv;PV.play().catch(()=>{})}catch(e){}}
+if(isHost&&r.pv&&tvSnd())mpSend('tvp',{u:r.pv});else if((isHost||r.mus=='all')&&r.pv){try{PV.src=r.pv;PV.play().catch(()=>{})}catch(e){}}
 $('gte').innerHTML=`<ol class="gt-ls">${L.map(y=>`<li class="${y.pid==MP.pid?'me':''}"><span><b>${y.g===top?'👑 ':''}${esc(y.name)}</b><small>${y.t?esc(y.t)+(r.a?'':' · '+esc(y.a)):'keine Antwort'}</small></span><em>+${y.g}<small>${y.pts} gesamt</small></em></li>`).join('')}</ol>${isHost?`<button class="gt-go" onclick="mpNext()">${r.qi+1<r.n?'Nächste Frage':'Zur Siegerehrung'}</button>`:`<div class="gt-wh">${r.qi+1<r.n?'Gleich geht es weiter …':'Gleich kommt die Siegerehrung …'}</div>`}`;
 $('gtr').classList.remove('lk');$('gtr').classList.add('dn');$('gtc').style.height=`calc(100% - ${$('gte').offsetHeight+22}px)`;const q=r.qi;setTimeout(()=>{if(alive(g)&&g.done&&g.i==q&&MP.view=='r'){$('gte').classList.add('up');if(me&&me.g>0&&me.g===top)gConf(20)}},rm()?0:1300)}
 function fin(){const g=G,t=TH[g.k].tr,m=g.qs.length*100;G=null;newQ();stGame('tipp',pts,false);LAST={mode:'tipp',diff:cfg.diff,len:10,points:pts,sent:false};const D=cfg.diff[0].toUpperCase()+cfg.diff.slice(1);
