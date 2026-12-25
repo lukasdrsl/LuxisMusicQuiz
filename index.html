@@ -145,6 +145,8 @@ button:disabled{opacity:.55;cursor:default}button.sel{border-color:var(--ac);opa
 body.tvm .w{max-width:none;padding:0}body.tvm #ptr{display:none}
 .tvw{position:fixed;inset:0;overflow:auto;background:radial-gradient(circle at 20% 0,#3a1c71,#17162b 60%);color:#fff;font-size:clamp(16px,1.6vw,26px)}
 .tvtop{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:2.2vh 4vw 0 4vw;opacity:.85;font-weight:600;padding-right:calc(4vw + 50px)}.tvlogo{font-weight:900;font-size:1.3em}.tvlogo i,.tvh i{font-style:normal;color:#ff4d8d}
+.rm-g{display:flex;gap:12px;overflow-x:auto;margin:0 -16px 4px;padding:6px 16px 10px;position:relative;scrollbar-width:none}.rm-g::-webkit-scrollbar{display:none}.rm-t{flex:none;width:98px;margin:0;padding:0;border:0;background:none;text-align:center}.rm-t b{display:block;font-size:.84rem;line-height:1.15;margin-top:8px;overflow-wrap:anywhere}.rm-a{display:block;height:112px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px var(--bd)}.rm-a svg{width:100%;height:100%;display:block}.rm-t.on .rm-a{box-shadow:0 0 0 4px var(--ac)}.rm-t.on b{color:var(--ac)}
+.rm-d{display:flex;align-items:center;gap:12px;margin:4px 0 12px;padding:12px 16px;background:var(--card);border:2px solid var(--bd);border-radius:18px}.rm-d span{flex:1;min-width:0}.rm-d b,.rm-d small{display:block}.rm-d small{color:var(--mut);font-size:.9rem;margin-top:2px}.rm-d button{flex:none;width:auto;margin:0;padding:9px 14px;font-weight:700;font-size:.95rem}.rm-n{margin:10px 0 0;font-size:1.05rem}
 .bl-ops{display:grid;gap:10px;margin:0 0 10px}.bl-ops[hidden],.bl-wait[hidden]{display:none}.bl-ops button{display:flex;align-items:center;gap:12px;min-height:60px;margin:0;padding:10px 14px;border:0;border-radius:16px;color:#fff;font-weight:700;font-size:1.08rem;text-align:left;opacity:1;transition:opacity .2s}.bl-ops button b{flex:none;width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.22);display:grid;place-items:center}.bl-ops button:disabled{opacity:.42}.bl-ops button.me:disabled{opacity:1;outline:4px solid #ffd23f;outline-offset:2px}.bl-ops button.bad:disabled{opacity:.75;outline-color:#d62839;text-decoration:line-through}.bl-wait{min-height:150px;display:grid;place-items:center;font-size:1.7rem;font-weight:800}.bl-st{min-height:30px;margin:0 0 10px;text-align:center;font-weight:600}.bl-st.go,.bl-st.no{padding:11px 14px;border-radius:14px;color:#fff;background:#0f6b45}.bl-st.no{background:#a51d2d}.bl-hint{margin:8px 0 0;font-weight:700}.bl-hint:empty{display:none}.bl-win{text-align:center}.bl-win h2{margin:2px 0}.bl-win p{margin:4px 0}.bl-win .bl-ic{font-size:2.6rem;line-height:1.1}.bl-win.me{background:#0f6b45;color:#fff}.bl-win.ot{background:#3f36b8;color:#fff}.bl-win.me h2,.bl-win.ot h2{color:#fff}@keyframes blin{from{visibility:hidden}to{visibility:visible}}.bl-late{animation:blin 1ms linear var(--bh,0ms) both}
 .tvsn{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);z-index:5;width:auto;margin:0;padding:.8em 1.6em;border:0;border-radius:99px;background:#ffd23f;color:#1b1430;font-weight:800;font-size:clamp(20px,2.4vw,40px);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}.tvsn:focus{outline:4px solid #fff;outline-offset:4px}
 .tvx{position:fixed;top:14px;right:14px;width:44px;height:44px;margin:0;padding:0;border-radius:50%;background:rgba(255,255,255,.12);border:0;color:#fff;text-align:center;z-index:2}
@@ -791,9 +793,9 @@ const sp=s=>{const k=s[0]+'|'+s[1];return IDS[k]?'https://open.spotify.com/track
 const lab=e=>e<2000?(e-1900)+"er":e+"er";
 let q=[],i=0,pts=0,cur=null,tl=[],note="",LIV=0,LIVMAX=0;
 const bi=fn=>`<button class="bki" aria-label="Zurück" onclick="${fn||'menu'}()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
-const bk=(fn,l,nc)=>{l=l||'← Zurück zum Menü';return `<button class="bk" data-fn="${fn||'menu'}" data-l="${escA(l)}"${nc?' data-nc="1"':''} onclick="quit(this)">${esc(l)}</button>`};
+const bk=(fn,l,nc)=>{l=MP.on?(MP.host?'← Runde beenden':'← Raum verlassen'):l||'← Zurück zum Menü';return `<button class="bk" data-fn="${fn||'menu'}" data-l="${escA(l)}"${nc?' data-nc="1"':''} onclick="quit(this)">${esc(l)}</button>`};
 function quit(b){if(!b.dataset.nc&&!b.dataset.c){b.dataset.c=1;b.classList.add('c');b.textContent='Wirklich beenden? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.classList.remove('c');b.textContent=b.dataset.l}},3000);return}
-endQ();clearInterval(BG.cd);clearTimeout(BG.pto);pz(true);const go=window[b.dataset.fn]||menu;if(MP.on)return mpLeave(go);go()}
+endQ();clearInterval(BG.cd);clearTimeout(BG.pto);pz(true);const go=window[b.dataset.fn]||menu;if(MP.on&&MP.host){mpBackLobby();toast('<span class="tbi">🏠</span><span><b>Runde beendet</b><small>Der Raum ist noch offen. Wählt einfach ein neues Spiel.</small></span>');return}if(MP.on)return mpLeave(go);go()}
 const hearts=()=>cfg.mode=='time'?`<span title="Bonus-Leben" aria-label="${LIV} von ${LIVMAX} Bonus-Leben">${'❤️'.repeat(LIV)}${'🤍'.repeat(Math.max(0,LIVMAX-LIV))}</span>`:'';
 
 /* ---------- Spotify ---------- */
@@ -1021,7 +1023,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.42';
+const APPV='4.43';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1032,7 +1034,7 @@ function mpErr(m,info){const el=document.getElementById('mpm');if(el){el.textCon
 function mpName(){const el=document.getElementById('mpn');const n=((el&&el.value)||'').trim().slice(0,20);if(!n){mpErr('Bitte gib zuerst deinen Namen ein.');return ''}ls.s('hd_name',n);return n}
 /* Ton über den Fernseher: der Fernseher meldet alle paar Sekunden, dass er spielen darf. Fehlt er, spielt das Handy des Gastgebers */
 const tvSnd=()=>MP.on&&MP.host&&MP.music=='tv'&&Date.now()-(MP.tvAt||0)<20000;
-function mpTvm(){mpSend('tvm',{mus:MP.music})}
+function mpTvm(){mpSend('tvm',{mus:MP.music,g:MP.mode})}
 async function mpTvSet(v){cfg.mpmus=MP.music=v;cfgSave();MP.tvw=0;mpTvm();if(MP.view=='lobby')mpLobby();try{await MP.ch.track({name:MP.name,host:true,v:APPV,mus:MP.music})}catch(e){}}
 function mpTvs(p){const a=tvSnd();MP.tvAt=p.ok?Date.now():0;if(a!=tvSnd()&&MP.view=='lobby')mpLobby()}
 function mpMus(v){const n=document.getElementById('mpn');if(n&&n.value.trim())ls.s('hd_name',n.value.trim().slice(0,20));cfg.mpmus=v;mpHome()}
@@ -1121,7 +1123,7 @@ app.style.setProperty('--mc','#ea580c');
 app.innerHTML=`<div class="g2-end"><div class="g2-et">🏁 ${win===MP.pid?'Du hast gewonnen!':esc(p.names[win]||'?')+' gewinnt!'}</div><div class="g2-stars"><i class="lit">🏆</i></div>
 <p class="mut">Zuerst ${p.target} Karten richtig eingeordnet${p.res&&p.res.how=='steal'?', mit einer geklauten Karte am Schluss':''}.</p></div>
 <div class="card">${rk.map((r,i)=>`<div class="pl"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(p.names[r.k]||'?')}${r.k===MP.pid?' (du)':''}</span><b>${r.n} ${r.n==1?'Karte':'Karten'} · <i class="vin"></i>${p.chips[r.k]||0}</b></div>`).join('')}</div>
-${MP.host?`<button class="go g2-go" onclick="rcStart()">↻ Revanche</button><button class="ghost" onclick="RC.st=null;MP.view='lobby';mpSend('lobby',{});mpLobby()">Zur Lobby</button>`:'<p class="mut" style="text-align:center">Warte auf den Gastgeber …</p>'}<button class="ghost" onclick="mpLeave(menu)">Raum verlassen</button>`;
+${MP.host?`<button class="go g2-go" onclick="rcStart()">↻ Revanche</button><button style="text-align:center;font-weight:700" onclick="mpBackLobby()">🎮 Anderes Spiel wählen</button>`:'<p class="mut" style="text-align:center">Warte auf den Gastgeber …</p>'}<button class="ghost" onclick="mpLeave(menu)">Raum verlassen</button>`;
 if(!cfg.rm)gConf(40)}
 
 function mpHome(jo){newQ();clearInterval(BG.cd);
@@ -1134,7 +1136,7 @@ ${jo?'':m=='intro'||m=='buzz'?`<div class="card"><b>Raum erstellen</b><p class="
 <p id="mpm" class="err" aria-live="polite"></p>${m=='bingo'&&!jo?'<button class="ghost" onclick="bgStart()">← Zurück zum Bingo-Menü</button>':'<button class="ghost" onclick="menu()">Zurück zum Menü</button>'}`}
 async function mpConnect(code,host,name){
 await loadSBJS();if(!SBC)SBC=window.supabase.createClient(SB_URL,SB_KEY);
-Object.assign(MP,{tvAt:0,tvw:0,loc:false,music:host?MP.music:'host',on:true,host,code,name,players:{},names:{},hostHere:false,pid:(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now())});
+Object.assign(MP,{gm:'',tvAt:0,tvw:0,loc:false,music:host?MP.music:'host',on:true,host,code,name,players:{},names:{},hostHere:false,pid:(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now())});
 const ch=SBC.channel('hitduell-'+code,{config:{broadcast:{self:false},presence:{key:MP.pid}}});MP.ch=ch;
 ch.on('presence',{event:'sync'},mpPresence);
 ch.on('broadcast',{event:'a'},({payload:p})=>{if(MP.host)mpRecv(p.pid,p.k,p.qi,p.by)});
@@ -1148,13 +1150,13 @@ ch.on('broadcast',{event:'ac'},({payload:p})=>{if(!MP.host&&p.qi===MP.qi&&p.w){M
 ch.on('broadcast',{event:'rc'},({payload:p})=>{if(!MP.host)rcRecv(p,false)});
 ch.on('broadcast',{event:'ra'},({payload:p})=>{if(MP.host)rcAct(p.pid,p)});
 ch.on('broadcast',{event:'hello'},({payload:p})=>{if(MP.host){mpTvm();mpState(p.pid)}});
-ch.on('broadcast',{event:'tvm'},({payload:p})=>{if(!MP.host&&MP.music!==p.mus){MP.music=p.mus;if(MP.view=='lobby')mpLobby()}});
+ch.on('broadcast',{event:'tvm'},({payload:p})=>{if(!MP.host&&(MP.music!==p.mus||MP.gm!==p.g)){MP.music=p.mus;MP.gm=p.g;if(MP.view=='lobby')mpLobby()}});
 ch.on('broadcast',{event:'tvs'},({payload:p})=>{if(MP.host)mpTvs(p)});
 ch.on('broadcast',{event:'tvr'},({payload:p})=>{if(tvSnd())setMsg(String(p.m||'').slice(0,120),p.e)});
 ch.on('broadcast',{event:'state'},({payload:p})=>{if(!MP.host&&p.to===MP.pid)mpOnState(p)});
 ch.on('broadcast',{event:'go'},({payload:p})=>{if(!MP.host&&MP.view=='q'&&p.qi===MP.qi)mpResume(p.dur,1)});
 ch.on('broadcast',{event:'bl'},({payload:p})=>{if(!MP.host)blOn(p)});
-ch.on('broadcast',{event:'lobby'},()=>{if(!MP.host){MP.view='lobby';mpLobby()}});
+ch.on('broadcast',{event:'lobby'},()=>{if(!MP.host){mpClr();MP.view='lobby';mpLobby()}});
 ch.on('broadcast',{event:'close'},async()=>{if(MP.host)return;await mpCleanup();menu();const n=document.createElement('p');n.className='mut';n.textContent='Der Gastgeber hat den Raum geschlossen.';app.prepend(n)});
 await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('Keine Verbindung zum Raum. Versuch es nochmal.')),10000);
 ch.subscribe(async st=>{if(st==='SUBSCRIBED'){clearTimeout(t);try{await ch.track(host?{name,host,v:APPV,mus:MP.music}:{name,host,v:APPV})}catch(e){}res()}
@@ -1177,7 +1179,7 @@ if(s.answered){MP.myAns=-1;mpAC()}}
 else if(s.view=='r'){if(MP.view=='r'&&MP.lastR&&MP.lastR.qi===s.r.qi&&MP.lastR.phase===s.r.phase)return;MP.lastR=s.r;MP.view='r';clearInterval(MP.cd);mpRView(s.r,false)}
 else if(s.view=='end'){if(MP.view!='end')mpEnd(s.st,false,s.bingo)}
 else if(s.view=='bwait'){if(!(MP.view=='bwait'&&MP.lastS&&MP.lastS.round===s.bs.round)){MP.lastS=s.bs;MP.view='bwait';bmWaitView(s.bs,false)}}
-else if(MP.view!='lobby'){MP.view='lobby';mpLobby()}}
+else if(MP.view!='lobby'){mpClr();MP.view='lobby';mpLobby()}}
 function mpResume(d,rs){if(blGo(d,rs))return;if(GT.mpGo(d))return;mpCountdown(d);if(MP.myAns===null)document.querySelectorAll('#ops button,#ops input,#mpby').forEach(b=>b.disabled=false)}
 /* iOS pausiert Apps im Hintergrund: Gastgeber hält die Uhr an, Spieler holen den Stand nach */
 document.addEventListener('visibilitychange',()=>{
@@ -1202,7 +1204,7 @@ async function mpLeave(go){if(MP.host)mpSend('close',{});await mpCleanup();(type
 async function mpCreate(){const name=mpName();if(!name)return;
 const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let k=0;k<4;k++)code+=A[Math.floor(Math.random()*A.length)];
 mpErr('Raum wird erstellt …',1);
-try{MP.savedTimer=cfg.timer;MP.mode=cfg.mode;MP.dur=MP.mode=='bingo'?25:MP.mode=='tipp'?GT.durOf():MP.mode=='blitz'?(cfg.btimer||15):(cfg.timer||20);MP.blvl=cfg.blvl;MP.banim=cfg.banim;MP.music=cfg.mpmus;MP.rtarget=cfg.rtarget||10;cfg.timer=MP.dur;
+try{mpSetMode(cfg.mode);MP.music=cfg.mpmus;VIEW='home';
 await mpConnect(code,true,name);MP.view='lobby';mpLobby()}catch(e){await mpCleanup();mpErr(e.message)}}
 async function mpJoinBtn(){const name=mpName();if(!name)return;
 const code=((document.getElementById('mpc').value)||'').trim().toUpperCase();
@@ -1223,14 +1225,27 @@ app.innerHTML=`<h1><span class="disc"></span>Einladung</h1><div class="card" sty
 <button class="go" style="margin-top:4px" onclick="mpJoinBtn()">Beitreten</button><p id="mpm" class="err" aria-live="polite"></p>
 <button class="ghost" onclick="menu()">Stattdessen zum Menü</button>`;
 const n=document.getElementById('mpn');if(n&&!n.value)n.focus();if(n)n.addEventListener('keydown',e=>{if(e.key=='Enter')mpJoinBtn()})}
-function mpLobby(){const ps=Object.entries(MP.players);
-app.innerHTML=`<h1>Multiplayer</h1><div class="card" style="text-align:center"><div class="mut">Raum-Code</div><div class="code">${esc(MP.code)}</div><p class="mut" style="margin:0">${MP.host?'Die anderen öffnen die App, tippen auf „Multiplayer“ und geben diesen Code ein.':'Du bist drin! Warte, bis der Gastgeber startet.'}</p></div>
+/* Alles vom letzten Spiel aufräumen, der Raum bleibt offen (Gastgeber und Mitspieler) */
+function mpClr(){clearInterval(MP.cd);clearTimeout(MP.to);clearTimeout(MP.bpto);clearTimeout(BL.ft);clearInterval(BL.rs);clearTimeout(RC.to);clearInterval(RC.cd);RC.st=null;RC.view=null;BL.p=null;BG.busy=false;
+Object.assign(MP,{open:false,paused:false,QQ:[],Q:null,qi:-1,ans:{},myAns:null,bpendB:false,bcards:null,bpick:{},bres:null,lastQ:null,lastR:null,lastS:null,lastEnd:null,lastEndB:null,pendQ:null,mySel:null});newQ();pz(true)}
+function mpSetMode(id){if(MP.savedTimer!==null)cfg.timer=MP.savedTimer;MP.savedTimer=cfg.timer;cfg.mode=MP.mode=id;MP.dur=id=='bingo'?25:id=='tipp'?GT.durOf():id=='blitz'?(cfg.btimer||15):(cfg.timer||20);MP.blvl=cfg.blvl;MP.banim=cfg.banim;MP.rtarget=cfg.rtarget||10;cfg.timer=MP.dur}
+const mpSh=()=>{const e=document.getElementById('hmsh');return !!(MP.on&&MP.host&&e&&e.classList.contains('op'))};
+/* Startfenster eines Spiels im Raum öffnen: solange gelten die eigenen Einstellungen, nicht die des Raums */
+function mpSheet(id){if(!MP.on||!MP.host)return;if(MP.savedTimer!==null){cfg.timer=MP.savedTimer;MP.savedTimer=null}hmOpen(id)}
+function mpPick(id){if(!MP.on||!MP.host)return;HCUR=null;const e=document.getElementById('hmsh');if(e)e.classList.remove('op');mpSetMode(id);cfgSave();if(cfg.mpmus!=MP.music)mpTvSet(cfg.mpmus);else mpTvm();MP.view='lobby';mpLobby()}
+const mpGN=id=>{const g=HG.find(x=>x.id==id);return g?`${MICO[id]||'🎡'} ${MN[id]||'Bingo'}`:''};
+function mpDet(){const m=MP.mode;return m=='bingo'?`Bingo · ${MP.blvl=='A'?'Einsteiger':'Profi'} · ${MP.banim=='slot'?'Jukebox-Walze':'Drehrad'} · 25 Sek. pro Song`:m=='race'?`Ziel ${MP.rtarget} Karten · <i class="vin"></i> 1 Platte · ${'❤️'.repeat(rcLives(MP.rtarget))}`:m=='tipp'?`5 Fragen · ${MP.dur} Sek. pro Frage`:`${cfg.len} Fragen · ${MP.dur} Sek. pro Frage${m=='blitz'?' · ab 2 Handys':''}`}
+function mpGames(){return `<h2>Spiel</h2><div class="rm-g" id="rmg">${HG.filter(g=>g.pl.includes('mp')).map(g=>`<button class="rm-t ${g.id==MP.mode?'on':''}" onclick="mpSheet('${g.id}')" aria-label="${g.l1} ${g.l2}" aria-pressed="${g.id==MP.mode}"><span class="rm-a">${HART[g.id]('r'+g.id)}</span><b>${MN[g.id]||'Bingo'}</b></button>`).join('')}</div>
+<div class="rm-d"><span><b>${mpGN(MP.mode)}</b><small>${mpDet()}</small></span><button onclick="mpSheet(MP.mode)">Einstellen</button></div>`}
+function mpLobby(){if(MP.host&&(VIEW=='sel'||mpSh()))return;/* Auswahl offen: nicht wegwischen */const ps=Object.entries(MP.players),gs=document.getElementById('rmg'),gx=gs?gs.scrollLeft:-1;
+app.innerHTML=`<h1>Multiplayer</h1><div class="card" style="text-align:center"><div class="mut">Raum-Code</div><div class="code">${esc(MP.code)}</div><p class="mut" style="margin:0">${MP.host?'Die anderen öffnen die App, tippen auf „Multiplayer“ und geben diesen Code ein.':'Du bist drin! Warte, bis der Gastgeber startet.'}</p>${!MP.host&&MP.gm?`<p class="rm-n">Als Nächstes: <b>${mpGN(MP.gm)}</b></p>`:''}</div>
 <h2>Spieler (${ps.length})</h2><div class="card">${ps.map(([k,n])=>`<div class="pl"><span>${esc(n)}${k==MP.pid?' (du)':''}</span>${MP.vers&&MP.vers[k]&&MP.vers[k]!==APPV?'<span class="err">alte Version</span>':''}</div>`).join('')||'<p class="mut" style="margin:0">Noch niemand da.</p>'}</div>
-<div class="card" style="padding:12px 16px">${MP.music=='all'?`<b>🌍 Online:</b> Jeder hört die Musik auf seinem eigenen Gerät.${SP.on?' Dein Spotify ist verbunden, die Songs starten automatisch.':' <span class="mut">Du bist nicht mit Spotify verbunden, deshalb hörst du 30-Sekunden-Hörproben direkt in der App.</span>'}`:MP.music=='tv'?'<b>📺 Musik über den Fernseher:</b> Die Songs laufen dort als Hörproben.':'<b>📢 Musik beim Gastgeber:</b> Hört gemeinsam über seine Box oder den Fernseher.'}</div>
 ${MP.vers&&Object.values(MP.vers).some(v=>v!==APPV)?`<p class="err">Mindestens ein Gerät hat eine andere Version. Dort die App komplett schließen und neu öffnen, sonst kann es Fehler geben.</p>`:''}
-${MP.host?`<p class="mut">${MP.mode=='bingo'?`Bingo · ${MP.blvl=='A'?'Einsteiger':'Profi'} · ${MP.banim=='slot'?'Jukebox-Walze':'Drehrad'} · 25 Sek. pro Song`:MP.mode=='race'?`🏁 Zeit-Rennen · Ziel ${MP.rtarget} Karten · <i class="vin"></i> 1 Platte · ${'❤️'.repeat(rcLives(MP.rtarget))}`:MP.mode=='blitz'?`⚡ Blitzrunde · ${cfg.len} Fragen · ${MP.dur} Sek. pro Frage · ab 2 Handys`:MP.mode=='tipp'?`💿 Underground · 5 Fragen · ${MP.dur} Sek. pro Frage`:`${MN[MP.mode]} · ${cfg.len} Fragen · ${MP.dur} Sek. pro Frage`}</p><button class="go" style="margin-top:0" onclick="mpStart()">Spiel starten</button>`:''}
+${MP.host?`${mpGames()}<button class="go" style="margin-top:0" onclick="mpStart()">Spiel starten</button>`:''}
+<div class="card" style="padding:12px 16px">${MP.music=='all'?`<b>🌍 Online:</b> Jeder hört die Musik auf seinem eigenen Gerät.${SP.on?' Dein Spotify ist verbunden, die Songs starten automatisch.':' <span class="mut">Du bist nicht mit Spotify verbunden, deshalb hörst du 30-Sekunden-Hörproben direkt in der App.</span>'}`:MP.music=='tv'?'<b>📺 Musik über den Fernseher:</b> Die Songs laufen dort als Hörproben.':'<b>📢 Musik beim Gastgeber:</b> Hört gemeinsam über seine Box oder den Fernseher.'}</div>
 ${MP.host?`<div class="card" style="padding:12px 16px"><b>📺 Große Anzeige:</b> Öffne auf Fernseher oder Laptop <b>lukasdrsl.github.io/LuxisMusicQuiz/?tv=${esc(MP.code)}</b>. Dort sehen alle Fragen, Countdown und Punktestand groß.<div style="font-weight:700;margin:12px 0 6px">Ton über den Fernseher?</div><div class="chips"><button class="chip ${MP.music=='tv'?'on':''}" onclick="mpTvSet('tv')">🔊 Ja</button><button class="chip ${MP.music!='tv'?'on':''}" onclick="mpTvSet('host')">Nein</button></div>${MP.music=='tv'?`<p class="${tvSnd()?'':'mut'}" style="margin:8px 0 0;font-weight:600">${tvSnd()?'✅ Fernseher verbunden, Ton ist an.':'⏳ Öffne den Raum am Fernseher und drücke dort auf „Ton einschalten“. Bis dahin läuft die Musik auf deinem Handy.'}</p>`:''}</div>`:''}<button class="ghost" onclick="mpInvite()">📨 Freunde einladen</button><p id="inv" class="mut" aria-live="polite" style="text-align:center;margin:0 0 8px"></p>
-<button class="ghost" onclick="mpLeave()">${MP.host?'Raum schließen':'Raum verlassen'}</button>`}
+<button class="ghost" onclick="mpLeave()">${MP.host?'Raum schließen':'Raum verlassen'}</button>${MP.host?'<div class="hm-sbg" id="hmsbg" onclick="hmClose()"></div><div class="hm-sheet" id="hmsh" role="dialog" aria-modal="true"></div>':''}`;
+const g=document.getElementById('rmg');if(g){const o=g.querySelector('.on');g.scrollLeft=gx>=0?gx:0;if(o&&(o.offsetLeft<g.scrollLeft||o.offsetLeft+o.offsetWidth>g.scrollLeft+g.clientWidth))g.scrollLeft=o.offsetLeft-16}}
 const mpGr=()=>MP.dur*1000+(MP.mode=='tipp'?6000:800); /* Underground: laufende Songsuche darf noch fertig werden */
 function mpBuild(){const n=cfg.len,m=MP.mode;if(m=='tipp')return GT.mpQs();if(m!='mix')return mpBuild1(m,n);
 const subs=['quiz','year','artist'],P={};subs.forEach(x=>P[x]=mpBuild1(x,n));let seq=[];while(seq.length<n)seq=seq.concat(sh(subs.slice()));
@@ -1320,9 +1335,9 @@ function mpEnd(st,isHost,bgo){if(bgo)return bmEnd(bgo,isHost);MP.view='end';clea
 const mine=st.find(p=>p.pid==MP.pid);if(mine)stOnce('e|'+MP.code+'|'+st.map(p=>p.pid+':'+p.pts).join(','),()=>{stGame('mp',mine.pts,false);if(st.length>1&&st[0].pid==MP.pid&&st[0].pts>(st[1].pts||0))stInc('mpwin')});
 app.innerHTML=`<h1>Siegerehrung</h1><div class="card" style="text-align:center">${st.slice(0,3).map((p,k)=>[p,st.findIndex(x=>x.pts===p.pts)]).map(([p,k])=>`<div style="font-size:${k?1.25:2}rem;font-weight:800;margin:6px 0">${md[k]} ${esc(p.name)} <span class="mut" style="font-weight:600">${p.pts}</span></div>`).join('')||'<p class="mut">Keine Spieler.</p>'}</div>
 ${st.length>3?`<div class="card">${mpTable(st)}</div>`:''}
-${isHost?`<button class="go" style="margin-top:0" onclick="mpBackLobby()">Neue Runde im selben Raum</button>`:'<p class="mut">Der Gastgeber kann eine neue Runde starten.</p>'}
+${isHost?`<button class="go" style="margin-top:0" onclick="mpStart()">↻ Nochmal spielen</button><button onclick="mpBackLobby()" style="text-align:center;font-weight:700">🎮 Anderes Spiel wählen</button>`:'<p class="mut">Der Gastgeber kann eine neue Runde starten.</p>'}
 <button class="ghost" onclick="mpLeave()">${isHost?'Raum schließen':'Raum verlassen'}</button>`}
-function mpBackLobby(){MP.view='lobby';MP.lastEndB=null;mpSend('lobby',{});mpLobby()}
+function mpBackLobby(){mpClr();MP.view='lobby';mpSend('lobby',{});mpTvm();mpLobby()}
 /* ---------- Blitzrunde (id blitz): gemischte Fragen, die schnellste richtige Antwort bekommt den Punkt ----------
    Der Gastgeber entscheidet. Verglichen wird die Zeit, die jedes Handy selbst ab Erscheinen der Antworten misst,
    damit weder der Gastgeber noch schnelles WLAN einen Vorteil hat. Falsch = für diese Frage raus, die anderen dürfen weiter. */
@@ -1419,7 +1434,7 @@ function bmWaitView(s,isHost){bmLvl(s);newQ();
 app.innerHTML=bmTop(s.round)+bgStage()+`<div id="bga" style="text-align:center">${isHost?`<button class="go" id="bgsp" onclick="bmSpin()">${cfg.banim=='slot'?'🎰 Walze starten':'🎡 Rad drehen'}</button>`:'<p class="mut">Der Gastgeber dreht gleich …</p>'}</div>`+bmMine(s.cards)
 +(isHost?`<details style="margin-top:16px"><summary class="mut">Alle Karten ansehen</summary><div class="bgcards" style="margin-top:10px">${Object.keys(s.cards).filter(k=>k!==MP.pid&&MP.players[k]).map(k=>bgCardH(MP.names[k]||'?',s.cards[k])).join('')||'<p class="mut">Noch keine Mitspieler.</p>'}</div></details>`:'');
 if(cfg.banim=='slot')bgPlace(BG.reel%5)}
-function bmSpin(){if(BG.busy||MP.view!='bwait')return;const i=Math.floor(Math.random()*5);MP.lastS.spin=i;mpSend('bspin',{round:MP.bround,i});bgAnim(i,()=>bmOpen(i))}
+function bmSpin(){if(BG.busy||MP.view!='bwait')return;const i=Math.floor(Math.random()*5);MP.lastS.spin=i;mpSend('bspin',{round:MP.bround,i});const rd=MP.bround,ls0=MP.lastS;bgAnim(i,()=>{if(MP.on&&MP.view=='bwait'&&MP.lastS===ls0&&MP.bround===rd)bmOpen(i)})}
 function bmClientSpin(p){if(MP.view!='bwait'||!MP.lastS||p.round!==MP.lastS.round)return;
 bgAnim(p.i,()=>{if(MP.pendQ){const q=MP.pendQ;MP.pendQ=null;MP.view='q';mpQView(q,false)}})}
 function bmType(k){return k=='Band oder Solo?'?'band':k=='Vor 2000?'?'yn':k=='Jahrzehnt'?'dec':(k=='Songtitel'||k=='Künstler')?'opt':'year'}
@@ -1470,7 +1485,7 @@ for(const pid in MP.bnw){if((MP.bwon||[]).includes(pid))continue;const ln=BLINES
 MP.bres.bingo=win.length?win.map(w=>MP.names[w[0]]||'?'):null;MP.bpendB=!!win.length;
 const r=bmSendR('done');
 if(win.length){MP.bwon=(MP.bwon||[]).concat(win.map(w=>w[0]));const b={win,won:MP.bwon.slice(),names:Object.assign({},MP.names),cards:MP.bcards,lvl:MP.blvl};const rd=MP.bround;
-setTimeout(()=>{if(MP.on&&MP.host&&MP.mode=='bingo'&&MP.bround===rd&&MP.view!=='end'){MP.bpendB=false;MP.lastEndB=b;MP.lastEnd=null;mpSend('end',{st:[],bingo:b});mpEnd([],true,b)}},2500)}}
+setTimeout(()=>{if(MP.on&&MP.host&&MP.mode=='bingo'&&MP.bround===rd&&MP.bcards===b.cards&&MP.view!=='end'){MP.bpendB=false;MP.lastEndB=b;MP.lastEnd=null;mpSend('end',{st:[],bingo:b});mpEnd([],true,b)}},2500)}}
 function bmMySel(r){return MP.mySel&&MP.mySel.qi===r.qi?MP.mySel:{qi:r.qi,x:null,done:false}}
 function bmPick(x){const r=MP.lastR;if(!r||r.phase!='pick'||!r.pick.includes(MP.pid))return;const s=bmMySel(r);if(s.done)return;const cd=r.cards[MP.pid];if(!cd||cd[x].x||cd[x].c!==r.cat)return;
 s.x=s.x===x?null:x;MP.mySel=s;if(MP.host)bmPickRecv(MP.pid,s.x,r.qi,false);else mpSend('bx',{pid:MP.pid,x:s.x,round:r.qi,done:false});mpRView(r,MP.host)}
@@ -1496,7 +1511,7 @@ const left=Object.keys(MP.players).filter(k=>!won.includes(k)).length;
 app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 6px">${['','🥇','🥈','🥉'][place]||place+'.'} ${iWon?(names.length>1?'Du und '+b.win.filter(w=>w[0]!==MP.pid).map(w=>esc(b.names[w[0]]||'?')).join(' & ')+' habt Bingo! 🎉':'Du hast Bingo! 🎉'):names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' Bingo! 🎉'}</p>
 ${won.length>b.win.length?`<p class="mut" style="text-align:center;margin:0 0 10px">Bisher: ${won.map(k=>esc(b.names[k]||'?')).join(', ')}</p>`:''}
 <div class="bgcards">${b.win.map(w=>bgCardH(b.names[w[0]]||'?',b.cards[w[0]],undefined,w[1])).join('')}</div>
-${isHost?`<h2>Wie geht es weiter?</h2>${left>0?`<button class="go" style="margin-top:0" onclick="bmSpinScreen()">▶ Weiterspielen (um den nächsten Platz)</button>`:''}<button ${left>0?'':'class="go"'} onclick="bmStart()">🔄 Neues Bingo im selben Raum</button><button class="ghost" onclick="mpLeave(menu)">Raum schließen und zurück zum Menü</button>`
+${isHost?`<h2>Wie geht es weiter?</h2>${left>0?`<button class="go" style="margin-top:0" onclick="bmSpinScreen()">▶ Weiterspielen (um den nächsten Platz)</button>`:''}<button ${left>0?'':'class="go"'} onclick="bmStart()">🔄 Neues Bingo im selben Raum</button><button onclick="mpBackLobby()">🎮 Anderes Spiel wählen</button><button class="ghost" onclick="mpLeave(menu)">Raum schließen und zurück zum Menü</button>`
 :`<p class="mut" style="text-align:center">Der Gastgeber entscheidet, ob ihr weiterspielt oder ein neues Bingo startet.</p><button class="ghost" onclick="mpLeave(menu)">Raum verlassen und zurück zum Menü</button>`}`;bgConf()}
 
 /* ---------- Ende Multiplayer ---------- */
@@ -1953,15 +1968,16 @@ let set='';if(id=='tipp')set+=`<div class="hm-sl">Gestaltung</div>${ch('gview',[
 if(id!='buzz')set+=`<div class="hm-sl">Schwierigkeit</div>${ch('diff',D,d=>d[0].toUpperCase()+d.slice(1))}`;
 if(id!='reise'&&id!='fos'&&id!='tipp')set+=`<div class="hm-sl">Länge</div>${ch('len',N,n=>n+(id=='quiz'||id=='blitz'?' Fragen':' Songs'))}`;
 if(id!='intro'&&id!='buzz'&&id!='reise'&&id!='fos'&&id!='film'&&id!='cue'&&id!='tipp'&&id!='blitz')set+=`<div class="hm-sl">Zeitlimit</div>${ch('timer',TL,t=>t?t+' Sek.':'Aus')}`;if(id=='blitz')set+=`<div class="hm-sl">Zeit pro Frage</div>${ch('btimer',[10,15,20],t=>t+' Sek.')}<div class="hm-sl">Wo läuft die Musik?</div>${ch('mpmus',['host','tv','all'],v=>({host:'📢 Beim Gastgeber',tv:'📺 Fernseher',all:'🌍 Jeder selbst'})[v])}`}
+if(MP.on&&id=='bingo')set+=`<div class="hm-sl">Stufe</div>${ch('blvl',['A','B'],v=>v=='A'?'Einsteiger':'Profi')}<div class="hm-sl">Animation</div>${ch('banim',['wheel','slot'],v=>v=='wheel'?'🎡 Drehrad':'🎰 Jukebox-Walze')}`;
 const mp=['time','quiz','year','artist','mix','tipp'].includes(id),only=id=='race'||id=='blitz';
 sh.innerHTML=`<div class="hm-hero">${HART[id]('s'+id)}<div class="hm-grab"></div></div><div class="hm-in"><h2>${id=='tipp'||id=='cue'?x.l1+x.l2:id=='blitz'?'Blitzrunde':x.l1+' '+x.l2}</h2>
 <div class="hm-meta"><span>👥 ${pl}</span><span>⏱ ${x.t}</span></div><p>${x.txt}</p>${set}
 ${id=='tipp'?'':`<div class="hm-sl">Songauswahl</div><div class="hm-selr" role="button" tabindex="0" onclick="selView(HCUR)"><span>${hmSel()}<small>${S.filter(fit).length} passende Songs</small></span><b>Ändern ›</b></div>`}
-${only?`<button class="hm-cta" style="background:${x.c}" onclick="hmMP()">👥 Raum erstellen</button><button class="hm-cta hm-cta2" onclick="mpHome(1)">Raum beitreten</button>`:`<button class="hm-cta" style="background:${x.c}" onclick="hmPlay()">${id=='bingo'?'▶ Bingo öffnen':mp?'▶ Allein spielen':'▶ Spielen'}</button>
+${MP.on?`<button class="hm-cta" style="background:${x.c}" onclick="mpPick('${id}')">✓ ${id==MP.mode?'Übernehmen':'Dieses Spiel nehmen'}</button>`:only?`<button class="hm-cta" style="background:${x.c}" onclick="hmMP()">👥 Raum erstellen</button><button class="hm-cta hm-cta2" onclick="mpHome(1)">Raum beitreten</button>`:`<button class="hm-cta" style="background:${x.c}" onclick="hmPlay()">${id=='bingo'?'▶ Bingo öffnen':mp?'▶ Allein spielen':'▶ Spielen'}</button>
 ${mp?`<button class="hm-cta hm-cta2" onclick="hmMP()">👥 Mit mehreren Handys</button>`:''}`}<button class="hm-x" onclick="hmClose()">Schließen</button></div>`;
 if(keep)sh.scrollTop=st;else sh.scrollTop=0;bgd.classList.add('op');sh.classList.add('op')}
 function hmSet(k,v){cfg[k]=v;cfgSave();hmOpen(HCUR,1)}
-function hmClose(){const a=document.getElementById('hmsh'),b=document.getElementById('hmsbg');if(a)a.classList.remove('op');if(b)b.classList.remove('op');HCUR=null}
+function hmClose(){const a=document.getElementById('hmsh'),b=document.getElementById('hmsbg');if(a)a.classList.remove('op');if(b)b.classList.remove('op');HCUR=null;if(MP.on&&MP.host&&MP.view=='lobby'){mpSetMode(MP.mode);mpLobby()}}
 function hmPlay(){cfg.mode=HCUR||cfg.mode;start()}
 function hmMP(){cfg.mode=HCUR||cfg.mode;mpHome()}
 function rr(){VIEW=='set'?setView():menu()}
@@ -2091,7 +2107,7 @@ setTimeout(()=>{if(QID!==my)return;m=='quiz'?qask():m=='intro'?iask():ask()},120
 const SETK=['btimer','gview','istep','ftimer','fview','rtarget','eras','genres','lang','diff','len','timer','favOnly','mid','sfx','vib','theme','fs','rm'];
 Object.assign(cfg,{favOnly:false,mid:false,sfx:true,vib:false,theme:'auto',fs:1,rm:false});
 function cfgLoad(){try{const o=JSON.parse(ls.g('hd_set')||'null');if(!o)return;SETK.forEach(k=>{if(o[k]===undefined)return;if(k=='eras'){const s=new Set(o.eras.filter(e=>E.includes(e)));if(s.size)cfg.eras=s}else if(k=='genres')cfg.genres=new Set(o.genres.filter(g=>G.includes(g)));else cfg[k]=o[k]})}catch(e){}}
-function cfgSave(){const o={};SETK.forEach(k=>o[k]=cfg[k] instanceof Set?[...cfg[k]]:cfg[k]);ls.s('hd_set',JSON.stringify(o))}
+function cfgSave(){const o={};SETK.forEach(k=>o[k]=cfg[k] instanceof Set?[...cfg[k]]:cfg[k]);if(MP.savedTimer!==null)o.timer=MP.savedTimer;ls.s('hd_set',JSON.stringify(o))}
 function look(){const r=document.documentElement;if(!r||!r.style||!r.classList)return;if(cfg.theme=='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',cfg.theme);r.style.fontSize=[14,16,18,20][cfg.fs]+'px';r.classList.toggle('rm',!!cfg.rm)}
 cfgLoad();look();
 let AFX=null;
@@ -2153,7 +2169,7 @@ function selView(id,keep){const px=s2PX(keep);newQ();VIEW='sel';SELRET=id||SELRE
 app.innerHTML=`<div class="hdr">${bi('s2Back')}<h1>Songauswahl</h1></div><p class="mut" style="margin:0 0 14px">Welche Songs sollen bei ${x?'„'+esc(x.l1+' '+x.l2)+'“':'deinem Spiel'} drankommen?</p>${s2SelHTML()}
 <button class="go" style="margin-top:16px" onclick="s2Back()">✓ Fertig, zurück zu ${x?'„'+esc(x.l1+' '+x.l2)+'“':'deinem Spiel'}</button>`;
 if(keep)scrollTo(0,y);s2PR(px);if(S2N!==null&&S2N!==n)s2Anim(S2N,n);S2N=n}
-function s2Back(){const id=SELRET;cfgSave();menu();if(id)hmOpen(id)}
+function s2Back(){const id=SELRET;cfgSave();if(MP.on){VIEW='home';mpLobby();if(id)mpSheet(id);return}menu();if(id)hmOpen(id)}
 function s2PX(keep){const e=document.getElementById('s2pre');return keep&&e?e.scrollLeft:null}
 function s2PR(x){const e=document.getElementById('s2pre');if(e&&x!==null)e.scrollLeft=x}
 function s2R(){VIEW=='sel'?selView(null,1):setView(1)}
