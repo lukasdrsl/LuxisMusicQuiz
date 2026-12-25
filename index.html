@@ -147,6 +147,7 @@ body.tvm .w{max-width:none;padding:0}body.tvm #ptr{display:none}
 .tvtop{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:2.2vh 4vw 0 4vw;opacity:.85;font-weight:600;padding-right:calc(4vw + 50px)}.tvlogo{font-weight:900;font-size:1.3em}.tvlogo i,.tvh i{font-style:normal;color:#ff4d8d}
 .rm-g{display:flex;gap:12px;overflow-x:auto;margin:0 -16px 4px;padding:6px 16px 10px;position:relative;scrollbar-width:none}.rm-g::-webkit-scrollbar{display:none}.rm-t{flex:none;width:98px;margin:0;padding:0;border:0;background:none;text-align:center}.rm-t b{display:block;font-size:.84rem;line-height:1.15;margin-top:8px;overflow-wrap:anywhere}.rm-a{display:block;height:112px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px var(--bd)}.rm-a svg{width:100%;height:100%;display:block}.rm-t.on .rm-a{box-shadow:0 0 0 4px var(--ac)}.rm-t.on b{color:var(--ac)}
 .rm-d{display:flex;align-items:center;gap:12px;margin:4px 0 12px;padding:12px 16px;background:var(--card);border:2px solid var(--bd);border-radius:18px}.rm-d span{flex:1;min-width:0}.rm-d b,.rm-d small{display:block}.rm-d small{color:var(--mut);font-size:.9rem;margin-top:2px}.rm-d button{flex:none;width:auto;margin:0;padding:9px 14px;font-weight:700;font-size:.95rem}.rm-n{margin:10px 0 0;font-size:1.05rem}
+.sh-ov{position:fixed;inset:0;z-index:60;background:rgba(16,9,32,.82);display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 14px);overflow:auto}.sh-bx{width:min(100%,400px)}.sh-im{aspect-ratio:4/5;max-height:66vh;margin:0 auto 14px;border-radius:22px;overflow:hidden;background:#2a2140;color:#fff;display:grid;place-items:center;text-align:center}.sh-im img{width:100%;height:100%;display:block;object-fit:cover;-webkit-touch-callout:default}.sh-im p{padding:0 24px}.sh-bx .go{margin:0 0 10px}.sh-bx .go:disabled{opacity:.5}.sh-bx .ghost{margin:0;text-align:center}
 .bl-ops{display:grid;gap:10px;margin:0 0 10px}.bl-ops[hidden],.bl-wait[hidden]{display:none}.bl-ops button{display:flex;align-items:center;gap:12px;min-height:60px;margin:0;padding:10px 14px;border:0;border-radius:16px;color:#fff;font-weight:700;font-size:1.08rem;text-align:left;opacity:1;transition:opacity .2s}.bl-ops button b{flex:none;width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.22);display:grid;place-items:center}.bl-ops button:disabled{opacity:.42}.bl-ops button.me:disabled{opacity:1;outline:4px solid #ffd23f;outline-offset:2px}.bl-ops button.bad:disabled{opacity:.75;outline-color:#d62839;text-decoration:line-through}.bl-wait{min-height:150px;display:grid;place-items:center;font-size:1.7rem;font-weight:800}.bl-st{min-height:30px;margin:0 0 10px;text-align:center;font-weight:600}.bl-st.go,.bl-st.no{padding:11px 14px;border-radius:14px;color:#fff;background:#0f6b45}.bl-st.no{background:#a51d2d}.bl-hint{margin:8px 0 0;font-weight:700}.bl-hint:empty{display:none}.bl-win{text-align:center}.bl-win h2{margin:2px 0}.bl-win p{margin:4px 0}.bl-win .bl-ic{font-size:2.6rem;line-height:1.1}.bl-win.me{background:#0f6b45;color:#fff}.bl-win.ot{background:#3f36b8;color:#fff}.bl-win.me h2,.bl-win.ot h2{color:#fff}@keyframes blin{from{visibility:hidden}to{visibility:visible}}.bl-late{animation:blin 1ms linear var(--bh,0ms) both}
 .tvsn{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);z-index:5;width:auto;margin:0;padding:.8em 1.6em;border:0;border-radius:99px;background:#ffd23f;color:#1b1430;font-weight:800;font-size:clamp(20px,2.4vw,40px);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}.tvsn:focus{outline:4px solid #fff;outline-offset:4px}
 .tvx{position:fixed;top:14px;right:14px;width:44px;height:44px;margin:0;padding:0;border-radius:50%;background:rgba(255,255,255,.12);border:0;color:#fff;text-align:center;z-index:2}
@@ -1023,7 +1024,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.43';
+const APPV='4.44';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1118,12 +1119,13 @@ if(r.yr=='ok')t+=`<br>🎯 Genau ${p.song[2]}! ${n(a)} bekommt eine <i class="vi
 function rcTimer(){clearInterval(RC.cd);const f=()=>{const el=document.getElementById('rctm');if(!el){clearInterval(RC.cd);return}const p=RC.view,d=p.phase=='place'?RCT.place:p.phase=='chal'?RCT.chal:RCT.rev,left=Math.max(0,RC.end-Date.now());
 el.innerHTML=`<div class="tmb"><i style="width:${Math.min(100,left/(d*10)).toFixed(1)}%"></i></div><span>${Math.ceil(left/1000)} Sek.</span>`;el.classList.toggle('low',left<5000)};f();RC.cd=setInterval(f,250)}
 function rcEnd(p){clearInterval(RC.cd);clearTimeout(RC.to);MP.view='end';pz(true);const rk=p.order.filter(k=>p.tl[k]).map(k=>({k,n:p.tl[k].length-1})).sort((a,b)=>b.n-a.n),win=p.champ;
+SHD=shMpData(rk.map(r=>({name:p.names[r.k]||'?',pts:r.n})),['Karte','Karten']);SHD.mode='race';
 if(win===MP.pid)stOnce('rc|'+p.id,()=>stInc('mpwin'));
 app.style.setProperty('--mc','#ea580c');
 app.innerHTML=`<div class="g2-end"><div class="g2-et">🏁 ${win===MP.pid?'Du hast gewonnen!':esc(p.names[win]||'?')+' gewinnt!'}</div><div class="g2-stars"><i class="lit">🏆</i></div>
 <p class="mut">Zuerst ${p.target} Karten richtig eingeordnet${p.res&&p.res.how=='steal'?', mit einer geklauten Karte am Schluss':''}.</p></div>
 <div class="card">${rk.map((r,i)=>`<div class="pl"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(p.names[r.k]||'?')}${r.k===MP.pid?' (du)':''}</span><b>${r.n} ${r.n==1?'Karte':'Karten'} · <i class="vin"></i>${p.chips[r.k]||0}</b></div>`).join('')}</div>
-${MP.host?`<button class="go g2-go" onclick="rcStart()">↻ Revanche</button><button style="text-align:center;font-weight:700" onclick="mpBackLobby()">🎮 Anderes Spiel wählen</button>`:'<p class="mut" style="text-align:center">Warte auf den Gastgeber …</p>'}<button class="ghost" onclick="mpLeave(menu)">Raum verlassen</button>`;
+${MP.host?`<button class="go g2-go" onclick="rcStart()">↻ Revanche</button><button style="text-align:center;font-weight:700" onclick="mpBackLobby()">🎮 Anderes Spiel wählen</button>`:'<p class="mut" style="text-align:center">Warte auf den Gastgeber …</p>'}${shBtn()}<button class="ghost" onclick="mpLeave(menu)">Raum verlassen</button>`;
 if(!cfg.rm)gConf(40)}
 
 function mpHome(jo){newQ();clearInterval(BG.cd);
@@ -1332,10 +1334,10 @@ app.innerHTML=`${bk()}<div class="top"><span>Frage ${r.qi+1} von ${r.n}</span><s
 ${isHost?`<button class="go" style="margin-top:0" onclick="mpNext()">${r.qi+1<r.n?'Nächste Frage':'Zur Siegerehrung'}</button>`:'<p class="mut">Warte auf die nächste Frage …</p>'}`}
 function mpFinish(){const st=mpStand().map(x=>Object.assign(x,{g:0}));MP.lastEnd=st;mpSend('end',{st});mpEnd(st,true)}
 function mpEnd(st,isHost,bgo){if(bgo)return bmEnd(bgo,isHost);MP.view='end';clearInterval(MP.cd);const md=['🥇','🥈','🥉'];
-const mine=st.find(p=>p.pid==MP.pid);if(mine)stOnce('e|'+MP.code+'|'+st.map(p=>p.pid+':'+p.pts).join(','),()=>{stGame('mp',mine.pts,false);if(st.length>1&&st[0].pid==MP.pid&&st[0].pts>(st[1].pts||0))stInc('mpwin')});
+SHD=shMpData(st,['Punkt','Punkte']);const mine=st.find(p=>p.pid==MP.pid);if(mine)stOnce('e|'+MP.code+'|'+st.map(p=>p.pid+':'+p.pts).join(','),()=>{stGame('mp',mine.pts,false);if(st.length>1&&st[0].pid==MP.pid&&st[0].pts>(st[1].pts||0))stInc('mpwin')});
 app.innerHTML=`<h1>Siegerehrung</h1><div class="card" style="text-align:center">${st.slice(0,3).map((p,k)=>[p,st.findIndex(x=>x.pts===p.pts)]).map(([p,k])=>`<div style="font-size:${k?1.25:2}rem;font-weight:800;margin:6px 0">${md[k]} ${esc(p.name)} <span class="mut" style="font-weight:600">${p.pts}</span></div>`).join('')||'<p class="mut">Keine Spieler.</p>'}</div>
 ${st.length>3?`<div class="card">${mpTable(st)}</div>`:''}
-${isHost?`<button class="go" style="margin-top:0" onclick="mpStart()">↻ Nochmal spielen</button><button onclick="mpBackLobby()" style="text-align:center;font-weight:700">🎮 Anderes Spiel wählen</button>`:'<p class="mut">Der Gastgeber kann eine neue Runde starten.</p>'}
+${isHost?`<button class="go" style="margin-top:0" onclick="mpStart()">↻ Nochmal spielen</button><button onclick="mpBackLobby()" style="text-align:center;font-weight:700">🎮 Anderes Spiel wählen</button>`:'<p class="mut">Der Gastgeber kann eine neue Runde starten.</p>'}${st.length?shBtn():''}
 <button class="ghost" onclick="mpLeave()">${isHost?'Raum schließen':'Raum verlassen'}</button>`}
 function mpBackLobby(){mpClr();MP.view='lobby';mpSend('lobby',{});mpTvm();mpLobby()}
 /* ---------- Blitzrunde (id blitz): gemischte Fragen, die schnellste richtige Antwort bekommt den Punkt ----------
@@ -1507,11 +1509,12 @@ el.innerHTML=`<div class="tmb"><i style="width:${(l/300).toFixed(1)}%"></i></div
 function bmEnd(b,isHost){MP.view='end';clearInterval(MP.cd);clearTimeout(MP.to);pz(true);if(b.lvl)cfg.blvl=b.lvl;
 const won=b.won||b.win.map(w=>w[0]),names=b.win.map(w=>b.names[w[0]]||'?'),iWon=b.win.some(w=>w[0]===MP.pid),place=won.length-b.win.length+1;
 if(iWon)stOnce('b|'+MP.code+'|'+JSON.stringify(b.cards&&b.cards[MP.pid]),()=>stInc('bingo'));
+SHD={mode:'bingo',title:(place==1?names.join(' & ')+(names.length>1?' haben':' hat')+' Bingo!':'Bingo-Siegerehrung'),pod:won.map((k,j)=>({name:b.names[k]||'?',rk:Math.min(2,b.win.some(w=>w[0]===k)?place-1:j),pt:''}))};
 const left=Object.keys(MP.players).filter(k=>!won.includes(k)).length;
 app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 6px">${['','🥇','🥈','🥉'][place]||place+'.'} ${iWon?(names.length>1?'Du und '+b.win.filter(w=>w[0]!==MP.pid).map(w=>esc(b.names[w[0]]||'?')).join(' & ')+' habt Bingo! 🎉':'Du hast Bingo! 🎉'):names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' Bingo! 🎉'}</p>
 ${won.length>b.win.length?`<p class="mut" style="text-align:center;margin:0 0 10px">Bisher: ${won.map(k=>esc(b.names[k]||'?')).join(', ')}</p>`:''}
 <div class="bgcards">${b.win.map(w=>bgCardH(b.names[w[0]]||'?',b.cards[w[0]],undefined,w[1])).join('')}</div>
-${isHost?`<h2>Wie geht es weiter?</h2>${left>0?`<button class="go" style="margin-top:0" onclick="bmSpinScreen()">▶ Weiterspielen (um den nächsten Platz)</button>`:''}<button ${left>0?'':'class="go"'} onclick="bmStart()">🔄 Neues Bingo im selben Raum</button><button onclick="mpBackLobby()">🎮 Anderes Spiel wählen</button><button class="ghost" onclick="mpLeave(menu)">Raum schließen und zurück zum Menü</button>`
+${shBtn()}${isHost?`<h2>Wie geht es weiter?</h2>${left>0?`<button class="go" style="margin-top:0" onclick="bmSpinScreen()">▶ Weiterspielen (um den nächsten Platz)</button>`:''}<button ${left>0?'':'class="go"'} onclick="bmStart()">🔄 Neues Bingo im selben Raum</button><button onclick="mpBackLobby()">🎮 Anderes Spiel wählen</button><button class="ghost" onclick="mpLeave(menu)">Raum schließen und zurück zum Menü</button>`
 :`<p class="mut" style="text-align:center">Der Gastgeber entscheidet, ob ihr weiterspielt oder ein neues Bingo startet.</p><button class="ghost" onclick="mpLeave(menu)">Raum verlassen und zurück zum Menü</button>`}`;bgConf()}
 
 /* ---------- Ende Multiplayer ---------- */
@@ -2227,19 +2230,55 @@ app.appendChild(el);gPts(o.p);requestAnimationFrame(()=>requestAnimationFrame(()
 function gConf(n){if(bgRed())return;const C=['#c91f63','#7b2ff7','#22c55e','#f59e0b','#3d5af1'];for(let k=0;k<n;k++){const d=document.createElement('div');d.className='g2-conf';d.style.left=Math.random()*100+'vw';d.style.background=C[k%5];d.style.animationDuration=(1.4+Math.random()*1.2)+'s';d.style.animationDelay=Math.random()*.3+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
 /* Ergebnis-Bildschirm (für alle Solo-Spiele) */
 function gEnd(o){const n=RES.length||1,ok=RES.filter(r=>r[1]=='ok').length,pc=ok/n,stars=pc>=.999?3:pc>=.6?2:pc>0?1:0,avg=GTIMES.length?GTIMES.reduce((a,b)=>a+b,0)/GTIMES.length:0;gCol(o.mode);
+SHD={mode:o.mode,pts,ok,res:RES.map(r=>r[1]),best:GBEST,avg,stars,title:o.title||'',diff:o.mode=='cue'?'':cfg.diff[0].toUpperCase()+cfg.diff.slice(1)};
 app.innerHTML=`<div class="g2-top"><button class="g2-x" aria-label="Zum Menü" onclick="menu()">✕</button><span class="g2-chip">${(MICO[o.mode]||'🎵')+' '+(MN[o.mode]||'')}</span></div>
 <div class="g2-end"><div class="g2-et">${o.title||(stars==3?'Perfekte Runde!':stars==2?'Richtig gut!':stars==1?'Nicht schlecht!':'Nächstes Mal klappt’s!')}</div>
 <div class="g2-stars" aria-label="${stars} von 3 Sternen">${[0,1,2].map(k=>`<i style="transition-delay:${.25+k*.25}s">⭐</i>`).join('')}</div>
 <div class="g2-big" id="g2c">0</div><div class="mut">Punkte${o.sub?' · '+o.sub:''}</div>
 <div class="g2-st3"><div><b>${ok}/${RES.length}</b><small>richtig</small></div><div><b>🔥 ${GBEST}</b><small>beste Serie</small></div><div><b>${avg?avg.toFixed(1)+' s':'–'}</b><small>Ø Antwortzeit</small></div></div>${o.extra||''}</div>
 ${o.can?`<div class="card" id="sub"><b>In die Bestenliste eintragen</b><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}"><button class="go" style="margin:0" onclick="submitScore()">Eintragen</button><div id="sm" class="mut" aria-live="polite"></div></div>`:''}
-<button class="go g2-go" onclick="${o.again}">↻ Nochmal spielen</button><button class="ghost" onclick="gShare()">📨 Ergebnis teilen</button>
+<button class="go g2-go" onclick="${o.again}">↻ Nochmal spielen</button><button class="ghost" onclick="gShare()">📸 Ergebnis als Bild teilen</button>
 ${RES.length?`<h2>Deine Songs</h2><div class="g2-lst">${RES.map(r=>`<div>${r[1]=='ok'?'✅':r[1]=='mid'?'🟨':'❌'}${gCover(r[0])}<b>${esc(r[0][1])}<small>${esc(r[0][0])}${r[0][2]&&r[0][2]!='?'?' · '+r[0][2]:''}</small></b></div>`).join('')}</div>`:''}
 <h2>${o.lbt}</h2><div class="card" id="lb"></div><button class="ghost" onclick="menu()">Zurück zum Menü</button>`;
 setTimeout(()=>document.querySelectorAll('.g2-stars i').forEach((e,k)=>{if(k<stars)e.classList.add('lit')}),40);
 const t0=performance.now(),to=pts,f=()=>{const e=document.getElementById('g2c');if(!e)return;const p=bgRed()?1:Math.min(1,(performance.now()-t0)/900);e.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f);
 if(stars>=2&&!cfg.rm)setTimeout(()=>gConf(36),500);lbShow(document.getElementById('lb'),o.lbm,o.lbd,o.lbl)}
-function gShare(){const m=LAST&&LAST.mode,t=`Hit-Duell · ${MN[m]||''}: ${pts} Punkte\n${RES.map(r=>r[1]=='ok'?'🟩':r[1]=='mid'?'🟨':'🟥').join('')}`;if(navigator.share)navigator.share({text:t,url:RURI}).catch(()=>{});else{try{navigator.clipboard.writeText(t+'\n'+RURI);toast('<span class="tbi">📋</span><span><b>Ergebnis kopiert</b></span>')}catch(e){}}}
+/* ---------- Ergebnis als Bild teilen: erst Vorschau, dann Teilen (iPhone verlangt das Bild fertig beim Antippen) ---------- */
+let SHD=null,SHF=null,SHU='';
+const shRR=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+const shF=(c,z,w)=>{c.font=(w||800)+' '+z+'px "Bricolage Grotesque",system-ui,sans-serif'};
+function shFit(c,t,z,max,min){t=String(t);shF(c,z);while(z>(min||30)&&c.measureText(t).width>max){z-=2;shF(c,z)}while(c.measureText(t).width>max&&t.length>3)t=t.slice(0,-2).trim()+'…';return t}
+const shImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function shArt(m){const f=HART[m]||HART.mix;return shImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(f('shr').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" ')))}
+function shDisc(c,x,y,r,k){const col={ok:'#35d07f',mid:'#ffd23f',no:'#ff5a6a'}[k]||'#35d07f';c.save();c.translate(x,y);c.globalAlpha=k=='no'?.75:1;c.fillStyle='#0b0915';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.lineWidth=Math.max(1.5,r*.05);c.strokeStyle='rgba(255,255,255,.2)';for(const q of[1,.82,.66]){c.beginPath();c.arc(0,0,r*q-1,0,7);c.stroke()}c.fillStyle=col;c.beginPath();c.arc(0,0,r*.5,0,7);c.fill();c.strokeStyle='#0b0915';c.lineWidth=r*.13;c.lineCap=c.lineJoin='round';c.beginPath();const u=r*.2;if(k=='no'){c.moveTo(-u,-u);c.lineTo(u,u);c.moveTo(u,-u);c.lineTo(-u,u)}else if(k=='mid'){c.moveTo(-u,0);c.lineTo(u,0)}else{c.moveTo(-u*1.15,0);c.lineTo(-u*.25,u*.85);c.lineTo(u*1.2,-u*.85)}c.stroke();c.restore()}
+function shSpruch(d){const n=stName()=='Ich'?'':stName();if(d.title)return d.title;const p=d.stars;return n?(p==3?n+' war perfekt!':p==2?n+' hat’s drauf!':p==1?n+' war dabei!':n+' braucht Revanche!'):(p==3?'Perfekte Runde!':p==2?'Richtig gut!':p==1?'Nicht schlecht!':'Ich brauche Revanche!')}
+async function shDraw(d){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');try{await Promise.all([800,700].map(w=>document.fonts.load(w+' 60px "Bricolage Grotesque"','Aä1')))}catch(e){}
+const [art,ico]=await Promise.all([shArt(d.mode),shImg('icon-192.png')]),g=HG.find(x=>x.id==d.mode)||HG[0],col=MCOL[d.mode]||g.c||'#7c3aed';
+c.fillStyle=col;c.fillRect(0,0,W,H);if(art)c.drawImage(art,0,-170,1080,1440);
+let l=c.createLinearGradient(0,430,0,860);l.addColorStop(0,'rgba(16,9,32,0)');l.addColorStop(.62,'rgba(16,9,32,.86)');l.addColorStop(1,'#100920');c.fillStyle=l;c.fillRect(0,430,W,430);c.fillStyle='#100920';c.fillRect(0,858,W,H-858);
+/* Absender oben */
+c.textBaseline='middle';c.textAlign='left';shF(c,38);const bw=c.measureText('Hit-Duell').width;c.fillStyle='rgba(16,9,32,.78)';shRR(c,48,46,bw+128,84,42);c.fill();if(ico){c.save();shRR(c,60,56,64,64,18);c.clip();c.drawImage(ico,60,56,64,64);c.restore()}c.fillStyle='#fff';c.fillText('Hit-Duell',140,90);
+/* Spielname wie auf der Kachel */
+const nm=(MN[d.mode]||(d.mode=='bingo'?'Musik-Bingo':g.l1+' '+g.l2)).toUpperCase();c.save();c.translate(W/2,612);c.rotate(-.035);const nt=shFit(c,nm,84,860,40),nw=c.measureText(nt).width,nh=parseInt(c.font.split(' ')[1])*1.3;c.fillStyle='#ffe66d';shRR(c,-nw/2-32,-nh/2,nw+64,nh,22);c.fill();c.fillStyle='#17162b';c.textAlign='center';c.fillText(nt,0,4);c.restore();c.textAlign='center';
+if(d.pod)shPod(c,d,W);else shSolo(c,d,W);
+/* Herausforderung */
+c.fillStyle='#fff';shRR(c,48,1212,W-96,92,46);c.fill();c.textAlign='left';c.fillStyle='#17162b';shF(c,40);const q=d.pod?'Spielst du mit?':'Schaffst du mehr?';c.fillText(q,88,1260);const qw=c.measureText(q).width;c.textAlign='right';c.fillStyle='#b3184f';const u=shFit(c,RURI.replace(/^https?:\/\//,'').replace(/\/$/,''),32,W-96-80-qw-36,18);c.fillText(u,W-88,1260);
+return cv}
+function shSolo(c,d,W){c.fillStyle='#fff';c.fillText(shFit(c,shSpruch(d),60,W-140,34),W/2,732);
+shF(c,220);const ps=String(d.pts),un=d.mode=='fos'?'in Folge':d.pts==1?'Punkt':'Punkte',pw=c.measureText(ps).width;shF(c,58);const uw=c.measureText(un).width,x=(W-pw-uw-26)/2;c.textAlign='left';shF(c,220);c.fillStyle='#ffe66d';c.fillText(ps,x,882);shF(c,58);c.fillStyle='#fff';c.fillText(un,x+pw+26,936);c.textAlign='center';
+const n=d.res.length;if(n&&n<=30){const per=n<=12?n:Math.ceil(n/2),rows=n<=12?1:2,st=Math.min(98,(W-120)/per),r=Math.min(st*.44,rows==2?28:42),y=rows==2?1010:1040;d.res.forEach((k,j)=>{const a=Math.floor(j/per),m=Math.min(per,n-a*per);shDisc(c,W/2+(j%per-(m-1)/2)*st,y+a*(r*2+9),r,k)})}
+const s=[];if(n)s.push(`${d.ok} von ${n} richtig`);if(d.best>1&&d.mode!='fos')s.push(`beste Serie ${d.best}`);if(d.avg)s.push(`Ø ${d.avg.toFixed(1).replace('.',',')} Sek.`);if(d.diff)s.push(d.diff);c.fillStyle='#d6cfe8';const t=shFit(c,s.join('  ·  '),36,W-110,24);c.fillText(t,W/2,1150)}
+function shPod(c,d,W){c.fillStyle='#fff';c.fillText(shFit(c,d.title,62,W-140,34),W/2,732);const P=d.pod.slice(0,3),slot=P.length==1?[[0,W/2]]:P.length==2?[[0,W/2-165],[1,W/2+165]]:[[1,W/2-320],[0,W/2],[2,W/2+320]];
+for(const [k,x] of slot){const p=P[k],h=[230,165,115][p.rk],y=1172-h,col=['#ffd23f','#cfd6e6','#e79a5b'][p.rk];c.fillStyle=col;shRR(c,x-145,y,290,h+30,26);c.fill();c.fillStyle='#100920';c.fillRect(x-150,1172,300,40);c.fillStyle='#17162b';shF(c,p.rk?70:100);c.fillText(p.rk+1,x,y+h*(p.pt!==''?.36:.5));if(p.pt!==''){shF(c,34);c.fillText(p.pt,x,y+h*.8)}
+c.fillStyle='#fff';c.fillText(shFit(c,p.name,46,300,26),x,y-38)}}
+function shMpData(st,unit){const P=st.map(p=>({name:p.name,rk:Math.min(2,st.findIndex(x=>x.pts===p.pts)),pt:unit?p.pts+' '+(p.pts==1?unit[0]:unit[1]):''})),w=P.filter(p=>p.rk==0).map(p=>p.name),m=MP.host?MP.mode:MP.gm;return {mode:HART[m]?m:'mix',pod:P,title:!st.length||st[0].pts<=0?'Unentschieden!':w.length==1?w[0]+' gewinnt!':w.length==2?w.join(' & ')+' gewinnen!':'Geteilter Sieg!'}}
+const shBtn=()=>'<button class="ghost" onclick="gShare()">📸 Ergebnis als Bild teilen</button>';
+async function gShare(){const d=SHD;if(!d)return;shClose();const o=document.createElement('div');o.className='sh-ov';o.id='shov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ergebnis teilen');o.innerHTML='<div class="sh-bx"><div class="sh-im"><p>Bild wird gemalt …</p></div><button class="go" id="shgo" disabled>📨 Bild teilen</button><button class="ghost" onclick="shClose()">Schließen</button></div>';o.onclick=e=>{if(e.target===o)shClose()};document.body.appendChild(o);
+try{const cv=await shDraw(d),b=await new Promise(r=>cv.toBlob(r,'image/png'));if(!o.isConnected)return;if(!b)throw 0;SHF=new File([b],'hit-duell.png',{type:'image/png'});SHU=URL.createObjectURL(b);o.querySelector('.sh-im').innerHTML=`<img src="${SHU}" alt="Deine Ergebnis-Karte">`;const g=document.getElementById('shgo');g.disabled=false;if(!shCan())g.textContent='⬇️ Bild speichern';g.onclick=shSend}catch(e){if(o.isConnected)o.querySelector('.sh-im').innerHTML='<p>Das Bild konnte nicht erstellt werden. Versuch es bitte nochmal.</p>'}}
+const shCan=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[SHF]}))}catch(e){return false}};
+function shSend(){if(!SHF)return;if(shCan()){navigator.share({files:[SHF],text:(SHD&&SHD.pod?'Spiel mit: ':'Schaffst du mehr? ')+RURI}).then(shClose).catch(e=>{if(e&&e.name!='AbortError')shSave()});return}shSave()}
+function shSave(){const a=document.createElement('a');a.href=SHU;a.download='hit-duell.png';document.body.appendChild(a);a.click();a.remove();toast('<span class="tbi">⬇️</span><span><b>Bild gespeichert</b></span>')}
+function shClose(){const o=document.getElementById('shov');if(o)o.remove();if(SHU){const u=SHU;setTimeout(()=>URL.revokeObjectURL(u),4000)}SHU='';SHF=null}
 
 function gTL(slots,hl){const showY=cfg.diff=='leicht';let h='';
 const sl=k=>slots?`<button class="g2-slot" onclick="gt(${k})">＋ ${k==0?(showY&&tl.length?'vor '+tl[0][2]:'ganz früh'):k==tl.length?(showY?'nach '+tl[k-1][2]:'ganz spät'):(showY?'zwischen '+tl[k-1][2]+' und '+tl[k][2]:'hier dazwischen')}</button>`:'';
