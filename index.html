@@ -1026,7 +1026,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.45';
+const APPV='4.46';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1669,7 +1669,7 @@ function tut(){app.innerHTML=`<div class="hdr">${bi()}<h1>Anleitung</h1></div>
 <li><b>Auswahl:</b> Jahrzehnte, Stile und Sprache lassen sich frei kombinieren. Bei Stil kannst du mehrere antippen, „Alle“ hebt die Auswahl wieder auf. Unter den Knöpfen siehst du, wie viele Songs passen.</li>
 <li><b>Zufall:</b> Songs und Fragen kommen zufällig. Was schon gespielt wurde, kommt erst wieder, wenn alles Passende einmal dran war. Mit „Verlauf zurücksetzen“ fängst du von vorn an.</li>
 <li><b>Zeitlimit:</b> Mit 15, 30 oder 45 Sekunden startet der Song automatisch mitten im Song, meist beim Refrain, und die Uhr läuft. Ist die Zeit um, stoppt die Musik und die Antwort zählt als falsch.</li>
-<li><b>Sekunden-Raten:</b> Der Song läuft erst nur 1 Sekunde. Erkannt? Dann wähle ihn aus und hol dir 4 Punkte. Sonst tippe auf „Mehr hören“: 2 Sekunden geben 3 Punkte, 4 Sekunden 2 Punkte, 8 Sekunden 1 Punkt. Die Schwierigkeit bestimmt, wie viele Songs zur Auswahl stehen (3, 4 oder 6).</li>
+<li><b>Sekunden-Raten:</b> Hier laufen immer die Hörproben von Deezer, auch wenn Spotify verbunden ist. Nur so stoppt die Musik auf die Zehntelsekunde genau. Der Song läuft erst nur 1 Sekunde. Erkannt? Dann wähle ihn aus und hol dir 4 Punkte. Sonst tippe auf „Mehr hören“: 2 Sekunden geben 3 Punkte, 4 Sekunden 2 Punkte, 8 Sekunden 1 Punkt. Die Schwierigkeit bestimmt, wie viele Songs zur Auswahl stehen (3, 4 oder 6).</li>
 <li><b>Zufalls-Mix:</b> Jede Runde kommt aus einem anderen Spiel: Jahr raten, Künstler raten, Quiz oder Sekunden-Raten (im Multiplayer ohne Sekunden-Raten). Der Würfel zeigt vorher an, was als Nächstes kommt. Auf der Startseite sucht „Überrasch mich!“ außerdem ein zufälliges Spiel für dich aus.</li>
 <li><b>Jahrzehnt-Reise:</b> Eine Zugfahrt von den 60ern bis heute. Pro Station läuft ein Song aus diesem Jahrzehnt und du wählst, welcher es ist. Richtig: ein Jahrzehnt weiter. Falsch: ein Jahrzehnt zurück und ein Herz weg. Mit 3 Herzen ins Ziel, übrige Herzen geben Bonuspunkte.</li>
 <li><b>Lieblingssongs:</b> Nach jedem Song kannst du auf „♡ Song merken“ tippen. Über das Herz oben auf der Startseite siehst du alle, spielst sie ab, speicherst sie als Spotify-Playlist oder spielst nur mit deinen Lieblingssongs.</li>
@@ -1785,27 +1785,16 @@ async function snip(){const s=cur,sec=IS[IST];stopSnip();const my=SNQ,ms=sec*100
 const done=()=>{if(my!==SNQ)return;wave(0);setMsg(IST<IS.length-1?'Erkannt? Sonst tippe auf „Mehr hören“.':'Jetzt musst du raten!')};
 const start=()=>{setMsg('♪ '+isl(sec));wave(sec)};
 setMsg('Lädt …');
-if(!SP.on){try{const u=await dzFind(s);if(my!==SNQ)return;if(!u){setMsg('Keine Hörprobe gefunden.',1);return}
+/* immer die Hörprobe, auch mit Spotify: Spotify startet und stoppt zu träge für 0,1 s */
+const stop=()=>{PVQ++;PV.pause();done()};
+try{const u=await dzFind(s);if(my!==SNQ)return;if(!u){if(!iswap())setMsg('Keine Hörprobe gefunden.',1);return}
 PVQ++;if(PV.src!==u)PV.src=u;try{PV.currentTime=0}catch(e){}await PV.play();if(my!==SNQ){PV.pause();return}start();
 /* an der echten Abspielposition stoppen, nicht an der Uhr: so klappen auch 0,1 s */
 const t0=performance.now();const tick=()=>{if(my!==SNQ)return;const pos=PV.currentTime||0;
-if((pos>=sec&&pos<sec+1.5)||performance.now()-t0>ms+2500){PV.pause();pz(true);done()}else requestAnimationFrame(tick)};requestAnimationFrame(tick);SNT=setTimeout(()=>{if(my===SNQ){PV.pause();pz(true);done()}},ms+3000)}
-catch(e){if(my===SNQ)setMsg(e.name=='NotAllowedError'?'Tippe nochmal auf „Abspielen“.':e.message,1)}return}
-try{try{SP.player&&SP.player.activateElement&&SP.player.activateElement()}catch(e){}
-const id=await tid(s);if(!id)throw new Error('Song auf Spotify nicht gefunden.');
-const pos=snipStart(await dur(id));if(my!==SNQ)return;
-const dev=await spPlay({uris:['spotify:track:'+id],position_ms:pos});SP.lastDev=dev;if(my!==SNQ)return;
-const web=SP.player&&SP.dev&&dev==SP.dev;
-/* warten, bis Spotify wirklich spielt, sonst kommt die Pause vor dem Start an und der Song läuft durch */
-const st=async()=>{try{if(web){const x=await SP.player.getCurrentState();return x?{on:!x.paused,p:x.position,id:x.track_window&&x.track_window.current_track&&x.track_window.current_track.id}:null}
-const r=await api('/me/player');return r&&r.item?{on:r.is_playing,p:r.progress_ms,id:r.item.id}:null}catch(e){return null}};
-let x=null,t0=Date.now(),ok=false;while(Date.now()-t0<2500){if(my!==SNQ)return;x=await st();if(x&&x.on&&x.p>=pos-1500){ok=true;break}await wt(web?60:250)}
-if(my!==SNQ)return;const played=ok?Math.max(0,Math.min(x.p-pos,ms)):0;start();
-await wt(ok?Math.max(0,ms-played):ms+(web?350:800));if(my!==SNQ)return;
-/* pausieren und prüfen, ob es wirklich still ist */
-for(let k=0;k<4;k++){await pz(true);await wt(web?120:600);if(my!==SNQ)return;const y=await st();if(!y||!y.on)break}
-done()}
-catch(e){if(my===SNQ)setMsg(spErr(e),1)}}
+if((pos>=sec&&pos<sec+1.5)||performance.now()-t0>ms+2500){clearTimeout(SNT);stop()}else requestAnimationFrame(tick)};requestAnimationFrame(tick);SNT=setTimeout(()=>{if(my===SNQ)stop()},ms+3000)}
+catch(e){if(my===SNQ)setMsg(e.name=='NotAllowedError'?'Tippe nochmal auf „Abspielen“.':e.message,1)}}
+/* Song ohne Hörprobe: gegen einen anderen tauschen, damit niemand blind raten muss */
+function iswap(){if(cfg.mode!='intro'||IST||!q||q[i]!==cur)return false;const n=sh(S.filter(x=>fit(x)&&!q.includes(x)&&(DZID[sk(x)]||DZ[sk(x)])))[0];if(!n)return false;q[i]=n;iask();setMsg('Zum letzten Song gab es keine Hörprobe. Hier kommt ein anderer.');return true}
 /* ---------- Team-Buzzer ---------- */
 const BZ={names:['Team Rot','Team Blau'],sc:[0,0],st:'idle',who:-1,ct:null,tried:[]};
 function bzSetup(){newQ();try{const n=JSON.parse(ls.g('hd_bzn')||'null');if(n&&n.length==2)BZ.names=n}catch(e){}
