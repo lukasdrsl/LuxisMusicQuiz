@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a0f2e"><title>Das fehlende Wort · Demo</title>
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url(bricolage.woff) format("woff");font-weight:400 800;font-display:swap}
+*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}
+:root{--bg:#1a0f2e;--pa:#fff4dc;--ink:#2a1530;--re:#d7263d;--am:#ffc53d;--ok:#2fbf71;--mu:#c9bcdc}
+body{background:var(--bg);color:#fff;font:16px/1.4 "Bricolage Grotesque",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}button:focus-visible,input:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+.w{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 30px)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.top button{width:42px;height:42px;border-radius:50%;background:#32214d;flex:none}
+.pips{display:flex;gap:6px;flex:1}.pips i{flex:1;height:8px;border-radius:5px;background:#3d2a5c}.pips i.now{background:#fff}.pips i.ok{background:var(--ok)}.pips i.no{background:var(--re)}
+.top b{font-size:1.2rem;min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+/* Jukebox */
+.jb{position:relative;border-radius:46px 46px 22px 22px;padding:10px;background:linear-gradient(120deg,#ff7a2f,#ff3d7f 35%,#9b4dff 68%,#19c3d6);box-shadow:0 0 34px rgba(255,80,140,.38)}
+.jb::after{content:"";position:absolute;inset:4px;border-radius:42px 42px 18px 18px;border:2px dotted rgba(255,255,255,.75);pointer-events:none}
+.jb.win::after{animation:run .3s steps(2) 6}@keyframes run{50%{opacity:.15}}
+.in{border-radius:37px 37px 13px 13px;background:#271640;padding:20px 12px 12px;display:grid;gap:10px}
+.st{position:relative;background:var(--pa);color:var(--ink);border-radius:8px;padding:11px 12px 9px;text-align:center;box-shadow:0 3px 0 #0b0616;border:0;width:100%;display:block;overflow:hidden}
+.st::before,.st::after{content:"";position:absolute;left:0;right:0;height:4px;background:var(--re)}.st::before{top:0}.st::after{bottom:0}
+.st .t{font-weight:800;font-size:1.42rem;line-height:1.28;letter-spacing:-.01em;text-wrap:balance}
+.st .a{display:block;font-size:.95rem;color:#6d4b5c;min-height:1.4em}
+.st .a.hid{color:#a98f94}
+.g{display:inline-block;min-width:2.9em;padding:0 .2em;border-bottom:4px solid var(--re);color:var(--re);line-height:1.12;text-align:center;vertical-align:baseline;overflow-wrap:anywhere}
+.g:empty::before{content:"\00a0"}.g.hint{color:#c98a93}
+.done .g{border-color:var(--ok);background:#cdf3dc;color:#0d5c33;border-radius:5px 5px 0 0}.done.bad .g{border-color:var(--am);background:#ffe9b0;color:#6b4300}
+.st.new{animation:drop .4s cubic-bezier(.2,.9,.3,1.2)}@keyframes drop{from{transform:translateY(-14px);opacity:0}}
+.st .pl{position:absolute;right:8px;bottom:9px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:none;place-items:center;font-size:.75rem}.done .st .pl{display:grid}.done .st{padding-right:44px;padding-left:44px;cursor:pointer}.st.play .pl{background:var(--re)}
+.f{display:flex;gap:8px;margin-top:14px}.f input{flex:1;min-width:0;height:54px;border-radius:14px;border:2px solid #6b4f94;background:#271640;padding:0 14px;font-size:1.15rem;font-weight:700}.f input::placeholder{color:#a897c2;font-weight:500}.f input:focus{outline:0;border-color:var(--am)}
+.f button,.go{background:var(--am);color:var(--ink);font-weight:800;border-radius:14px}.f button{height:54px;padding:0 20px}.f button:disabled{opacity:.45}
+.go{display:block;width:100%;min-height:54px;font-size:1.08rem;margin-top:12px}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.hs button{min-height:56px;border-radius:13px;background:#32214d;font-weight:700;font-size:.9rem;line-height:1.2;padding:6px}.hs small{display:block;color:var(--mu);font-weight:500;font-size:.8rem}.hs button:disabled{opacity:.4}
+.gv{display:block;margin:12px auto 0;background:none;color:var(--mu);text-decoration:underline;min-height:40px}
+.sh{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.rs{margin-top:14px;text-align:center}.rs h2{font-size:1.7rem;line-height:1.1;letter-spacing:-.02em}.rs p{color:var(--mu);margin-top:4px}
+.ti{text-align:center;padding:6px 0 0}.ti h1{font-size:2.5rem;line-height:.98;letter-spacing:-.035em;margin:18px 0 10px}.ti p{color:var(--mu);text-wrap:balance}
+.go.sec{background:#32214d;color:#fff}.jb.mini{margin:20px 0 6px;text-align:center}
+.fin{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}.fin li{display:flex;align-items:center;gap:12px;background:#271640;border-radius:14px;padding:10px 14px;text-align:left}.fin i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--ok)}.fin .no i{background:var(--re)}.fin span{flex:1;font-weight:800}.fin small{display:block;font-weight:500;color:var(--mu)}
+.big{font-size:4.2rem;font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--am)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:350px){.st .t{font-size:1.2rem}}
+</style></head><body><main class="w" id="app"></main>
+<script>
+/* Wort, dann Songs: Titel mit _ als Lücke, Künstler, Jahr. Die ersten zwei sieht man sofort, der dritte ist ein Tipp */
+const INT=[
+["Rain",["Purple _","Prince",1984],["November _","Guns N’ Roses",1992],["Set Fire to the _","Adele",2011]],
+["Queen",["Dancing _","ABBA",1976],["Killer _","Queen",1974],["God Save the _","Sex Pistols",1977]],
+["Girl",["Barbie _","Aqua",1997],["Material _","Madonna",1984],["Uptown _","Billy Joel",1983]],
+["Love",["Tainted _","Soft Cell",1981],["Crazy in _","Beyoncé",2003],["What Is _","Haddaway",1993]],
+["Black",["Back in _","AC/DC",1980],["Paint It _","The Rolling Stones",1966],["Men in _","Will Smith",1997]],
+["Heaven",["Stairway to _","Led Zeppelin",1971],["Locked Out of _","Bruno Mars",2012],["_ Is a Place on Earth","Belinda Carlisle",1987]],
+["Hero",["Holding Out for a _","Bonnie Tyler",1984],["We Don’t Need Another _","Tina Turner",1985],["Anti-_","Taylor Swift",2022]],
+["Fire",["Ring of _","Johnny Cash",1963],["Sex on _","Kings of Leon",2008],["We Didn’t Start the _","Billy Joel",1989]],
+["River",["Cry Me a _","Justin Timberlake",2002],["Yellow _","Christie",1970],["Moon _","Andy Williams",1962]],
+["Face",["Poker _","Lady Gaga",2008],["Can’t Feel My _","The Weeknd",2015]],
+["California",["Hotel _","Eagles",1977],["_ Dreamin’","The Mamas & the Papas",1965],["_ Gurls","Katy Perry",2010]],
+["Christmas",["Last _","Wham!",1984],["Driving Home for _","Chris Rea",1986],["Merry _ Everyone","Shakin’ Stevens",1985]],
+["Stars",["Counting _","OneRepublic",2013],["A Sky Full of _","Coldplay",2014],["City of _","Ryan Gosling",2016]],
+["Tonight",["In the Air _","Phil Collins",1981],["Are You Lonesome _?","Elvis Presley",1960],["Save _","Eagle-Eye Cherry",1997]],
+["Goodbye",["Time to Say _","Andrea Bocelli",1996],["Never Can Say _","Gloria Gaynor",1974],["Never Say _","Bon Jovi",1987]],
+["Lady",["Cheri Cheri _","Modern Talking",1985],["The _ in Red","Chris de Burgh",1986],["Three Times a _","Commodores",1978]],
+["Young",["Forever _","Alphaville",1984],["We Are _","fun.",2011]],
+["Sun",["Black Hole _","Soundgarden",1994],["Here Comes the _","The Beatles",1969],["Seasons in the _","Terry Jacks",1974]],
+["Wind",["_ of Change","Scorpions",1990],["Blowin’ in the _","Bob Dylan",1963],["She's Like the _","Patrick Swayze",1987]],
+["Paradise",["Gangsta’s _","Coolio",1995],["Another Day in _","Phil Collins",1989]],
+["Wolf",["Hungry Like the _","Duran Duran",1982],["She _","Shakira",2009]],
+["Tiger",["Eye of the _","Survivor",1982],["_ Feet","Mud",1974]],
+["Bridge",["Under the _","Red Hot Chili Peppers",1992],["_ over Troubled Water","Simon & Garfunkel",1970]],
+["Water",["Smoke on the _","Deep Purple",1972],["Cold _","Major Lazer",2016],["Bridge over Troubled _","Simon & Garfunkel",1970]],
+["Money",["_ for Nothing","Dire Straits",1985],["_, _, _","ABBA",1976],["Mo _ Mo Problems","The Notorious B.I.G.",1997]],
+["Radio",["_ Ga Ga","Queen",1984],["Video Killed the _ Star","The Buggles",1979]],
+["America",["Kids in _","Kim Wilde",1981],["This Is _","Childish Gambino",2018],["Breakfast in _","Supertramp",1979]],
+["Gold",["Heart of _","Neil Young",1972],["_ Digger","Kanye West",2005],["Fields of _","Sting",1993]],
+["Highway",["_ to Hell","AC/DC",1979],["Life Is a _","Rascal Flatts",2006]],
+["Magic",["A Kind of _","Queen",1986],["24K _","Bruno Mars",2016],["Black _ Woman","Santana",1970]],
+["Dreams",["Sweet _","Eurythmics",1983],["Boulevard of Broken _","Green Day",2004],["Lucid _","Juice WRLD",2018]],
+["Monday",["Blue _","New Order",1983],["_, _","The Mamas & the Papas",1966]],
+["Dancer",["Rhythm Is a _","Snap!",1992],["Tiny _","Elton John",1972],["Private _","Tina Turner",1984]],
+["Beautiful",["You’re _","James Blunt",2005],["What Makes You _","One Direction",2011],["_ Girls","Sean Kingston",2007]],
+["Happy",["Don’t Worry, Be _","Bobby McFerrin",1988],["Shiny _ People","R.E.M.",1991],["_ Together","The Turtles",1967]],
+["Yellow",["_ Submarine","The Beatles",1966],["Black and _","Wiz Khalifa",2010],["_ River","Christie",1970]],
+["Road",["Old Town _","Lil Nas X",2019],["Hit the _ Jack","Ray Charles",1961],["End of the _","Boyz II Men",1992]],
+["Rock",["We Will _ You","Queen",1977],["Crocodile _","Elton John",1972],["Party _ Anthem","LMFAO",2011]],
+["Eyes",["Bette Davis _","Kim Carnes",1981],["Hungry _","Eric Carmen",1987],["Ocean _","Billie Eilish",2016]],
+["Heart",["My _ Will Go On","Céline Dion",1997],["Total Eclipse of the _","Bonnie Tyler",1983],["Un-Break My _","Toni Braxton",1996]],
+["Baby",["Ice Ice _","Vanilla Ice",1990],["…_ One More Time","Britney Spears",1998],["Hey _","DJ Ötzi",2000]],
+["Home",["Sweet _ Alabama","Lynyrd Skynyrd",1974],["Take Me _, Country Roads","John Denver",1971],["Work from _","Fifth Harmony",2016]],
+["Ring",["Brown Girl in the _","Boney M.",1978],["_ My Bell","Anita Ward",1979],["_ of Fire","Johnny Cash",1963]],
+["Sweet",["_ Caroline","Neil Diamond",1969],["_ Child o’ Mine","Guns N’ Roses",1987],["_ Home Alabama","Lynyrd Skynyrd",1974]],
+["Wild",["Born to Be _","Steppenwolf",1968],["Walk on the _ Side","Lou Reed",1972],["_ Thing","The Troggs",1966]],
+["Rose",["Kiss from a _","Seal",1994],["Every _ Has Its Thorn","Poison",1988],["Desert _","Sting",1999]],
+["House",["The _ of the Rising Sun","The Animals",1964],["Lego _","Ed Sheeran",2011],["Our _","Madness",1982]],
+["Story",["Never Ending _","Limahl",1984],["Love _","Taylor Swift",2008],["_ of My Life","One Direction",2013]],
+["Train",["Crazy _","Ozzy Osbourne",1980],["Midnight _ to Georgia","Gladys Knight & the Pips",1973],["Love _","The O’Jays",1972]],
+["Walk",["_ Like an Egyptian","The Bangles",1986],["_ of Life","Dire Straits",1985],["_ This Way","Aerosmith",1975]],
+["Boy",["Tarzan _","Baltimora",1985],["Smalltown _","Bronski Beat",1984],["Lonely _","The Black Keys",2011]],
+["Hell",["Highway to _","AC/DC",1979],["Bat Out of _","Meat Loaf",1977],["Gives You _","The All-American Rejects",2008]]
+],DE=[
+["Nacht",["Atemlos durch die _","Helene Fischer",2013],["Sonne in der _","Peter Maffay",1985],["1000 und 1 _","Klaus Lage",1984]],
+["Welt",["Nur noch kurz die _ retten","Tim Bendzko",2011],["Einmal um die _","Cro",2012],["Hurra die _ geht unter","K.I.Z",2015]],
+["Liebe",["Schrei nach _","Die Ärzte",1993],["Ein Festival der _","Jürgen Marcus",1973],["Alles aus _","Die Toten Hosen",1993]],
+["Zeit",["Geile _","Juli",2005],["Kommt _, kommt Rat","Eloy de Jong",2018],["Schönste _","Bosse",2013]],
+["Weg",["Dieser _","Xavier Naidoo",2005],["Sie ist _","Die Fantastischen Vier",1995],["Der _","Herbert Grönemeyer",2003]],
+["Sommer",["Und es war _","Peter Maffay",1976],["Jetzt ist _","Wise Guys",2001]],
+["Leben",["Geiles _","Glasperlenspiel",2015],["Geboren um zu _","Unheilig",2010]],
+["Stern",["Vom selben _","Ich + Ich",2007],["Ein _ (… der deinen Namen trägt)","DJ Ötzi",2007]],
+["Immer",["Die _ lacht","Kerstin Ott",2016],["Wunder gibt es _ wieder","Katja Ebstein",1970],["_ wieder sonntags","Cindy & Bert",1973]],
+["Blau",["_ blüht der Enzian","Heino",1972],["Schwarz zu _","Peter Fox",2008]],
+["Weiß",["Ganz in _","Roy Black",1965],["_ der Geier","Wolfgang Petry",1996]],
+["Junge",["_, komm bald wieder","Freddy Quinn",1962],["Der _ mit der Mundharmonika","Bernd Clüver",1973]],
+["Cowboy",["Ich will ’nen _ als Mann","Gitte",1963],["Rhinestone _","Glen Campbell",1975]]
+];
+const app=document.getElementById('app'),$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const nz=s=>String(s).toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function rng(n){return()=>{n|=0;n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mix(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* Tagesrätsel: feste Reihenfolge, die alle Wörter einmal durchläuft, bevor sich etwas wiederholt */
+const dayNo=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+function daily(n){const at=(L,seed,k)=>{const c=Math.floor(k/L.length);return mix(L,rng(seed+c))[k%L.length]},o=[0,1,2,3].map(k=>at(INT,77,n*4+k));o.splice(n%4+1,0,at(DE,99,n));return o}
+/* Tippfehler: erlaubt, was kein anderes Wort sein kann. Bei kurzen Wörtern nur Dreher und Doppelbuchstaben (Rain ist nicht Pain) */
+function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=q}return p[b.length]}
+function right(t,w){const a=nz(t),b=nz(w);if(!a)return false;if(a==b||a==b+'s'||a+'s'==b)return true;const one=s=>s.replace(/(.)\1+/g,'$1');if(one(a)==one(b))return true;if(a.length==b.length)for(let i=0;i<b.length-1;i++)if(a==b.slice(0,i)+b[i+1]+b[i]+b.slice(i+2))return true;return b.length>=8?lev(a,b)<=2:b.length>=6?lev(a,b)<=1:false}
+/* Hörproben */
+const AU=new Audio();let cbN=0,PLQ=0;function dz(q){return new Promise((ok,no)=>{const n='wdz'+(++cbN),s=document.createElement('script'),t=setTimeout(()=>{s.remove();no()},8000);window[n]=d=>{clearTimeout(t);s.remove();ok(d)};s.onerror=()=>{clearTimeout(t);no()};s.src='https://api.deezer.com/search?output=jsonp&limit=15&callback='+n+'&q='+encodeURIComponent(q);document.head.appendChild(s)})}
+async function hear(k){const el=document.querySelectorAll('.st')[k],on=el.classList.contains('play'),my=++PLQ;AU.pause();document.querySelectorAll('.st').forEach(e=>{e.classList.remove('play');e.querySelector('.pl').textContent='▶'});if(on)return;const w=G.L[G.i],s=w[k+1],t=s[0].replace(/_/g,w[0]);el.classList.add('play');el.querySelector('.pl').textContent='…';
+try{const d=await dz(s[1]+' '+t.replace(/\(.*?\)|…/g,'')),h=(d.data||[]).filter(x=>x.preview),b=h.find(x=>nz(x.artist.name)==nz(s[1]))||h[0];if(my!=PLQ)return;if(!b)throw 0;AU.src=b.preview;await AU.play();if(my==PLQ)el.querySelector('.pl').textContent='❚❚'}catch(e){if(my==PLQ){el.classList.remove('play');el.querySelector('.pl').textContent='▶'}}}
+AU.onended=()=>document.querySelectorAll('.st.play').forEach(e=>{e.classList.remove('play');e.querySelector('.pl').textContent='▶'});
+/* Spiel */
+let G=null;
+function home(){AU.pause();PLQ++;app.innerHTML=`<div class="ti"><h1>Das fehlende Wort</h1><p>In beiden Songtiteln fehlt dasselbe Wort. Findest du es?</p></div>
+<div class="jb mini"><div class="in">${['Saturday _','_ Fever'].map(t=>`<div class="st"><span class="t">${t.replace('_','<span class="g ex"></span>')}</span></div>`).join('')}</div></div><p id="exl" style="text-align:center;color:var(--mu);min-height:1.5em"></p>
+<button class="go" onclick="start(1)">Rätsel von heute</button><button class="go sec" onclick="start(0)">Einfach drauflos spielen</button><p style="text-align:center;color:var(--mu);margin-top:16px">Fünf Rätsel, ein Versuch pro Rätsel. Die Rätsel von heute sind für alle gleich.</p>`;
+const w='Night';let k=0;const f=()=>{const e=document.querySelectorAll('.ex');if(!e.length)return;k=(k+1)%14;const t=w.slice(0,Math.min(5,Math.max(0,k-2)));e.forEach(x=>x.textContent=t);setTimeout(f,k==13?900:260)};if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.ex').forEach(x=>x.textContent=w);else f()}
+function start(day){G={day,i:-1,sum:0,res:[],L:day?daily(dayNo()):mix(mix(INT,Math.random).slice(0,4).concat(mix(DE,Math.random).slice(0,1)),Math.random)};next()}
+function title(s,done){return esc(s[0]).replace(/_/g,`<span class="g">${done?esc(G.L[G.i][0]):''}</span>`)}
+function strip(k,cls){const s=G.L[G.i][k+1];return `<button class="st ${cls||''}" onclick="if(G.done)hear(${k})" ${G.done?'':'tabindex="-1"'}><span class="t">${title(s,G.done)}</span><span class="a ${G.hint.a||G.done?'':'hid'}">${G.hint.a||G.done?esc(s[1])+' · '+s[2]:'Künstler ?'}</span><span class="pl">▶</span></button>`}
+function next(){AU.pause();PLQ++;G.i++;if(G.i>=5)return fin();G.done=false;G.hint={a:0,s:0,l:0};
+app.innerHTML=`<div class="top"><button aria-label="Beenden" onclick="home()">✕</button><div class="pips">${[0,1,2,3,4].map(k=>`<i class="${k<G.i?(G.res[k].p?'ok':'no'):k==G.i?'now':''}"></i>`).join('')}</div><b>${G.sum}</b></div>
+<div class="jb" id="jb"><div class="in" id="in">${strip(0)+strip(1)}</div></div><div id="lo"></div>`;
+$('lo').innerHTML=`<form class="f" id="fo" onsubmit="send(event)"><input id="ti" aria-label="Fehlendes Wort" placeholder="Welches Wort fehlt?" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" maxlength="20" oninput="live()"><button id="ok" disabled>Fertig</button></form>
+<div class="hs" id="hs"></div><button class="gv" onclick="end(0)">Ich komme nicht drauf</button>`;hints();scrollTo(0,0)}
+const worth=()=>1000-250*(G.hint.a+G.hint.s+G.hint.l);
+function hints(){const w=G.L[G.i],h=G.hint;$('hs').innerHTML=[['a','🎤 Künstler zeigen',1],['s','➕ Dritter Song',w.length>3],['l','🔤 Erster Buchstabe',1]].filter(x=>x[2]).map(x=>`<button onclick="hint('${x[0]}')" ${h[x[0]]?'disabled':''}>${x[1]}<small>−250 Punkte</small></button>`).join('');$('hs').style.gridTemplateColumns=`repeat(${w.length>3?3:2},1fr)`}
+function hint(k){if(G.hint[k]||G.done)return;G.hint[k]=1;$('in').innerHTML=strip(0)+strip(1)+(G.hint.s?strip(2,k=='s'?'new':''):'');hints();live();$('ti').focus()}
+function live(){const v=$('ti').value.trim(),w=G.L[G.i][0],h=!v&&G.hint.l;document.querySelectorAll('.g').forEach(g=>{g.textContent=v||(h?w[0]+' …':'');g.classList.toggle('hint',!!h)});$('ok').disabled=nz(v).length<2}
+function send(e){e.preventDefault();const v=$('ti').value.trim();if(G.done||nz(v).length<2)return;end(right(v,G.L[G.i][0]),v)}
+function end(ok,v){if(G.done)return;const w=G.L[G.i],p=ok?worth():0;G.done=true;G.sum+=p;G.res.push({w:w[0],p});const a=document.activeElement;if(a&&a.blur)a.blur();
+$('in').innerHTML=w.slice(1).map((_,k)=>strip(k,k==2&&!G.hint.s?'new':'')).join('');$('jb').classList.add('done',ok?'win':'bad');if(!ok&&v)$('jb').classList.add('sh');document.querySelector('.top b').textContent=G.sum;document.querySelectorAll('.pips i')[G.i].className=ok?'ok':'no';
+$('lo').innerHTML=`<div class="rs"><h2>${ok?['Genau!','Volltreffer!','Stark!','Erwischt!','Richtig!'][G.i]+' +'+p:'Gesucht war „'+esc(w[0])+'“'}</h2><p>${!ok&&v?'Dein Tipp: '+esc(v)+'. ':''}Tippe auf ein Schild, um den Song zu hören.</p></div><button class="go" onclick="next()">${G.i<4?'Nächstes Rätsel':'Zum Ergebnis'}</button>`;scrollTo({top:0,behavior:'smooth'})}
+function fin(){const n=G.res.filter(r=>r.p).length;app.innerHTML=`<div class="ti"><p style="margin-top:14px">${G.day?'Rätsel vom '+new Date().toLocaleDateString('de-DE',{day:'numeric',month:'long'}):'Freies Spiel'}</p><div class="big">${G.sum}</div><p>von 5000 Punkten · ${n} von 5 gefunden</p></div>
+<ul class="fin">${G.res.map((r,k)=>`<li class="${r.p?'':'no'}"><i></i><span>${esc(r.w)}<small>${G.L[k].slice(1,3).map(s=>esc(s[0].replace(/_/g,r.w))).join(' + ')}</small></span><b>${r.p}</b></li>`).join('')}</ul>
+<button class="go" onclick="start(0)">Noch eine Runde</button><button class="go sec" onclick="home()">Zurück</button>${G.day?'<p style="text-align:center;color:var(--mu);margin-top:14px">Morgen gibt es fünf neue Rätsel.</p>':''}`;scrollTo(0,0)}
+home();
+</script></body></html>
