@@ -2803,7 +2803,7 @@ function songs(l){const m=new Map();for(const x of l){if(!x||!x.artist||JK.test(
 /* bester Treffer: erst die Schreibweise, dann die Bekanntheit. So gewinnt der Welthit gegen einen fast gleich geschriebenen unbekannten Titel */
 /* Songs aus unserer eigenen Liste kennt man eher, die bekommen einen kleinen Vorsprung */
 let KN=null;const known=x=>(KN=KN||new Set(S.map(y=>nz(y[0])+'|'+base(y[1])))).has(nz(x.artist.name)+'|'+base(x.title));
-const rate=(txt,l)=>l.map(x=>({x,s:score(txt,x)})).filter(h=>h.s>=.75).map(h=>(h.v=h.s+(h.x.rank||0)*25e-8+(known(h.x)?.06:0),h)).sort((a,b)=>b.v-a.v);
+const rate=(txt,l)=>l.map(x=>({x,s:score(txt,x)})).filter(h=>h.s>=.75).map(h=>(h.v=h.s+(h.x.rank||0)*25e-8+(known(h.x)?(h.s>=.999?.12:.03):0),h)).sort((a,b)=>b.v-a.v);
 const sq=(u,n)=>dz('search?limit='+(n||100)+'&q='+encodeURIComponent(u)).then(d=>d.data||[]),at=(a,t)=>`artist:"${a}" track:"${t}"`;
 const XM=/christmas|x ?mas|weihnacht|santa|jingle|let it snow|heilige nacht|holy night|silent night|schneefloeckchen|leise rieselt|kling gloeckchen|tannenbaum|trommlerjunge|drummer boy|o du froehliche|glocken nie klingen/;
 /* Weihnachtslieder sind im Dezember überall vorne, deshalb zählen sie in der Künstlerliste etwas weniger */
