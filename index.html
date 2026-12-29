@@ -1065,7 +1065,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.51';
+const APPV='4.52';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -2795,27 +2795,49 @@ const WD=[
 ["fünf Wörtern","",{q:"Nenne einen Song, dessen Titel mindestens fünf Wörter hat",re:/^(\S+ ){4,}\S+$/,n:"hat weniger als fünf Wörter"}],
 ["zwei gleichen Wörtern","",{q:"Nenne einen Song, in dessen Titel ein Wort doppelt vorkommt",re:/(^| )(\S+)( .*)? \2( |$)/,n:"hat kein doppeltes Wort"}]];
 const NX=/(^| )(?:(?:hat|kann|muss|wenn|wie|was|ist|wird) man|price tag|(?:i|it|she|he|there|love|that|this) was)(?= |$)/g,wre=w=>{if(w[2])return w[2].re;const r=new RegExp('(^| )('+w[1]+')( |$)');return {test:t=>r.test(t.replace(NX,'$1'))}},wq=w=>w[2]?w[2].q:`Nenne einen Song mit ${w[0]} im Titel`,wn=w=>w[2]?w[2].n:`hat nichts mit ${w[0]} im Titel`;
-async function topOf(name){const r=await dz('search/artist?limit=10&q='+encodeURIComponent(name));const a=(r.data||[]).filter(x=>nz(x.name)==nz(name)).sort((p,q)=>(q.nb_fan||0)-(p.nb_fan||0))[0]||(r.data||[])[0];if(!a)throw Error('a');const d=await dz('artist/'+a.id+'/top?limit=100');const seen=new Set(),l=[];for(const x of (d.data||[])){const b=base(x.title);if(seen.has(b))continue;seen.add(b);l.push(x)}if(l.length<5)throw Error('l');return {id:a.id,l}}
-/* Punkte: Platz in der Beliebtheitsliste, vorne wenig, hinten viel */
-const ptPos=k=>Math.min(100,Math.round(100*Math.log(1+k)/Math.log(51)));
+/* Fassungen: Live, Remix, Karaoke usw. erkennt man an der Klammer oder am Zusatz nach „ - “. Songs wie „Live Is Life“ bleiben Originale */
+const ver=t=>{const m=nz((String(t).match(/[\(\[][^\)\]]*[\)\]]|\s-\s.*$/g)||[]).join(' '));return /\b(live|unplugged|acoustic|akustik|karaoke|backing|instrumental|workout|cover|tribute|demo|rehearsal|session|sessions|orchestral?|symphonic|piano|sped|slowed|nightcore|bonus|in the style|made famous|originally|performed)\b/.test(m)||/\b(remix|mix|rework|bootleg|mashup|dub|version|rerecorded)\b/.test(m)&&!/\b(single|radio|original|album|taylors)\b/.test(m)};
+const JK=/karaoke|tribute|backing|workout|\bcovers?\b|made famous|in the style|lullab|8 ?bit|hit crew|sing ?along|soundalike|instrumental/i;
+/* alle Fassungen eines Songs vom selben Künstler sind EIN Song: gezeigt wird das Original, als Beliebtheit zählt die bekannteste Fassung */
+function songs(l){const m=new Map();for(const x of l){if(!x||!x.artist||JK.test(x.artist.name))continue;const k=(x.artist.id||nz(x.artist.name))+'|'+base(x.title),r=x.rank||0,o=m.get(k),q=(ver(x.title)?0:4e6)+(x.preview?2e6:0)+r;if(!o)m.set(k,{t:x,q,r});else{if(q>o.q){o.t=x;o.q=q}if(r>o.r)o.r=r}}return [...m.values()].map(o=>Object.assign({},o.t,{rank:o.r}))}
+/* bester Treffer: erst die Schreibweise, dann die Bekanntheit. So gewinnt der Welthit gegen einen fast gleich geschriebenen unbekannten Titel */
+/* Songs aus unserer eigenen Liste kennt man eher, die bekommen einen kleinen Vorsprung */
+let KN=null;const known=x=>(KN=KN||new Set(S.map(y=>nz(y[0])+'|'+base(y[1])))).has(nz(x.artist.name)+'|'+base(x.title));
+const rate=(txt,l)=>l.map(x=>({x,s:score(txt,x)})).filter(h=>h.s>=.75).map(h=>(h.v=h.s+(h.x.rank||0)*25e-8+(known(h.x)?(h.s>=.999?.12:.03):0),h)).sort((a,b)=>b.v-a.v);
+const sq=(u,n)=>dz('search?limit='+(n||100)+'&q='+encodeURIComponent(u)).then(d=>d.data||[]),at=(a,t)=>`artist:"${a}" track:"${t}"`;
+const XM=/christmas|x ?mas|weihnacht|santa|jingle|let it snow|heilige nacht|holy night|silent night|schneefloeckchen|leise rieselt|kling gloeckchen|tannenbaum|trommlerjunge|drummer boy|o du froehliche|glocken nie klingen|alle jahre wieder|\bsnow\b|\bbells\b|cold outside|\bnoel\b|winter ?wunder|winter wonder/;
+/* Weihnachtslieder sind im Dezember überall vorne, deshalb zählen sie in der Künstlerliste etwas weniger */
+const wt=x=>(x.rank||0)*(XM.test(nz(x.title))?.65:1);
+async function topOf(name){const r=await dz('search/artist?limit=10&q='+encodeURIComponent(name));const a=(r.data||[]).filter(x=>nz(x.name)==nz(name)).sort((p,q)=>(q.nb_fan||0)-(p.nb_fan||0))[0]||(r.data||[])[0];if(!a)throw Error('a');
+/* Deezers eigene Topliste lässt manchmal Welthits aus, deshalb zusätzlich die normale Suche */
+const [d,e]=await Promise.all([dz('artist/'+a.id+'/top?limit=100'),sq(name).catch(()=>[])]);const l=songs((d.data||[]).concat(e.filter(x=>x.artist&&x.artist.id==a.id))).sort((p,q)=>wt(q)-wt(p));if(l.length<5)throw Error('l');return {id:a.id,l}}
+/* Punkte: Platz in der Beliebtheitsliste, vorne wenig, hinten viel. Eine gültige Antwort gibt immer mindestens 5 */
+const ptPos=k=>Math.min(100,Math.round(5+95*Math.log(1+k)/Math.log(51)));
 /* Titel-Fragen: Deezer-Beliebtheit 0 bis ca. 1 Mio. */
-const ptRank=r=>Math.round(100*clamp((900000-r)/700000));
-/* Deezer sucht wörtlich. Bei Tippfehlern: freie Suche, dann jeweils ein Wort weglassen, und die Treffer selbst mit der Eingabe vergleichen */
-async function find(txt,pre,first,ok){const q1=(u)=>dz('search?limit=40&q='+encodeURIComponent(u)).then(d=>(d.data||[]).filter(y=>y.artist&&(!ok||ok(y)))),by=l=>l.sort((a,b)=>(b.rank||0)-(a.rank||0));
-let l=by(await q1(first)),h=hit(txt,l);if(h&&score(txt,h)>=.999)return {h,l,ex:true};
-const w=txt.split(/\s+/),v=[txt];if(w.length>1&&w.length<9)w.map((x,k)=>[x.length,k]).sort((a,b)=>b[0]-a[0]).slice(0,5).forEach(([,k])=>v.push(w.filter((_,m)=>m!=k).join(' ')));
-const r=await Promise.all(v.map(x=>q1((pre+' '+x).trim()).catch(()=>[])));l=by(l.concat(...r));h=hit(txt,l);return h?{h,l,ex:score(txt,h)>=.999}:null}
+const ptRank=r=>Math.round(r>=9e5?10-5*clamp((r-9e5)/1e5):10+90*clamp((9e5-r)/7e5));
+/* Kandidaten holen. „track:“ allein versteht Deezer nicht mehr (es sucht dann das Wort „Track“), nur zusammen mit artist: */
+async function find(txt,ar,ok){const own=S.map(x=>({title:x[1],artist:{name:x[0]}})).map(x=>[score(txt,x),x]).filter(h=>h[0]>=.85&&(!ar||sim(nz(ar),nz(h[1].artist.name))>.7)).sort((a,b)=>b[0]-a[0]).slice(0,3).map(h=>h[1]);
+const get=l=>Promise.all(l.map(p=>p.catch(()=>null))).then(a=>{if(a.length&&a.every(z=>!z))throw Error('n');return [].concat(...a.filter(Boolean))});
+const f=l=>songs(l).filter(x=>!ok||ok(x));let l=await get((ar?[sq(at(ar,txt),50),sq(ar+' '+txt)]:[sq(txt)]).concat(own.map(x=>sq(at(cl(x.artist.name),cl(x.title)),50)))),h=rate(txt,f(l));
+if(h[0]&&h[0].s>=.999)return h;
+/* Tippfehler: jeweils ein Wort weglassen und die Treffer selbst mit der Eingabe vergleichen */
+const w=txt.split(/\s+/);if(w.length>1&&w.length<9){const v=w.map((x,k)=>[x.length,k]).sort((a,b)=>b[0]-a[0]).slice(0,4).map(([,k])=>w.filter((_,m)=>m!=k).join(' '));l=l.concat(await get(v.map(x=>sq(((ar||'')+' '+x).trim(),50))).catch(()=>[]));h=rate(txt,f(l))}return h}
 const cl=s=>s.replace(/[’‘`´]/g,"'").replace(/["„“”]/g,'');
-async function ckA(x,s){s=cl(s);let T;try{T=await x.pr}catch(_){x.pr=topOf(x.a);T=await x.pr}const pop=T.l[0].title,pl=k=>({t:T.l[k],p:ptPos(k),w:`Platz ${k+1} der beliebtesten Songs von ${x.a}.`,pop});let h=hit(s,T.l);if(h)return pl(T.l.indexOf(h));
-const f=await find(s,x.a,`artist:"${x.a}" track:"${s}"`,y=>y.artist.id==T.id);if(!f)return `Den finde ich nicht bei ${x.a}. Tippfehler?`;
-const k=T.l.findIndex(y=>base(y.title)==base(f.h.title)),r=k>=0?pl(k):{t:f.h,p:100,w:`Steht nicht mal in den Top 100 von ${x.a}!`,pop};r.ask=!f.ex;return r}
-async function ckW(x,s){s=cl(s);const re=wre(x.w),[ti,ar]=s.split(/\s+(?:-|–|von)\s+/);let f=null;
-for(const [a,b] of ar?[[ti,ar],[ar,ti]]:[[s,'']]){f=await find(a,b,b?`artist:"${b}" track:"${a}"`:`track:"${a}"`,b?y=>sim(nz(b),nz(y.artist.name))>.7:null);if(f&&re.test(base(f.h.title)))break}
-if(!f)return 'Den finde ich nicht. Schreib den Interpreten dazu, z. B. „Titel - Interpret“.';
-if(!re.test(base(f.h.title))){const g=hit(ti,f.l.filter(y=>re.test(base(y.title))));if(!g)return `„${f.h.title}“ ${wn(x.w)}.`;f={h:g,l:f.l,ex:false}}
-const same=f.l.filter(y=>base(y.title)==base(f.h.title)).sort((p,q)=>(q.rank||0)-(p.rank||0))[0];return {t:same,p:ptRank(same.rank||0),w:'Gewertet nach der Beliebtheit bei Deezer.',ask:!f.ex}}
+/* bei Unsicherheit wird gefragt, „Nein“ bietet den nächsten Treffer an */
+const opts=(h,mk)=>{const o=h.slice(1),df=y=>base(y.x.title)!=base(h[0].x.title),l=(h[0].s>=.999?[h[0]]:[h[0],...o.filter(df),...o.filter(y=>!df(y))].slice(0,3)).map(y=>Object.assign(mk(y.x),{ask:y.s<.999}));l[0].alt=l.slice(1).map(y=>(y.ask=true,y));return l[0]};
+async function ckA(x,s){s=cl(s);let T;try{T=await x.pr}catch(_){x.pr=topOf(x.a);T=await x.pr}
+const ok=y=>y.artist.id==T.id,h0=rate(s,T.l)[0];let h=[];try{h=await find(h0&&h0.s>=.999?cl(h0.x.title.replace(/\s*[\(\[].*?[\)\]]/g,''))||s:s,x.a,ok)}catch(e){if(!h0)throw e}
+if(h0&&!h.some(y=>base(y.x.title)==base(h0.x.title)))h=h.concat(h0);
+h=rate(s,h.map(y=>{const o=T.l.find(z=>base(z.title)==base(y.x.title));return o&&(o.rank||0)>(y.x.rank||0)?Object.assign({},y.x,{rank:o.rank}):y.x}));if(!h.length)return `Den finde ich nicht bei ${x.a}. Tippfehler?`;
+return opts(h,t=>{const o=T.l.filter(z=>base(z.title)!=base(t.title)),k=o.filter(z=>wt(z)>wt(t)).length;return {t,p:ptPos(k),w:k>=T.l.length&&k>49?`Kaum bekannt, weit hinter den großen Songs von ${x.a}!`:`Platz ${k+1} der beliebtesten Songs von ${x.a}.`,pop:k?(o.slice(0,12).find(z=>known(z)&&wt(z)>wt(t))||o[0]).title:t.title}})}
+/* passt das gesuchte Wort? Auch Klammern zählen, wenn sie zum Titel gehören: „Don't You (Forget About Me)“ */
+const okW=(re,t)=>re.test(base(t))||re.test(nz(String(t).replace(/\s*[\(\[]([^\)\]]*)[\)\]]/g,(m,i)=>ver(m)||/\b(feat|ft|with|remaster\w*|version|edit|from|aus)\b/i.test(i)?'':' '+i).replace(/\s-\s.*$/,'')));
+const mkW=t=>({t,p:ptRank(t.rank||0),w:'Gewertet nach der Beliebtheit bei Deezer.'});
+async function ckW(x,s){s=cl(s);const re=wre(x.w),m=s.split(/\s+(?:-|–|von|by)\s+/);let bad=null;
+for(const [a,b] of m.length==2?[[m[0],m[1]],[m[1],m[0]],[s,'']]:[[s,'']]){const h=await find(a,b,b?y=>sim(nz(b),nz(y.artist.name))>.7:null),g=h.filter(y=>okW(re,y.x.title));if(g.length)return opts(g,mkW);if(h.length&&!bad)bad=h[0].x}
+return bad?`„${bad.title}“ ${wn(x.w)}.`:'Den finde ich nicht. Schreib den Interpreten dazu, z. B. „Titel - Interpret“.'}
 /* letzte Rettung bei mehreren Tippfehlern: unsere eigene Songliste */
-async function own(s,flt){const a=S.map(x=>({title:x[1],artist:{name:x[0]}})).filter(flt),h=hit(s,a);if(!h)return null;const d=await dz('search?limit=25&q='+encodeURIComponent(`artist:"${cl(h.artist.name)}" track:"${cl(h.title)}"`));const l=(d.data||[]).filter(y=>base(y.title)==base(h.title)&&sim(nz(h.artist.name),nz(y.artist.name))>.6).sort((p,q)=>(q.rank||0)-(p.rank||0));return l[0]||null}
+async function own(s,flt){const a=S.map(x=>({title:x[1],artist:{name:x[0]}})).filter(flt),h=hit(s,a);if(!h)return null;const l=songs(await sq(at(cl(h.artist.name),cl(h.title)),50)).filter(y=>base(y.title)==base(h.title)&&sim(nz(h.artist.name),nz(y.artist.name))>.6).sort((p,q)=>(q.rank||0)-(p.rank||0));return l[0]||null}
 let G=null,shown=0;const alive=g=>G===g&&$('gtr');
 function qPick(){let rec=[];try{rec=JSON.parse(ls.g('hd_gt')||'[]')}catch(e){}
 const order=l=>{const a=sh(l);return a.filter(x=>!rec.includes(x)).concat(a.filter(x=>rec.includes(x)))},as=order(ART),ws=order(WD.map(w=>w[0])).map(n=>WD.find(w=>w[0]==n));if(ws[0][2]&&ws[1][2])ws[1]=ws.find(w=>!w[2]);
@@ -2836,13 +2858,13 @@ g.left=g.dur;g.pend=null;g.busy=g.done=g.over=false;g.end=Date.now()+g.dur*1000;
 async function send(e){e.preventDefault();const g=G,x=g&&g.qs[g.i],s=$('gti').value.trim();if(!g||g.busy||g.done||s.length<2)return;g.busy=true;$('gto').disabled=true;$('gtm').textContent='Suche den Song …';let r=null,er='';
 try{r=x.a?await ckA(x,s):await ckW(x,s);
 if(typeof r=='string'){er=r;r=null;if(x.a){const h=await own(cl(s),y=>nz(y.artist.name).includes(nz(x.a)));if(h){r=await ckA(x,h.title);if(typeof r=='string')r=null;else r.ask=true}}
-else{const re=wre(x.w),h=await own(cl(s),y=>re.test(base(y.title)));if(h)r={t:h,p:ptRank(h.rank||0),w:'Gewertet nach der Beliebtheit bei Deezer.',ask:true}}}}catch(_){if(!er)er='Deezer antwortet gerade nicht. Versuch es nochmal.'}
+else{const re=wre(x.w),h=await own(cl(s),y=>okW(re,y.title));if(h)r=Object.assign(mkW(h),{ask:true})}}}catch(_){if(!er)er='Deezer antwortet gerade nicht. Versuch es nochmal.'}
 if(!alive(g)||g.done||g.qs[g.i]!==x)return;g.busy=false;if(r){if(r.ask&&!g.over)return ask(r);$('gtm').textContent='';return res(r)}if(g.over)return res(null);$('gto').disabled=false;$('gtm').textContent=er;$('gti').select()}
 /* unsicherer Treffer: lieber nachfragen als falsch werten */
 function ask(r){const g=G;g.busy=true;g.pend=r;$('gtm').innerHTML=`Meintest du <b>${esc(r.t.title)}</b> von ${esc(r.t.artist.name)}?<span class="gt-yn"><button onclick="GT.yes(1)">Ja</button><button onclick="GT.yes(0)">Nein</button></span>`}
-function yes(k){const g=G,r=g.pend;if(!r)return;g.pend=null;g.busy=false;$('gtm').textContent='';if(k)return res(r);$('gto').disabled=false;$('gti').focus();$('gti').select()}
+function yes(k){const g=G,r=g.pend;if(!r)return;g.pend=null;g.busy=false;$('gtm').textContent='';if(k)return res(r);if(r.alt&&r.alt.length&&!g.over)return ask(Object.assign(r.alt[0],{alt:r.alt.slice(1)}));if(g.over)return res(null);$('gto').disabled=false;$('gti').focus();$('gti').select()}
 function res(r){const g=G;if(g.mp)return lock(r);g.done=true;clearInterval(g.iv);GTIMES.push(g.dur-Math.max(0,g.left));$('gti').blur();$('gti').disabled=$('gto').disabled=true;const p=r?r.p:0;pts+=p;g.v=TH[g.k].cum?pts/(g.qs.length*100):p/100;
-const c=p>=50?'ok':p>0?'mid':'no';RES.push([r?[r.t.artist.name,r.t.title,'?']:['keine Antwort',$('gtq').textContent,'?'],c]);if(c=='ok'){GSTR++;GBEST=Math.max(GBEST,GSTR)}else GSTR=0;
+const c=p>=50?'ok':r?'mid':'no';RES.push([r?[r.t.artist.name,r.t.title,'?']:['keine Antwort',$('gtq').textContent,'?'],c]);if(c=='ok'){GSTR++;GBEST=Math.max(GBEST,GSTR)}else GSTR=0;
 $('gtd').children[g.i].className='f';$('gts').textContent=pts;if(r&&r.t.preview){try{PV.src=r.t.preview;PV.play().catch(()=>{})}catch(e){}}
 $('gte').innerHTML=`<div class="l"><div class="t">${r?esc(r.t.title):'Zeit abgelaufen'}</div><div class="p">+${p}</div></div><p>${r?esc(r.t.artist.name)+'. '+esc(r.w)+(r.pop&&base(r.pop)!=base(r.t.title)?` Am bekanntesten ist „${esc(r.pop)}“.`:''):'Diesmal keine Punkte.'}</p><button class="gt-go" onclick="GT.next()">${g.i+1<g.qs.length?'Nächste Frage':'Ergebnis'}</button>`;
 $('gtr').classList.add('dn');$('gtc').style.height=`calc(100% - ${$('gte').offsetHeight+22}px)`;setTimeout(()=>{if(alive(g)&&g.done){$('gte').classList.add('up');if(p>=80)gConf(20)}},rm()?0:1300)}
