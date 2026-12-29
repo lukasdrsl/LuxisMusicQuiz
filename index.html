@@ -2796,12 +2796,14 @@ const WD=[
 ["zwei gleichen Wörtern","",{q:"Nenne einen Song, in dessen Titel ein Wort doppelt vorkommt",re:/(^| )(\S+)( .*)? \2( |$)/,n:"hat kein doppeltes Wort"}]];
 const NX=/(^| )(?:(?:hat|kann|muss|wenn|wie|was|ist|wird) man|price tag|(?:i|it|she|he|there|love|that|this) was)(?= |$)/g,wre=w=>{if(w[2])return w[2].re;const r=new RegExp('(^| )('+w[1]+')( |$)');return {test:t=>r.test(t.replace(NX,'$1'))}},wq=w=>w[2]?w[2].q:`Nenne einen Song mit ${w[0]} im Titel`,wn=w=>w[2]?w[2].n:`hat nichts mit ${w[0]} im Titel`;
 /* Fassungen: Live, Remix, Karaoke usw. erkennt man an der Klammer oder am Zusatz nach „ - “. Songs wie „Live Is Life“ bleiben Originale */
-const ver=t=>{const m=nz((String(t).match(/[\(\[][^\)\]]*[\)\]]|\s-\s.*$/g)||[]).join(' '));return /\b(live|unplugged|acoustic|akustik|karaoke|backing|instrumental|workout|cover|tribute|demo|rehearsal|session|sessions|orchestral?|symphonic|piano|sped|slowed|nightcore|bonus|in the style|made famous|originally|performed)\b/.test(m)||/\b(remix|mix|rework|bootleg|mashup|dub)\b/.test(m)&&!/\b(single|radio|original|album)\b/.test(m)};
+const ver=t=>{const m=nz((String(t).match(/[\(\[][^\)\]]*[\)\]]|\s-\s.*$/g)||[]).join(' '));return /\b(live|unplugged|acoustic|akustik|karaoke|backing|instrumental|workout|cover|tribute|demo|rehearsal|session|sessions|orchestral?|symphonic|piano|sped|slowed|nightcore|bonus|in the style|made famous|originally|performed)\b/.test(m)||/\b(remix|mix|rework|bootleg|mashup|dub|version|rerecorded)\b/.test(m)&&!/\b(single|radio|original|album|taylors)\b/.test(m)};
 const JK=/karaoke|tribute|backing|workout|\bcovers?\b|made famous|in the style|lullab|8 ?bit|hit crew|sing ?along|soundalike|instrumental/i;
 /* alle Fassungen eines Songs vom selben Künstler sind EIN Song: gezeigt wird das Original, als Beliebtheit zählt die bekannteste Fassung */
 function songs(l){const m=new Map();for(const x of l){if(!x||!x.artist||JK.test(x.artist.name))continue;const k=(x.artist.id||nz(x.artist.name))+'|'+base(x.title),r=x.rank||0,o=m.get(k),q=(ver(x.title)?0:4e6)+(x.preview?2e6:0)+r;if(!o)m.set(k,{t:x,q,r});else{if(q>o.q){o.t=x;o.q=q}if(r>o.r)o.r=r}}return [...m.values()].map(o=>Object.assign({},o.t,{rank:o.r}))}
 /* bester Treffer: erst die Schreibweise, dann die Bekanntheit. So gewinnt der Welthit gegen einen fast gleich geschriebenen unbekannten Titel */
-const rate=(txt,l)=>l.map(x=>({x,s:score(txt,x)})).filter(h=>h.s>=.75).sort((a,b)=>(b.s+(b.x.rank||0)*25e-8)-(a.s+(a.x.rank||0)*25e-8));
+/* Songs aus unserer eigenen Liste kennt man eher, die bekommen einen kleinen Vorsprung */
+let KN=null;const known=x=>(KN=KN||new Set(S.map(y=>nz(y[0])+'|'+base(y[1])))).has(nz(x.artist.name)+'|'+base(x.title));
+const rate=(txt,l)=>l.map(x=>({x,s:score(txt,x)})).filter(h=>h.s>=.75).map(h=>(h.v=h.s+(h.x.rank||0)*25e-8+(known(h.x)?.06:0),h)).sort((a,b)=>b.v-a.v);
 const sq=(u,n)=>dz('search?limit='+(n||100)+'&q='+encodeURIComponent(u)).then(d=>d.data||[]),at=(a,t)=>`artist:"${a}" track:"${t}"`;
 const XM=/christmas|x ?mas|weihnacht|santa|jingle|let it snow|heilige nacht|holy night|silent night|schneefloeckchen|leise rieselt|kling gloeckchen|tannenbaum|trommlerjunge|drummer boy|o du froehliche|glocken nie klingen/;
 /* Weihnachtslieder sind im Dezember überall vorne, deshalb zählen sie in der Künstlerliste etwas weniger */
@@ -2822,7 +2824,7 @@ if(h[0]&&h[0].s>=.999)return h;
 const w=txt.split(/\s+/);if(w.length>1&&w.length<9){const v=w.map((x,k)=>[x.length,k]).sort((a,b)=>b[0]-a[0]).slice(0,4).map(([,k])=>w.filter((_,m)=>m!=k).join(' '));l=l.concat(await get(v.map(x=>sq(((ar||'')+' '+x).trim(),50))).catch(()=>[]));h=rate(txt,f(l))}return h}
 const cl=s=>s.replace(/[’‘`´]/g,"'").replace(/["„“”]/g,'');
 /* bei Unsicherheit wird gefragt, „Nein“ bietet den nächsten Treffer an */
-const opts=(h,mk)=>{const l=h.slice(0,h[0].s>=.999?1:3).map(y=>Object.assign(mk(y.x),{ask:y.s<.999}));l[0].alt=l.slice(1).map(y=>(y.ask=true,y));return l[0]};
+const opts=(h,mk)=>{const o=h.slice(1),df=y=>base(y.x.title)!=base(h[0].x.title),l=(h[0].s>=.999?[h[0]]:[h[0],...o.filter(df),...o.filter(y=>!df(y))].slice(0,3)).map(y=>Object.assign(mk(y.x),{ask:y.s<.999}));l[0].alt=l.slice(1).map(y=>(y.ask=true,y));return l[0]};
 async function ckA(x,s){s=cl(s);let T;try{T=await x.pr}catch(_){x.pr=topOf(x.a);T=await x.pr}
 const ok=y=>y.artist.id==T.id,h0=rate(s,T.l)[0];let h=[];try{h=await find(h0&&h0.s>=.999?cl(h0.x.title.replace(/\s*[\(\[].*?[\)\]]/g,''))||s:s,x.a,ok)}catch(e){if(!h0)throw e}
 if(h0&&!h.some(y=>base(y.x.title)==base(h0.x.title)))h=h.concat(h0);
